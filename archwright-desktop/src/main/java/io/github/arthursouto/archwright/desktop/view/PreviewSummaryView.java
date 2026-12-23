@@ -10,6 +10,7 @@ import javafx.collections.FXCollections;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TitledPane;
 import javafx.scene.layout.VBox;
 
@@ -21,6 +22,7 @@ final class PreviewSummaryView extends VBox {
     private static final double SPACING = 8;
     private static final double FILES_HEIGHT = 240;
     private static final double CELL_HEIGHT = 26;
+    private static final double BANNER_HEIGHT = 120;
 
     private final Messages messages;
     private final LiveValidation validation;
@@ -46,6 +48,7 @@ final class PreviewSummaryView extends VBox {
         getChildren().clear();
         preview.warnings().forEach(warning -> getChildren().add(warningLine(messages.warning(warning))));
         getChildren().add(pane(messages.text("export.preview.files", "value", String.valueOf(preview.paths().size())), files(preview.paths())));
+        addBanner(preview);
         addPane("export.preview.dependencies", preview.dependencies(), this::dependencyText);
         addPane("export.preview.rules", preview.fitnessRules(), this::ruleText);
     }
@@ -73,6 +76,36 @@ final class PreviewSummaryView extends VBox {
         list.setFixedCellSize(CELL_HEIGHT);
 
         return list;
+    }
+
+    /** BR-056: o banner.txt como aparece no console; sem rolagem horizontal ele passaria dos 120 caracteres. */
+    private void addBanner(PreviewResult.Preview preview) {
+        if (preview.banner().isEmpty()) {
+            return;
+        }
+
+        Label art = new Label(preview.banner().stripTrailing());
+        art.setStyle("-fx-font-family: 'monospaced'; -fx-font-size: 11px;");
+        art.setWrapText(false);
+
+        ScrollPane scroll = new ScrollPane(art);
+        scroll.setFitToHeight(true);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.setPrefViewportHeight(BANNER_HEIGHT);
+        scroll.setMinHeight(BANNER_HEIGHT);
+
+        VBox content = new VBox(4);
+
+        if (preview.bannerHiddenByJsonLogs()) {
+            Label hidden = new Label(messages.text("export.preview.banner.hidden"));
+            hidden.setWrapText(true);
+            hidden.setStyle("-fx-text-fill: -color-warning-fg;");
+            content.getChildren().add(hidden);
+        }
+
+        content.getChildren().add(scroll);
+        getChildren().add(pane(messages.text("export.preview.banner"), content));
     }
 
     private <T> void addPane(String titleKey, List<T> items, Function<T, String> text) {

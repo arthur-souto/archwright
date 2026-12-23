@@ -14,7 +14,16 @@ public record ProjectDraft(
         String kit,
         List<String> dependencies,
         List<String> extras,
-        boolean fitnessFunctions) {
+        boolean fitnessFunctions,
+        String bannerText) {
+
+    public ProjectDraft(
+            String artifactId, String groupId, String basePackage, String description, String architectureStyle,
+            List<String> modules, String bootVersion, String javaVersion, String kit, List<String> dependencies,
+            List<String> extras, boolean fitnessFunctions) {
+        this(artifactId, groupId, basePackage, description, architectureStyle, modules, bootVersion, javaVersion,
+                kit, dependencies, extras, fitnessFunctions, "");
+    }
 
     public ProjectDraft {
         artifactId = textOrEmpty(artifactId);
@@ -28,6 +37,7 @@ public record ProjectDraft(
         kit = textOrEmpty(kit);
         dependencies = textsOrEmpty(dependencies);
         extras = textsOrEmpty(extras);
+        bannerText = textOrEmpty(bannerText);
     }
 
     private static String textOrEmpty(String text) {

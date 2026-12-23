@@ -11,7 +11,7 @@ class BootValidatorTest {
 
     private static final String BOOT_VERSION = "bootVersion";
 
-    private final BootValidator validator = new BootValidator(TestCatalog.standard());
+    private final BootValidator validator = new BootValidator(TestCatalog.standard(), TestClock.fixed());
 
     @Test
     @DisplayName("ENG-VAL-03 #1 versão estável de linha conhecida é válida e sem avisos")

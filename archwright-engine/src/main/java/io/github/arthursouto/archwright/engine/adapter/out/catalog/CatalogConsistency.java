@@ -18,12 +18,28 @@ final class CatalogConsistency {
                 .map(DependencyDefinition::id)
                 .collect(Collectors.toSet());
 
+        requireSupportDatesOrderedByLine(profiles);
         profiles.forEach(profile -> requireKnown(
                 BootProfileParser.FILE, "profile " + profile.line() + " artifacts", profile.availableDependencies(), known));
+        profiles.forEach(profile -> requireKnown(
+                BootProfileParser.FILE, "profile " + profile.line() + " boms", profile.boms().keySet(), known));
         dependencies.forEach(dependency -> requireKnown(
                 DependencyParser.FILE, "dependency " + dependency.id().value() + " implies", dependency.implies(), known));
         extras.forEach(extra -> requireKnown(
                 ExtraParser.FILE, "extra " + extra.id().value() + " requires", extra.requires(), known));
+    }
+
+    private void requireSupportDatesOrderedByLine(List<BootProfile> newestFirst) {
+        for (int index = 0; index + 1 < newestFirst.size(); index++) {
+            BootProfile newer = newestFirst.get(index);
+            BootProfile older = newestFirst.get(index + 1);
+
+            if (newer.freeSupportEnd().isBefore(older.freeSupportEnd())) {
+                throw CatalogChecks.problem(BootProfileParser.FILE, "profile " + newer.line() + " freeSupportEnd "
+                        + newer.freeSupportEnd() + " is earlier than the older line " + older.line() + " ("
+                        + older.freeSupportEnd() + ")");
+            }
+        }
     }
 
     private void requireKnown(String file, String owner, Collection<DependencyId> referenced, Set<DependencyId> known) {

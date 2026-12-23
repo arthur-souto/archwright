@@ -177,7 +177,7 @@ class ContextBuilderTest {
         TemplateContext context = builder.build(SpecBuilder.basic().extras("docker-compose").build());
 
         assertThat(context.section("dep").values()).containsOnlyKeys(
-                "web", "validation", "springdoc", "security", "jpa", "flyway", "actuator", "lombok");
+                "web", "validation", "springdoc", "security", "jpa", "flyway", "actuator", "logs-json", "lombok");
         assertThat(context.section("extra").values()).containsOnlyKeys("docker-compose", "github-actions");
         assertThat(context.flag("dep.springdoc")).isFalse();
         assertThat(context.flag("extra.docker-compose")).isTrue();

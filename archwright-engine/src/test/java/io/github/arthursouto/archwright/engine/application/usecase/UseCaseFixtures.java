@@ -1,5 +1,6 @@
 package io.github.arthursouto.archwright.engine.application.usecase;
 
+import io.github.arthursouto.archwright.engine.domain.validation.TestClock;
 import io.github.arthursouto.archwright.engine.adapter.out.template.ClasspathTemplateRepository;
 import io.github.arthursouto.archwright.engine.adapter.out.template.MustacheTemplateRenderer;
 import io.github.arthursouto.archwright.engine.application.port.in.ProjectRequest;
@@ -20,7 +21,7 @@ final class UseCaseFixtures {
         Kits kits = Kits.standard();
 
         return new ProjectPlanning(
-                new SpecValidator(SpecBuilder.catalog(), ArchitectureStyles.standard(), kits),
+                new SpecValidator(SpecBuilder.catalog(), ArchitectureStyles.standard(), kits, TestClock.fixed()),
                 new ContextBuilder(new ProfileResolver(SpecBuilder.catalog()), SpecBuilder.catalog(), SpecBuilder.repository().styles(), kits),
                 new FilePlanner(templates, renderer, SpecBuilder.repository().styles()));
     }

@@ -10,7 +10,15 @@ public record ProjectSpec(
         KitId kit,
         List<DependencyId> dependencies,
         List<ExtraId> extras,
-        boolean fitnessFunctions) {
+        boolean fitnessFunctions,
+        BannerText banner) {
+
+    public ProjectSpec(
+            ProjectIdentity identity, Architecture architecture, BootVersion bootVersion, JavaVersion javaVersion,
+            KitId kit, List<DependencyId> dependencies, List<ExtraId> extras, boolean fitnessFunctions) {
+        this(identity, architecture, bootVersion, javaVersion, kit, dependencies, extras, fitnessFunctions,
+                BannerText.empty());
+    }
 
     public ProjectSpec {
         dependencies = List.copyOf(dependencies);

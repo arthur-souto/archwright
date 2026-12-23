@@ -1,5 +1,6 @@
 package io.github.arthursouto.archwright.engine.adapter.out.catalog;
 
+import io.github.arthursouto.archwright.engine.domain.model.DependencyDefinition;
 import io.github.arthursouto.archwright.engine.domain.model.BootProfile;
 import io.github.arthursouto.archwright.engine.domain.model.DependencyId;
 import io.github.arthursouto.archwright.engine.domain.model.MavenCoordinate;
@@ -179,6 +180,7 @@ class CatalogConsistencyTest {
                 - line: 3.10
                   javaMin: 17
                   javaMaxTested: 24
+                  freeSupportEnd: "2999-12-31"
                   persistenceNamespace: jakarta
                   tests: SINGLE_STARTER
                   artifacts:
@@ -195,6 +197,7 @@ class CatalogConsistencyTest {
         CatalogFixture fixture = CatalogFixture.valid().with(PROFILES, """
                 - line: "3.5"
                   javaMaxTested: 24
+                  freeSupportEnd: "2999-12-31"
                   persistenceNamespace: jakarta
                   tests: SINGLE_STARTER
                   artifacts:
@@ -232,6 +235,7 @@ class CatalogConsistencyTest {
                 - line: "3.5"
                   javaMin: 17
                   javaMaxTested: 24
+                  freeSupportEnd: "2999-12-31"
                   persistenceNamespace: jakarta
                   tests: SINGLE_STARTER
                   artifacts:
@@ -250,6 +254,7 @@ class CatalogConsistencyTest {
                 - line: "3.5"
                   javaMin: 17
                   javaMaxTested: 24
+                  freeSupportEnd: "2999-12-31"
                   persistenceNamespace: jakarta
                   tests: SINGLE_STARTER
                   artifacts:
@@ -267,6 +272,7 @@ class CatalogConsistencyTest {
                 - line: "3.5"
                   javaMin: 17
                   javaMaxTested: 24
+                  freeSupportEnd: "2999-12-31"
                   persistenceNamespace: jakarta
                   tests: SINGLE_STARTER
                   artifacts:
@@ -302,6 +308,7 @@ class CatalogConsistencyTest {
                         - line: "3.5"
                           javaMin: 17
                           javaMaxTested: 24
+                          freeSupportEnd: "2999-12-31"
                           persistenceNamespace: javax
                           tests: PER_TECHNOLOGY
                           pinnedVersions:
@@ -358,12 +365,90 @@ class CatalogConsistencyTest {
     }
 
     @Test
-    void readsLegacyFlagAndDefaultsToFalse() throws IOException {
-        String legacy = profile("2.7", 8, 21, true, "web");
-        String current = profile("3.5", 17, 24, false, "web").replace("  legacy: false\n", "");
-        CatalogFixture fixture = CatalogFixture.valid().with(PROFILES, legacy + current);
+    @DisplayName("BR-024 lê freeSupportEnd como data ISO")
+    void readsFreeSupportEnd() throws IOException {
+        CatalogFixture fixture = CatalogFixture.valid().with(PROFILES,
+                profile("2.7", 8, 21, true, "web") + profile("3.5", 17, 24, false, "web"));
 
-        assertThat(fixture.load(root).bootProfiles()).extracting(BootProfile::legacy)
-                .containsExactly(false, true);
+        assertThat(fixture.load(root).bootProfiles()).extracting(BootProfile::freeSupportEnd)
+                .containsExactly(java.time.LocalDate.of(2999, 12, 31), java.time.LocalDate.of(2000, 1, 1));
+    }
+
+    @Test
+    @DisplayName("BR-024 freeSupportEnd é obrigatório")
+    void rejectsProfileWithoutFreeSupportEnd() {
+        String semData = profile("3.5", 17, 24, false, "web").replace("  freeSupportEnd: \"2999-12-31\"\n", "");
+        CatalogFixture fixture = CatalogFixture.valid().with(PROFILES, semData);
+
+        assertThatThrownBy(() -> fixture.load(root))
+                .hasMessageContaining("boot-profiles.yaml")
+                .hasMessageContaining("freeSupportEnd");
+    }
+
+    @Test
+    @DisplayName("BR-024 data sem aspas ou inválida é erro com o nome do campo")
+    void rejectsUnquotedOrMalformedFreeSupportEnd() {
+        String semAspas = profile("3.5", 17, 24, false, "web").replace("\"2999-12-31\"", "2999-12-31");
+        String invalida = profile("3.5", 17, 24, false, "web").replace("2999-12-31", "31/12/2999");
+
+        assertThatThrownBy(() -> CatalogFixture.valid().with(PROFILES, semAspas).load(root))
+                .hasMessageContaining("freeSupportEnd").hasMessageContaining("quote it");
+        assertThatThrownBy(() -> CatalogFixture.valid().with(PROFILES, invalida).load(root))
+                .hasMessageContaining("freeSupportEnd").hasMessageContaining("31/12/2999");
+    }
+
+    @Test
+    @DisplayName("BR-024 linha mais nova não pode acabar o suporte antes de uma mais velha")
+    void rejectsNewerLineEndingBeforeOlderLine() {
+        String older = profile("3.5", 17, 24, false, "web");
+        String newer = profile("4.0", 17, 25, true, "web");
+        CatalogFixture fixture = CatalogFixture.valid().with(PROFILES, newer + older);
+
+        assertThatThrownBy(() -> fixture.load(root))
+                .hasMessageContaining("boot-profiles.yaml")
+                .hasMessageContaining("4.0")
+                .hasMessageContaining("3.5");
+    }
+
+    @Test
+    @DisplayName("BR-036 boms só para dependências com artifacts e sempre com versão")
+    void validatesBoms() {
+        String base = profile("3.5", 17, 24, false, "web");
+        String orphan = base + "  boms:\n    foo: [{ g: org.acme, a: bom, v: \"1.0\" }]\n";
+        String noVersion = base + "  boms:\n    web: [{ g: org.acme, a: bom }]\n";
+
+        assertThatThrownBy(() -> CatalogFixture.valid().with(PROFILES, orphan).load(root))
+                .hasMessageContaining("boms").hasMessageContaining("foo");
+        assertThatThrownBy(() -> CatalogFixture.valid().with(PROFILES, noVersion).load(root))
+                .hasMessageContaining("bom").hasMessageContaining("needs a version");
+    }
+
+    @Test
+    @DisplayName("BR-036 propriedade de versão do BOM precisa estar em pinnedVersions")
+    void rejectsBomVersionPropertyThatIsNotPinned() {
+        String base = profile("3.5", 17, 24, false, "web");
+        String unpinned = base + "  boms:\n    web: [{ g: org.acme, a: bom, v: \"${acme.version}\" }]\n";
+
+        assertThatThrownBy(() -> CatalogFixture.valid().with(PROFILES, unpinned).load(root))
+                .hasMessageContaining("acme.version");
+    }
+
+    @Test
+    @DisplayName("BR-037 entrypoint e tracing são lidos do dependencies.yaml e valem false por padrão")
+    void readsEntrypointAndTracingFlags() throws IOException {
+        CatalogFixture fixture = CatalogFixture.valid().with(DEPENDENCIES, """
+                - id: web
+                  entrypoint: true
+                - id: logs
+                  tracing: true
+                - id: other
+                """);
+
+        assertThat(fixture.load(root).dependencies()).extracting(
+                        definition -> definition.id().value(), DependencyDefinition::entrypoint, DependencyDefinition::tracing)
+                .containsExactly(
+                        org.assertj.core.groups.Tuple.tuple("web", true, false),
+                        org.assertj.core.groups.Tuple.tuple("logs", false, true),
+                        org.assertj.core.groups.Tuple.tuple("other", false, false));
     }
 }

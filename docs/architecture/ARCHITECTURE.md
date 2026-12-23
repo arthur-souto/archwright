@@ -96,6 +96,7 @@ archwright-engine/src/main/resources/archwright/
 | AW-FF-06 | Sem ciclos entre pacotes. |
 | AW-FF-07 | `application.port.in` é autocontido: não depende de `domain`, `port.out` nem `usecase`. É o que permite ao desktop usar só `port.in` e `config` (AW-FF-05). |
 | AW-FF-08 | No desktop, `wizard`, `i18n`, `preferences` e `history` não dependem de `view`: o modelo e as mensagens não conhecem as telas. |
+| AW-FF-09 | Nenhuma classe do engine depende de `org.springframework..`, `ch.qos.logback..` nem `net.logstash..` (o engine só gera código para elas), e só `adapter.out.version` usa `java.net` (a rede fica isolada na consulta ao Maven Central). |
 
 Ficam em `archwright-engine/src/test/java/.../architecture/EngineArchitectureTest.java` e `archwright-desktop/src/test/java/.../architecture/DesktopArchitectureTest.java`.
 
@@ -145,6 +146,7 @@ Lê os YAML do classpath uma vez, valida a consistência entre eles e entrega ob
 | 5 | regra de fitness function referencia template inexistente | engine inicia | exceção citando a classe de teste e o caminho (`FitnessTemplateVerifier`); ids de regra duplicados ou fora do padrão `FF-XXX-NN` falham ao carregar |
 | 6 | perfil com `javaMin` > `javaMaxTested` | carregar | exceção citando a linha |
 | 7 | estilo em `styles.yaml` sem estratégia registrada em `ArchitectureStyles` | engine inicia | `IllegalStateException` citando o estilo (`CatalogVerifier`) |
+| 8 | perfil sem `freeSupportEnd`, com data sem aspas ou fora do formato `AAAA-MM-DD`, ou com `freeSupportEnd` anterior ao da linha mais velha | carregar | exceção citando `boot-profiles.yaml`, o campo e as linhas envolvidas |
 
 Também verificados: arquivo ausente, vazio ou malformado, chave YAML duplicada, `line` sem aspas (YAML leria `3.10` como número), campo obrigatório ausente (cita a entrada), id duplicado, `implies` e `requires` com dependência inexistente, estilo desconhecido ou ausente. Os perfis saem ordenados pela linha, numericamente.
 
@@ -286,7 +288,7 @@ Toda diferença entre gerações do Spring Boot mora aqui, em dados (`boot-profi
 |---|---|---|
 | `line` | `String` | `x.y`, único no catálogo |
 | `javaMin` / `javaMaxTested` | `int` | `javaMin <= javaMaxTested` |
-| `legacy` | `boolean` | gera aviso `LEGACY_BOOT_LINE` |
+| `freeSupportEnd` | `LocalDate` | último dia do suporte gratuito; `LEGACY_BOOT_LINE` quando a data do relógio injetado é posterior (BR-024) |
 | `persistenceNamespace` | `javax` \| `jakarta` | usado pelas fitness functions de persistência |
 | `artifacts` | `Map<DependencyId, List<MavenCoordinate>>` | dependência → artefatos (com escopo e versão quando não gerenciada pelo Boot) |
 | `testStrategy` | `TestStrategy` | `SINGLE_STARTER` (2.x/3.x): `spring-boot-starter-test` mais os `testArtifacts` das dependências escolhidas. `PER_TECHNOLOGY` (4.x): só os `testArtifacts` das dependências escolhidas, ou `spring-boot-starter-test` se nenhuma tiver |
@@ -299,14 +301,17 @@ Valores do `boot-profiles.yaml`, confirmados pela [matriz de compilação](../op
 | Linha | Java mín. | Java máx. testado | Namespace | Web | Flyway | `flyway-database-postgresql` | Testes | SpringDoc |
 |---|---|---|---|---|---|---|---|---|
 | 2.7 (legacy) | 8 | 21 | `javax` | `spring-boot-starter-web` | `flyway-core` | não | starter único | `springdoc-openapi-ui` 1.8.0 |
-| 3.0 | 17 | 21 | `jakarta` | `spring-boot-starter-web` | `flyway-core` | não | starter único | 2.1.0 |
-| 3.1 | 17 | 21 | `jakarta` | `spring-boot-starter-web` | `flyway-core` | não | starter único | 2.2.0 |
-| 3.2 | 17 | 21 | `jakarta` | `spring-boot-starter-web` | `flyway-core` | não | starter único | 2.5.0 |
-| 3.3 | 17 | 22 | `jakarta` | `spring-boot-starter-web` | `flyway-core` | sim | starter único | 2.6.0 |
-| 3.4 | 17 | 23 | `jakarta` | `spring-boot-starter-web` | `flyway-core` | sim | starter único | 2.8.x |
-| 3.5 | 17 | 24 | `jakarta` | `spring-boot-starter-web` | `flyway-core` | sim | starter único | 2.8.x |
+| 3.0 (legacy) | 17 | 21 | `jakarta` | `spring-boot-starter-web` | `flyway-core` | não | starter único | 2.1.0 |
+| 3.1 (legacy) | 17 | 21 | `jakarta` | `spring-boot-starter-web` | `flyway-core` | não | starter único | 2.2.0 |
+| 3.2 (legacy) | 17 | 21 | `jakarta` | `spring-boot-starter-web` | `flyway-core` | não | starter único | 2.5.0 |
+| 3.3 (legacy) | 17 | 22 | `jakarta` | `spring-boot-starter-web` | `flyway-core` | sim | starter único | 2.6.0 |
+| 3.4 (legacy) | 17 | 23 | `jakarta` | `spring-boot-starter-web` | `flyway-core` | sim | starter único | 2.8.x |
+| 3.5 (legacy) | 17 | 24 | `jakarta` | `spring-boot-starter-web` | `flyway-core` | sim | starter único | 2.8.x |
 | 4.0 | 17 | 25 | `jakarta` | `spring-boot-starter-webmvc` | `spring-boot-starter-flyway` | sim | por tecnologia | 3.0.x |
 | 4.1 | 17 | 25 | `jakarta` | `spring-boot-starter-webmvc` | `spring-boot-starter-flyway` | sim | por tecnologia | 3.2.0 |
+| 4.2 | 17 | 25 | `jakarta` | `spring-boot-starter-webmvc` | `spring-boot-starter-flyway` | sim | por tecnologia | 3.3.0 |
+
+A linha 4.2 (lançada em 2026-11-30) exige Java 17 ou mais novo e Spring Framework 7.1, e a documentação oficial a declara compatível até o Java 27; `javaMaxTested` fica em 25, o maior JDK que a matriz exercita (mesmo critério da 4.1, que a documentação declara até o 26). Os starters usados pelo catálogo são os mesmos da 4.1. A coluna `legacy` segue as datas de fim do suporte gratuito (OSS) da API oficial do Spring (`api.spring.io/projects/spring-boot/generations`, a mesma fonte da página de suporte do projeto), conferidas em 2026-12-23: 2.7 em 2023-06-30; 3.0 em 2023-12-31; 3.1 em 2024-06-30; 3.2 em 2024-12-31; 3.3 em 2025-06-30; 3.4 em 2025-12-31; 3.5 em 2026-06-30; 4.0 em 2026-12-31; 4.1 em 2027-07-31; 4.2 em 2027-12-31. A 4.0 ainda tem suporte e passa a `legacy` depois de 2026-12-31.
 
 A linha 4.1 com Java 25 é a combinação usada pelo Hexbank e pelo Liva, por isso não tem. ArchUnit: `1.5.1` em todas as linhas (versão mais recente estável; verificada até o Java 25, o maior que a matriz exercita).
 

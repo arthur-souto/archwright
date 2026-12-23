@@ -12,6 +12,7 @@
     ArchwrightEngine engine = ArchwrightEngine.builder()
             .cacheDirectory(Path.of("/tmp/aw-cache"))                // testes e instalações portáteis
             .offline(true)                                           // nunca acessa a rede (CI, testes)
+            .clock(Clock.fixed(...))                                 // BR-024 e frescor do cache; padrão: Clock.systemDefaultZone()
             .build();
 
     GenerateProjectUseCase generate = engine.generateProject();
@@ -32,7 +33,9 @@
             String kit,                    // BR-031/032: "NONE" | "BASIC" (informativo)
             List<String> dependencies,     // BR-030: ids do catálogo
             List<String> extras,           // BR-034: "docker-compose", "github-actions"
-            boolean fitnessFunctions) {}   // BR-040: true por padrão na interface
+            boolean fitnessFunctions,      // BR-040: true por padrão na interface
+            String bannerText) {}          // BR-006: texto do banner; null, "" ou só espaços = sem banner
+    // o construtor de 12 argumentos (sem bannerText) continua valendo e equivale a banner vazio
 
     public record ExportTarget(ExportFormat format, Path destination, boolean overwrite) {}
     public enum ExportFormat { ZIP, FOLDER }
@@ -65,7 +68,10 @@ Campos de texto nulos são tratados como vazios. Listas nulas, como vazias.
                        List<PreviewFile> files,                    // mesmos caminhos, com linhas e descrição
                        List<ResolvedDependency> dependencies,      // coordenadas Maven finais
                        List<FitnessRuleSummary> fitnessRules,
-                       List<Warning> warnings) implements PreviewResult {}
+                       List<Warning> warnings,
+                       String banner,                              // BR-056: banner.txt com a versão do Boot já no lugar do placeholder; "" sem banner
+                       boolean bannerHiddenByJsonLogs) implements PreviewResult {}   // BR-057
+        // o construtor de 5 argumentos (sem banner) continua valendo
         record Failure(List<Violation> violations) implements PreviewResult {}
     }
 
@@ -98,6 +104,7 @@ Campos de texto nulos são tratados como vazios. Listas nulas, como vazias.
     public record BootVersions(List<BootVersionOption> versions, VersionOrigin origin, Instant fetchedAt) {}
     // fetchedAt: gravação do cache ou consulta remota; null quando origin == EMBEDDED
     public record BootVersionOption(String version, String line, boolean legacy, boolean latestOfLine) {}
+    // legacy: a data do relógio do engine é posterior ao freeSupportEnd da linha (BR-024)
     public enum VersionOrigin { REMOTE, CACHE, STALE_CACHE, EMBEDDED }
 
     public record JavaVersionOption(String version, boolean lts, boolean aboveTested, boolean isDefault) {}
@@ -121,6 +128,7 @@ Campos de texto nulos são tratados como vazios. Listas nulas, como vazias.
 | `INVALID_GROUP_ID` | `groupId` | — | Use segmentos em minúsculas separados por ponto, como `com.empresa`. |
 | `INVALID_BASE_PACKAGE` | `basePackage` | `segment` | O trecho `{segment}` não pode ser usado como nome de pacote Java. |
 | `BASE_PACKAGE_TOO_SHORT` | `basePackage` | — | O pacote base precisa de ao menos dois trechos, como `com.empresa.projeto`. |
+| `INVALID_BANNER_TEXT` | `bannerText` | `max` | Texto do banner: até `{max}` caracteres, só letras sem acento, números, espaço, `-`, `_` e `.` (BR-006). |
 | `INVALID_DESCRIPTION` | `description` | `max` | Descrição deve ter uma linha só, até `{max}` caracteres. |
 | `UNKNOWN_ARCHITECTURE_STYLE` | `architectureStyle` | `value` | Estilo de arquitetura desconhecido. |
 | `MODULES_REQUIRED` | `modules` | — | Informe ao menos um módulo. |
@@ -150,6 +158,8 @@ Campos de texto nulos são tratados como vazios. Listas nulas, como vazias.
 | `LEGACY_BOOT_LINE` | `line` | Spring Boot `{line}` está fora do suporte gratuito. |
 | `JAVA_ABOVE_TESTED` | `java`, `maxTested` | Java `{java}` ainda não foi testado com esta versão do Spring Boot (testado até `{maxTested}`). |
 | `DEPENDENCY_ADDED` | `added`, `by` | `{added}` foi incluída porque `{by}` precisa dela. |
+| `BANNER_HIDDEN_BY_JSON_LOGS` | — | Há texto de banner, mas com `logs-json` o banner não aparece no console (BR-057). |
+| `TRACING_WITHOUT_ENTRYPOINT` | — | Os logs saem em JSON, mas `traceId` e `spanId` só aparecem dentro de um span, e nenhuma dependência escolhida abre um (BR-037). |
 | `VERSIONS_OFFLINE` | `origin` | Sem conexão: usando lista de versões salva (`{origin}`). |
 
 ## Exemplo de uso (desktop)

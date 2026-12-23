@@ -40,11 +40,14 @@ final class DependencySection {
         List<MavenCoordinate> main = sorted(withBaseStarter(profile.artifactsFor(spec.dependencies())));
         List<MavenCoordinate> test = sorted(testCoordinates(spec, profile));
         List<Map<String, Object>> processors = annotationProcessors(spec.dependencies());
+        List<MavenCoordinate> boms = sorted(profile.bomsFor(spec.dependencies()));
 
         Map<String, Object> section = new LinkedHashMap<>();
         section.put("dependencies", views(main, ""));
         section.put("testDependencies", views(test, TEST_SCOPE));
-        section.put("properties", properties(profile, main, test, processors));
+        section.put("boms", views(boms, ""));
+        section.put("hasBoms", !boms.isEmpty());
+        section.put("properties", properties(profile, Stream.of(main, test, boms).flatMap(List::stream).toList(), processors));
         section.put("annotationProcessors", processors);
         section.put("hasAnnotationProcessors", !processors.isEmpty());
 
@@ -94,10 +97,9 @@ final class DependencySection {
 
     private List<Map<String, Object>> properties(
             BootProfile profile,
-            List<MavenCoordinate> main,
-            List<MavenCoordinate> test,
+            List<MavenCoordinate> coordinates,
             List<Map<String, Object>> processors) {
-        Set<String> referenced = Stream.concat(main.stream(), test.stream())
+        Set<String> referenced = coordinates.stream()
                 .map(MavenCoordinate::versionProperty)
                 .flatMap(Optional::stream)
                 .collect(Collectors.toCollection(HashSet::new));

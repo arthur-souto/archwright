@@ -7,7 +7,6 @@ import io.github.arthursouto.archwright.engine.application.port.out.BootVersionS
 import io.github.arthursouto.archwright.engine.application.port.out.CachedVersions;
 import io.github.arthursouto.archwright.engine.application.port.out.EmbeddedVersions;
 import io.github.arthursouto.archwright.engine.application.port.out.VersionCache;
-import io.github.arthursouto.archwright.engine.domain.model.BootProfile;
 import io.github.arthursouto.archwright.engine.domain.model.BootVersion;
 import io.github.arthursouto.archwright.engine.domain.model.Catalog;
 
@@ -15,6 +14,7 @@ import java.io.IOException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -108,7 +108,8 @@ public final class BootVersionLookup {
     }
 
     private BootVersionOption option(BootVersion version, boolean latestOfLine) {
-        boolean legacy = catalog.profileFor(version).map(BootProfile::legacy).orElse(false);
+        LocalDate today = LocalDate.now(clock);
+        boolean legacy = catalog.profileFor(version).map(profile -> profile.isLegacyOn(today)).orElse(false);
 
         return new BootVersionOption(version.toString(), version.line(), legacy, latestOfLine);
     }

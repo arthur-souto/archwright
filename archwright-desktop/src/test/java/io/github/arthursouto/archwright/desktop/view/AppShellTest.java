@@ -51,7 +51,7 @@ class AppShellTest {
         historyNode = Preferences.userRoot().node("archwright-shell-history-" + UUID.randomUUID());
         preferences = new UserPreferences(node);
         history = new ProjectHistory(historyNode, Clock.systemDefaultZone());
-        ArchwrightEngine engine = ArchwrightEngine.builder().cacheDirectory(workspace.resolve("cache")).offline(true).build();
+        ArchwrightEngine engine = ArchwrightEngine.builder().cacheDirectory(workspace.resolve("cache")).offline(true).clock(java.time.Clock.fixed(java.time.Instant.parse("2026-12-23T12:00:00Z"), java.time.ZoneOffset.UTC)).build();
         DesktopContext context = new DesktopContext(engine.catalog(), engine.previewProject(), engine.generateProject(),
                 Messages.portuguese(), preferences, history, new Dialogs() {
                     @Override

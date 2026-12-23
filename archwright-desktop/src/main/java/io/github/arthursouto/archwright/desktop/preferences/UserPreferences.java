@@ -13,6 +13,7 @@ public final class UserPreferences {
     private static final String FITNESS_FUNCTIONS = "fitnessFunctions";
     private static final String FORMAT = "format";
     private static final String DESTINATION = "destination";
+    private static final String BANNER_TEXT = "bannerText";
     private static final String DARK_THEME = "darkTheme";
 
     private final Preferences node;
@@ -32,6 +33,8 @@ public final class UserPreferences {
         form.fitnessFunctions().set(node.getBoolean(FITNESS_FUNCTIONS, true));
         form.format().set(storedFormat());
         form.destination().set(node.get(DESTINATION, ""));
+        // vazio salvo é uma escolha (sem banner); só a ausência de preferência usa o valor inicial
+        form.bannerText().set(node.get(BANNER_TEXT, ProjectForm.DEFAULT_BANNER_TEXT));
     }
 
     public void remember(ProjectForm form) {
@@ -41,6 +44,7 @@ public final class UserPreferences {
         node.putBoolean(FITNESS_FUNCTIONS, form.fitnessFunctions().get());
         node.put(FORMAT, form.format().get().name());
         node.put(DESTINATION, form.destination().get().strip());
+        node.put(BANNER_TEXT, form.bannerText().get().strip());
     }
 
     public boolean darkTheme() {

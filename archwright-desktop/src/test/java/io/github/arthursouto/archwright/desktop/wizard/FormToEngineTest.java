@@ -30,7 +30,7 @@ class FormToEngineTest {
 
     @BeforeEach
     void startEngineAndFillTheFormLikeTheWizard() throws IOException {
-        engine = ArchwrightEngine.builder().cacheDirectory(workspace.resolve("cache")).offline(true).build();
+        engine = ArchwrightEngine.builder().cacheDirectory(workspace.resolve("cache")).offline(true).clock(java.time.Clock.fixed(java.time.Instant.parse("2026-12-23T12:00:00Z"), java.time.ZoneOffset.UTC)).build();
         catalog = engine.catalog();
         form = new ProjectForm();
 
@@ -87,6 +87,26 @@ class FormToEngineTest {
         assertThat(preview.paths()).contains("pom.xml");
         assertThat(preview.dependencies()).isNotEmpty();
         assertThat(preview.fitnessRules()).isNotEmpty();
+    }
+
+    @Test
+    void theBannerTextTravelsFromTheFormToTheGeneratedProject() throws IOException {
+        form.bannerText().set(" Meu-API ");
+
+        PreviewResult.Preview preview = (PreviewResult.Preview) engine.previewProject().preview(form.toRequest());
+
+        assertThat(preview.paths()).contains("src/main/resources/banner.txt");
+        assertThat(preview.banner()).contains("pedido-api :: Spring Boot ");
+    }
+
+    @Test
+    void anEmptyBannerGeneratesNoBannerFile() {
+        form.bannerText().set("");
+
+        PreviewResult.Preview preview = (PreviewResult.Preview) engine.previewProject().preview(form.toRequest());
+
+        assertThat(preview.paths()).doesNotContain("src/main/resources/banner.txt");
+        assertThat(preview.banner()).isEmpty();
     }
 
     @Test

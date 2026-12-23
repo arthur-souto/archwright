@@ -1,5 +1,6 @@
 package io.github.arthursouto.archwright.engine.application.usecase;
 
+import io.github.arthursouto.archwright.engine.domain.validation.TestClock;
 import io.github.arthursouto.archwright.engine.application.port.in.ArchitectureStyleOption;
 import io.github.arthursouto.archwright.engine.application.port.in.BootVersions;
 import io.github.arthursouto.archwright.engine.application.port.in.DependencyOption;
@@ -38,7 +39,7 @@ class BrowseCatalogTest {
                     new EmptyCache(),
                     new EmbeddedBootVersions(),
                     SpecBuilder.catalog(),
-                    Clock.systemUTC()));
+                    TestClock.fixed()));
 
     @Test
     @DisplayName("ENG-UC-03 #1 Boot 3.5.3 lista Java 17 a 25, marca os acima do testado e usa 21 como padrão")

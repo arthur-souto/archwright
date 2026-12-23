@@ -131,6 +131,18 @@ class BootProfileTest {
                 Map.of(WEB, List.of(WEB_TEST), JPA, List.of(JPA_TEST)), Map.of());
     }
 
+    @Test
+    @DisplayName("BR-024 no último dia do suporte gratuito a linha ainda é suportada; no dia seguinte é legacy")
+    void isLegacyOnlyAfterTheLastDayOfFreeSupport() {
+        BootProfile profile = new BootProfile(
+                "4.0", 17, 25, java.time.LocalDate.of(2026, 12, 31), PersistenceNamespace.JAKARTA,
+                TestStrategy.PER_TECHNOLOGY, Map.of(), Map.of(), Map.of());
+
+        assertThat(profile.isLegacyOn(java.time.LocalDate.of(2026, 12, 30))).isFalse();
+        assertThat(profile.isLegacyOn(java.time.LocalDate.of(2026, 12, 31))).isFalse();
+        assertThat(profile.isLegacyOn(java.time.LocalDate.of(2027, 1, 1))).isTrue();
+    }
+
     private static BootProfile build(
             String line,
             int javaMin,
@@ -140,7 +152,7 @@ class BootProfileTest {
             Map<DependencyId, List<MavenCoordinate>> testArtifacts,
             Map<String, String> pinnedVersions) {
         return new BootProfile(
-                line, javaMin, javaMaxTested, false, PersistenceNamespace.JAKARTA,
+                line, javaMin, javaMaxTested, java.time.LocalDate.of(2999, 12, 31), PersistenceNamespace.JAKARTA,
                 strategy, artifacts, testArtifacts, pinnedVersions);
     }
 }

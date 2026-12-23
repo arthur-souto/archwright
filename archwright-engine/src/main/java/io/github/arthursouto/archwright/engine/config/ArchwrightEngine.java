@@ -61,7 +61,7 @@ public final class ArchwrightEngine {
         ProfileResolver resolver = new ProfileResolver(loaded);
 
         ProjectPlanning planning = new ProjectPlanning(
-                new SpecValidator(loaded, styles, kits),
+                new SpecValidator(loaded, styles, kits, builder.clock),
                 new ContextBuilder(resolver, loaded, repository.styles(), kits),
                 new FilePlanner(templates, renderer, repository.styles()));
 
@@ -96,7 +96,7 @@ public final class ArchwrightEngine {
     private static BootVersionLookup versionLookup(Builder builder, Catalog catalog) {
         BootVersionSource source = builder.offline ? new OfflineBootVersionSource() : new MavenCentralBootVersionSource();
 
-        return new BootVersionLookup(source, versionCache(builder), new EmbeddedBootVersions(), catalog, Clock.systemUTC());
+        return new BootVersionLookup(source, versionCache(builder), new EmbeddedBootVersions(), catalog, builder.clock);
     }
 
     private static FileVersionCache versionCache(Builder builder) {
@@ -109,6 +109,7 @@ public final class ArchwrightEngine {
 
         private Path cacheDirectory;
         private boolean offline;
+        private Clock clock = Clock.systemDefaultZone();
 
         private Builder() {
         }
@@ -120,6 +121,12 @@ public final class ArchwrightEngine {
 
         public Builder offline(boolean offline) {
             this.offline = offline;
+            return this;
+        }
+
+        /** Relógio do engine: data de fim de suporte (BR-024) e frescor do cache de versões. */
+        public Builder clock(Clock clock) {
+            this.clock = Objects.requireNonNull(clock, "clock");
             return this;
         }
 
