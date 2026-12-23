@@ -187,3 +187,7 @@ legend {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+aw-tabs {
+  --aw-tabs-bg: var(--aw-color-bg-page);
+}

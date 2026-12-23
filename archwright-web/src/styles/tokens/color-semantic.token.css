@@ -4,6 +4,7 @@
 
   --aw-color-bg-page: var(--aw-graphite-25);
   --aw-color-bg-surface: var(--aw-graphite-0);
+  --aw-tabs-bg: var(--aw-graphite-0);
   --aw-color-bg-subtle: var(--aw-graphite-25);
   --aw-color-bg-inset: var(--aw-graphite-50);
   --aw-color-bg-hover: var(--aw-graphite-50);
@@ -57,6 +58,7 @@
 
   --aw-color-bg-page: var(--aw-graphite-950);
   --aw-color-bg-surface: var(--aw-graphite-850);
+  --aw-tabs-bg: var(--aw-graphite-850);
   --aw-color-bg-subtle: var(--aw-graphite-900);
   --aw-color-bg-inset: var(--aw-graphite-950);
   --aw-color-bg-hover: var(--aw-graphite-750);

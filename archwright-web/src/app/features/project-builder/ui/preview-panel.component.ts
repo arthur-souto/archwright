@@ -63,7 +63,12 @@ export class PreviewPanelComponent {
       { id: 'arquivos', label: 'Arquivos', badge: result?.files.length ?? 0 },
       { id: 'dependencias', label: 'Dependências', badge: result?.dependencies.length ?? 0 },
       { id: 'regras', label: 'Regras', badge: result?.fitnessRules.length ?? 0 },
-      { id: 'avisos', label: 'Avisos', badge: result?.warnings.length ?? 0 },
+      {
+        id: 'avisos',
+        label: 'Avisos',
+        badge: (result?.warnings.length ?? 0) > 0 ? result?.warnings.length : undefined,
+        attention: true,
+      },
       { id: 'banner', label: 'Banner' },
     ];
   });

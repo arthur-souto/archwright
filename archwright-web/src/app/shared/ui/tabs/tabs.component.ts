@@ -1,9 +1,19 @@
-import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
+import {
+  afterRenderEffect,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  model,
+} from '@angular/core';
 
 export interface TabItem {
   readonly id: string;
   readonly label: string;
   readonly badge?: number;
+  readonly attention?: boolean;
 }
 
 @Component({
@@ -17,6 +27,15 @@ export class TabsComponent {
   readonly label = input.required<string>();
   readonly idPrefix = input('tab');
   readonly selected = model.required<string>();
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  constructor() {
+    afterRenderEffect(() => {
+      this.selected();
+      this.revealSelected();
+    });
+  }
 
   protected readonly activeIndex = computed(() =>
     Math.max(
@@ -63,6 +82,25 @@ export class TabsComponent {
         return count - 1;
       default:
         return null;
+    }
+  }
+
+  private revealSelected(): void {
+    const list = this.host.nativeElement.querySelector<HTMLElement>('.list');
+    const tab = list?.querySelector<HTMLElement>('[aria-selected="true"]');
+
+    if (!list || !tab) {
+      return;
+    }
+
+    const margin = 24;
+    const start = tab.offsetLeft - margin;
+    const end = tab.offsetLeft + tab.offsetWidth + margin - list.clientWidth;
+
+    if (start < list.scrollLeft) {
+      list.scrollLeft = Math.max(0, start);
+    } else if (end > list.scrollLeft) {
+      list.scrollLeft = end;
     }
   }
 }

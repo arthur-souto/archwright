@@ -12,7 +12,7 @@
     >
       {{ tab.label }}
       @if (tab.badge !== undefined) {
-        <span class="count">{{ tab.badge }}</span>
+        <span class="count" [class.attention]="tab.attention">{{ tab.badge }}</span>
       }
     </button>
   }

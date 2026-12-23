@@ -178,6 +178,74 @@ test.describe('Barra de geração', () => {
   });
 });
 
+test.describe('Abas da prévia', () => {
+  const NAMES = ['Estrutura', 'Arquivos', 'Dependências', 'Regras', 'Avisos', 'Banner'];
+
+  test('as seis abas existem e cada uma é alcançável e fica visível ao ser escolhida', async ({
+    page,
+  }) => {
+    await mockProjectApi(page);
+    await openBuilder(page);
+    await fillRequired(page);
+    await showPreview(page);
+    const list = page.locator('[id^="preview-panel"], aw-preview-panel').first();
+    await expect(list).toBeVisible();
+
+    for (const name of NAMES) {
+      const tab = page.getByRole('tab', { name: new RegExp(`^${name}`) });
+      await tab.click();
+      await expect(tab).toHaveAttribute('aria-selected', 'true');
+      await expect(tab).toBeInViewport({ ratio: 0.99 });
+
+      const inside = await tab.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const bounds = el.parentElement?.getBoundingClientRect();
+
+        return bounds !== undefined && box.left >= bounds.left - 1 && box.right <= bounds.right + 1;
+      });
+      expect(inside).toBe(true);
+    }
+  });
+
+  test('pelo teclado, End chega ao Banner e Home volta à Estrutura', async ({ page }) => {
+    await mockProjectApi(page);
+    await openBuilder(page);
+    await fillRequired(page);
+    await showPreview(page);
+
+    await page.getByRole('tab', { name: /^Estrutura/ }).focus();
+    await page.keyboard.press('End');
+    await expect(page.getByRole('tab', { name: /^Banner/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await expect(page.getByRole('tab', { name: /^Banner/ })).toBeInViewport({ ratio: 0.99 });
+
+    await page.keyboard.press('Home');
+    await expect(page.getByRole('tab', { name: /^Estrutura/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+
+  test('Avisos ganha destaque quando há avisos e a contagem acompanha a prévia', async ({
+    page,
+  }) => {
+    await mockProjectApi(page);
+    await openBuilder(page);
+    await fillRequired(page);
+    await showPreview(page);
+
+    const badge = page.getByRole('tab', { name: /^Avisos/ }).locator('.count');
+    await expect(badge).toHaveText('1');
+    await expect(badge).toHaveClass(/attention/);
+    await expect(page.getByRole('tab', { name: /^Arquivos/ }).locator('.count')).not.toHaveClass(
+      /attention/,
+    );
+    await expectNoAccessibilityViolations(page);
+  });
+});
+
 test.describe('Regras no formulário', () => {
   test('recolhidas por padrão, com o total real, e abrem com o teclado', async ({ page }) => {
     await mockProjectApi(page);
