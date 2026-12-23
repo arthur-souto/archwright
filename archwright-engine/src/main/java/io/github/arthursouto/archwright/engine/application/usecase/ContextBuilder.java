@@ -1,5 +1,6 @@
 package io.github.arthursouto.archwright.engine.application.usecase;
 
+import io.github.arthursouto.archwright.engine.domain.banner.AsciiBanner;
 import io.github.arthursouto.archwright.engine.domain.kit.KitStrategy;
 import io.github.arthursouto.archwright.engine.domain.kit.Kits;
 import io.github.arthursouto.archwright.engine.domain.model.ArchitectureStyle;
@@ -63,6 +64,7 @@ public final class ContextBuilder {
         Map<String, Object> logs = logs(spec);
         context.put("logs", logs);
         context.put("management", management(spec, logs));
+        context.put("banner", banner(spec, logs));
 
         if (spec.dependencies().contains(JPA)) {
             context.put("database", Map.of("name", Names.databaseName(spec.identity().artifactId().value())));
@@ -75,7 +77,6 @@ public final class ContextBuilder {
     private Map<String, Object> logs(ProjectSpec spec) {
         BootVersion boot = spec.bootVersion();
         boolean enabled = spec.dependencies().contains(LOGS_JSON);
-        boolean nativeJson = boot.major() >= 4 || boot.major() == 3 && boot.minor() >= 4;
         boolean entrypoint = spec.dependencies().stream()
                 .map(catalog::dependency)
                 .flatMap(java.util.Optional::stream)
@@ -83,14 +84,27 @@ public final class ContextBuilder {
 
         Map<String, Object> logs = new LinkedHashMap<>();
         logs.put("enabled", enabled);
-        logs.put("nativeJson", enabled && nativeJson);
-        logs.put("logbackXml", enabled && !nativeJson);
-        logs.put("bannerOff", enabled && !nativeJson);
+        logs.put("logbackXml", enabled);
+        logs.put("bannerOff", enabled);
+        logs.put("prettyDecoratorV9", enabled && boot.major() >= 4);
         logs.put("sleuth", enabled && boot.major() == 2);
         logs.put("otlpExportOff", enabled && boot.major() >= 4);
         logs.put("entrypoint", entrypoint);
 
         return logs;
+    }
+
+    /** BR-056 e BR-057: o desenho já vem pronto; o template só imprime. */
+    private Map<String, Object> banner(ProjectSpec spec, Map<String, Object> logs) {
+        boolean enabled = !spec.banner().isEmpty();
+        boolean json = (boolean) logs.get("enabled");
+
+        Map<String, Object> banner = new LinkedHashMap<>();
+        banner.put("enabled", enabled);
+        banner.put("art", AsciiBanner.asText(spec.banner()));
+        banner.put("hiddenByJsonLogs", enabled && json);
+
+        return banner;
     }
 
     /** Bloco `management` do application.yaml: um só, com tudo que cada opção precisa (YAML não aceita chave repetida). */

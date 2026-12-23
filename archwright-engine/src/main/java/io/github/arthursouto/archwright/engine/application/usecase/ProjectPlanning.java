@@ -59,6 +59,7 @@ public final class ProjectPlanning {
                 request.kit(),
                 request.dependencies(),
                 request.extras(),
-                request.fitnessFunctions());
+                request.fitnessFunctions(),
+                request.bannerText());
     }
 }

@@ -31,7 +31,8 @@ public final class ProvisionalRequest {
                 request.kit(),
                 request.dependencies(),
                 request.extras(),
-                request.fitnessFunctions());
+                request.fitnessFunctions(),
+                fixed(request.bannerText(), "bannerText", "", violations));
 
         return repaired.equals(request) ? Optional.empty() : Optional.of(repaired);
     }

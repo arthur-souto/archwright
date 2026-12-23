@@ -61,13 +61,15 @@ final class ProjectStepView implements StepView {
         TextField artifactId = field(form.artifactId(), "project.artifactId.prompt");
         TextField groupId = field(form.groupId(), "project.groupId.prompt");
         TextField description = field(form.description(), "project.description.prompt");
+        TextField bannerText = field(form.bannerText(), "project.bannerText.prompt");
         basePackage.textProperty().bindBidirectional(form.basePackage());
 
         return new VBox(SPACING,
                 row("project.artifactId", artifactId, "artifactId", form.artifactId()),
                 row("project.groupId", groupId, "groupId", form.groupId()),
                 row("project.basePackage", basePackage, "basePackage", form.basePackage()),
-                row("project.description", description, "description", form.description()));
+                row("project.description", description, "description", form.description()),
+                row("project.bannerText", bannerText, "bannerText", form.bannerText()));
     }
 
     private FieldRow styleRow() {

@@ -21,10 +21,14 @@ import java.util.List;
 
 public final class ProjectForm {
 
+    /** Valor inicial do campo "Texto do banner" quando nunca houve preferência salva. */
+    public static final String DEFAULT_BANNER_TEXT = "arthur-souto";
+
     private final StringProperty artifactId = new SimpleStringProperty("");
     private final StringProperty groupId = new SimpleStringProperty("");
     private final StringProperty basePackage = new SimpleStringProperty("");
     private final StringProperty description = new SimpleStringProperty("");
+    private final StringProperty bannerText = new SimpleStringProperty("");
     private final StringProperty architectureStyle = new SimpleStringProperty("");
     private final StringProperty modules = new SimpleStringProperty("");
     private final StringProperty bootVersion = new SimpleStringProperty("");
@@ -51,6 +55,10 @@ public final class ProjectForm {
 
     public StringProperty description() {
         return description;
+    }
+
+    public StringProperty bannerText() {
+        return bannerText;
     }
 
     public StringProperty architectureStyle() {
@@ -106,7 +114,8 @@ public final class ProjectForm {
                 kit.get(),
                 selectedDependencies(),
                 sorted(extras),
-                fitnessFunctions.get());
+                fitnessFunctions.get(),
+                bannerText.get());
     }
 
     public List<String> selectedDependencies() {
@@ -114,7 +123,7 @@ public final class ProjectForm {
     }
 
     public void onChange(Runnable listener) {
-        List.of(artifactId, groupId, basePackage, description, architectureStyle, modules, bootVersion, javaVersion,
+        List.of(artifactId, groupId, basePackage, description, bannerText, architectureStyle, modules, bootVersion, javaVersion,
                 kit, fitnessFunctions, format, destination)
                 .forEach(property -> property.addListener(observable -> listener.run()));
         dependencies.addListener((SetChangeListener<String>) change -> listener.run());

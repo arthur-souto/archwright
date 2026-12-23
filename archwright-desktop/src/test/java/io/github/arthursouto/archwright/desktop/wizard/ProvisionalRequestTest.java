@@ -22,6 +22,18 @@ class ProvisionalRequestTest {
     }
 
     @Test
+    void dropsAnInvalidBannerTextSoThePreviewStillWorks() {
+        ProjectRequest original = new ProjectRequest("pedido", "com.acme", "", "", "HEXAGONAL_LAYERED", List.of(), "4.1.2",
+                "25", "NONE", List.of("web"), List.of(), true, "açaí");
+
+        Optional<ProjectRequest> repaired = ProvisionalRequest.repair(original,
+                List.of(violation("INVALID_BANNER_TEXT", "bannerText", Map.of("max", "20"))));
+
+        assertThat(repaired).isPresent();
+        assertThat(repaired.get().bannerText()).isEmpty();
+    }
+
+    @Test
     void replacesInvalidNamesWithPlaceholders() {
         ProjectRequest original = request("Pedido API", "", "", List.of("pedidos"));
 

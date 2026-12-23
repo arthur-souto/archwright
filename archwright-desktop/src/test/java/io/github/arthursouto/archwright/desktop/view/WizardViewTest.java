@@ -773,6 +773,45 @@ class WizardViewTest {
         }
     }
 
+    @Test
+    void theBannerFieldStartsWithTheDefaultTextAndShowsItsError() {
+        assertThat(Fx.call(() -> field("Ex.: arthur-souto").getText())).isEqualTo("arthur-souto");
+        assertThat(labels()).contains("Texto do banner");
+
+        type("Ex.: arthur-souto", "açaí");
+        Fx.await(() -> labels().stream().anyMatch(text -> text.startsWith("Use até 20 caracteres")));
+
+        type("Ex.: arthur-souto", "a".repeat(20));
+        Fx.await(() -> labels().stream().noneMatch(text -> text.startsWith("Use até 20 caracteres")));
+    }
+
+    @Test
+    void thePreviewShowsTheBannerOfTwentyCharactersWithinTheLayout() {
+        type("Ex.: arthur-souto", "W".repeat(20));
+        goToExport();
+
+        Fx.await(() -> paneTitles().contains("Banner"));
+        assertThat(Fx.call(() -> view.getScene().getWidth())).isEqualTo(920.0);
+        assertThat(Fx.call(() -> nodes(".scroll-pane").stream().filter(javafx.scene.control.ScrollPane.class::isInstance)
+                .map(javafx.scene.control.ScrollPane.class::cast)
+                .filter(pane -> pane.getContent() instanceof Label art && art.getText().contains("pedido-api :: Spring Boot"))
+                .count())).isEqualTo(1);
+    }
+
+    @Test
+    void erasingTheBannerIsRememberedAfterAGenerationAndNotBefore() {
+        type("Ex.: arthur-souto", "");
+        ProjectForm beforeGenerating = new ProjectForm();
+        preferences.restoreInto(beforeGenerating);
+        assertThat(beforeGenerating.bannerText().get()).isEqualTo("arthur-souto");
+
+        generateZip();
+
+        ProjectForm restored = new ProjectForm();
+        preferences.restoreInto(restored);
+        assertThat(restored.bannerText().get()).isEmpty();
+    }
+
     private void generateZip() {
         goToExport();
         form.destination().set(destination.toString());

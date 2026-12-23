@@ -10,7 +10,18 @@ public sealed interface PreviewResult {
             List<PreviewFile> files,
             List<ResolvedDependency> dependencies,
             List<FitnessRuleSummary> fitnessRules,
-            List<Warning> warnings) implements PreviewResult {
+            List<Warning> warnings,
+            String banner,
+            boolean bannerHiddenByJsonLogs) implements PreviewResult {
+
+        public Preview(
+                List<String> paths,
+                List<PreviewFile> files,
+                List<ResolvedDependency> dependencies,
+                List<FitnessRuleSummary> fitnessRules,
+                List<Warning> warnings) {
+            this(paths, files, dependencies, fitnessRules, warnings, "", false);
+        }
 
         public Preview {
             paths = List.copyOf(paths);
@@ -18,6 +29,7 @@ public sealed interface PreviewResult {
             dependencies = List.copyOf(dependencies);
             fitnessRules = List.copyOf(fitnessRules);
             warnings = List.copyOf(warnings);
+            banner = banner == null ? "" : banner;
         }
     }
 

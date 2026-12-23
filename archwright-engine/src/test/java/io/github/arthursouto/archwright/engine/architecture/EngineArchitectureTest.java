@@ -65,6 +65,19 @@ class EngineArchitectureTest {
                             ROOT + ".domain..", ROOT + ".application.port.out..", ROOT + ".application.usecase..")
                     .because("o desktop só enxerga port.in e config (AW-FF-05)");
 
+    @ArchTest // AW-FF-09
+    static final ArchRule engineNaoDependeDeSpringLogbackNemLogstash =
+            noClasses().that().resideInAPackage(ROOT + "..")
+                    .should().dependOnClassesThat().resideInAnyPackage(
+                            "org.springframework..", "ch.qos.logback..", "net.logstash..")
+                    .because("o engine só gera código para essas bibliotecas; nunca as usa");
+
+    @ArchTest // AW-FF-09
+    static final ArchRule soAdapterOutVersionUsaJavaNet =
+            noClasses().that().resideOutsideOfPackage(ROOT + ".adapter.out.version..")
+                    .should().dependOnClassesThat().resideInAPackage("java.net..")
+                    .because("a rede só é acessada para consultar o Maven Central, e fica isolada em adapter.out.version");
+
     @ArchTest // AW-FF-06
     static final ArchRule semCiclosEntrePacotes =
             slices().matching(ROOT + ".(*)..").should().beFreeOfCycles();

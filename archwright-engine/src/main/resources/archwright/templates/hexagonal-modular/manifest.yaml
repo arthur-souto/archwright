@@ -28,6 +28,9 @@ packages:
     description: "Adapters de entrada compartilhados."
   - package: shared.adapter.in.http
     description: "Infraestrutura HTTP compartilhada, como tratamento de erros e filtros."
+  - package: shared.adapter.logging
+    description: "Logs em JSON: o JsonLog registra objetos como JSON. Fora do domínio."
+    when: [logs.enabled]
   - package: shared.adapter.out
     description: "Adapters de saída compartilhados."
   - package: shared.adapter.out.persistence

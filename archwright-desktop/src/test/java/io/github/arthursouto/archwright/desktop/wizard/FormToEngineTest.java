@@ -90,6 +90,26 @@ class FormToEngineTest {
     }
 
     @Test
+    void theBannerTextTravelsFromTheFormToTheGeneratedProject() throws IOException {
+        form.bannerText().set(" Meu-API ");
+
+        PreviewResult.Preview preview = (PreviewResult.Preview) engine.previewProject().preview(form.toRequest());
+
+        assertThat(preview.paths()).contains("src/main/resources/banner.txt");
+        assertThat(preview.banner()).contains("pedido-api :: Spring Boot ");
+    }
+
+    @Test
+    void anEmptyBannerGeneratesNoBannerFile() {
+        form.bannerText().set("");
+
+        PreviewResult.Preview preview = (PreviewResult.Preview) engine.previewProject().preview(form.toRequest());
+
+        assertThat(preview.paths()).doesNotContain("src/main/resources/banner.txt");
+        assertThat(preview.banner()).isEmpty();
+    }
+
+    @Test
     void generatesAZipThroughTheForm() {
         form.format().set(ExportFormat.ZIP);
 
