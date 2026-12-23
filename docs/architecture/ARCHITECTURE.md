@@ -1,7 +1,7 @@
 # Arquitetura do Archwright
 
 ## Decisão
-Um build Maven com dois módulos: **`archwright-engine`**, uma biblioteca Java pura que valida, planeja, renderiza e exporta projetos, e **`archwright-desktop`**, o app JavaFX que só coleta escolhas e chama o engine ([ADR-0001](../adr/0001-motor-independente-e-hexagonal.md), [ADR-0002](../adr/0002-desktop-javafx-atlantafx.md)). O engine segue a mesma arquitetura hexagonal que gera e roda as mesmas fitness functions.
+Um build Maven com três módulos: **`archwright-engine`**, uma biblioteca Java pura que valida, planeja, renderiza e exporta projetos, **`archwright-desktop`**, o app JavaFX que só coleta escolhas e chama o engine, e **`archwright-api`**, a API web que expõe o engine por HTTP para o client web ([ADR-0001](../adr/0001-motor-independente-e-hexagonal.md), [ADR-0002](../adr/0002-desktop-javafx-atlantafx.md), [ADR-0005](../adr/0005-client-web-angular-vercel-api-render.md)). O engine segue a mesma arquitetura hexagonal que gera e roda as mesmas fitness functions.
 
 ## Visão geral
 
@@ -37,8 +37,9 @@ Como ler:
 |---|---|---|
 | `archwright-engine` | domínio, casos de uso, catálogos, templates, exportadores | JDK, SnakeYAML, JMustache, Apache Commons Compress |
 | `archwright-desktop` | telas JavaFX + AtlantaFX, empacotamento `jpackage` | `archwright-engine` (somente `application.port.in` e `config`) |
+| `archwright-api` | API HTTP (Spring Boot 4.2), contrato OpenAPI, imagem Docker | `archwright-engine` (somente `application.port.in` e `config`), Spring Boot, SpringDoc |
 
-Os dois módulos usam **Java 25** e são compilados com `--release 25`. Os projetos gerados podem usar qualquer Java suportado (BR-021); a versão do Archwright não limita a do projeto gerado.
+Os três módulos usam **Java 25** e são compilados com `--release 25`. Só o `archwright-api` usa Spring Boot: a versão do Boot e o JUnit 6 que ele traz ficam restritos ao módulo e não afetam o engine nem o desktop ([DEPLOY_API](../operations/DEPLOY_API.md#junit-6-só-na-api)). Os projetos gerados podem usar qualquer Java suportado (BR-021); a versão do Archwright não limita a do projeto gerado.
 
 ## Pacotes do engine
 
@@ -99,6 +100,34 @@ archwright-engine/src/main/resources/archwright/
 | AW-FF-09 | Nenhuma classe do engine depende de `org.springframework..`, `ch.qos.logback..` nem `net.logstash..` (o engine só gera código para elas), e só `adapter.out.version` usa `java.net` (a rede fica isolada na consulta ao Maven Central). |
 
 Ficam em `archwright-engine/src/test/java/.../architecture/EngineArchitectureTest.java` e `archwright-desktop/src/test/java/.../architecture/DesktopArchitectureTest.java`.
+
+## API web (`archwright-api`)
+
+Hexagonal, com o engine como adaptador de saída. Não existe pacote `domain`: as regras de negócio ficam no engine e só entra um `domain` se surgir uma regra própria da API ([contrato HTTP](../contracts/WEB_API.md)).
+
+```text
+io.github.arthursouto.archwright.api
+├── application/
+│   ├── port/in/      # PreviewProjectUseCase, PreviewCommand, PreviewOutcome, ProjectPreview e seus itens
+│   ├── port/out/     # ProjectGenerator
+│   └── usecase/      # PreviewProjectService
+├── adapter/
+│   ├── in/web/       # controllers, DTOs, erros (problem+json), limite de corpo e contrato OpenAPI (interfaces *Api)
+│   └── out/engine/   # EngineProjectGenerator: implementa ProjectGenerator chamando o engine
+└── config/           # beans: ArchwrightEngine (offline, cache temporário), casos de uso e OpenAPI
+```
+
+| Id | Regra |
+|---|---|
+| AW-FF-10 | `application` não depende de `adapter` nem de `config`. |
+| AW-FF-11 | `application` não conhece Spring, Servlet, OpenAPI, Jackson nem o engine. |
+| AW-FF-12 | Adapters não dependem de `config`. |
+| AW-FF-13 | `adapter.in` e `adapter.out` não se conhecem. |
+| AW-FF-14 | Só `adapter.out.engine` e `config` usam o engine, e deste apenas `application.port.in` e `config` (nunca `domain`, `adapter`, `usecase` nem `port.out`). |
+| AW-FF-15 | Tipos em `port.in` e `port.out` são interfaces, records ou enums; casos de uso são `final`. |
+| AW-FF-16 | Sem ciclos entre pacotes. |
+
+Ficam em `archwright-api/src/test/java/.../architecture/ApiArchitectureTest.java`. A numeração continua a do engine (AW-FF-01 a 09).
 
 ## Como ler as especificações
 Cada etapa abaixo segue o [modelo de especificação](../implementation/SPEC_TEMPLATE.md): status, regras de origem, contrato e critérios de aceite em tabela *Dado / Quando / Então*. Cada linha da tabela vira ao menos um teste, que cita o id (`ENG-VAL-01 #3`) no nome ou num comentário. Prefixos em uso:

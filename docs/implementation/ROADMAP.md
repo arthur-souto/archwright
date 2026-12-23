@@ -49,7 +49,7 @@ Ordem pensada para que cada passo seja testável sozinho, do domínio para as bo
       - confirmar que o `traceId` do produtor chega ao consumidor (propagação pelo header da mensagem) e que o log do consumidor sai em JSON com `traceId` e `spanId` preenchidos;
       - a configuração é decidida no engine e gerada só com `logs-json` e Kafka, nunca com `logs-json` sozinho;
     - atualizar BR-037, a mensagem do aviso e a documentação, que hoje só citam `web`.
-18. [x] **Banner** (BR-006, BR-056, BR-057): campo "Texto do banner" (padrão `arthur-souto`, último valor guardado, vazio é uma escolha), `banner.txt` em ASCII art com fonte embutida (sem biblioteca), aviso `BANNER_HIDDEN_BY_JSON_LOGS`, preview e README por linha. Aceite verificado rodando o app gerado em 2.7, 3.0, 3.3, 3.4, 3.5, 4.0 e 4.2.
+18. [x] **Banner** (BR-006, BR-056, BR-057): campo "Texto do banner" (vazio por padrão, último valor guardado, vazio é uma escolha), `banner.txt` em ASCII art com fonte embutida (sem biblioteca), aviso `BANNER_HIDDEN_BY_JSON_LOGS`, preview e README por linha. Aceite verificado rodando o app gerado em 2.7, 3.0, 3.3, 3.4, 3.5, 4.0 e 4.2.
 19. [x] **Logs JSON com encoder em todas as linhas e `JsonLog`** (BR-036, BR-039): `logstash-logback-encoder` (7.3, 7.4, 8.1, 9.0 conforme a linha) no lugar do JSON nativo do 3.4+/4.x, campo `service`, perfil `dev` com indentação só para o `JsonLog`, banner desligado em todas as linhas. Verificado rodando o app gerado nas 10 linhas, com e sem web.
 
 **Pronto quando:** todos os testes `ENG-*` passam; golden dos dois estilos estável; a matriz de compilação gera e roda `./mvnw verify` com sucesso em todas as combinações (linha do Boot × estilo × kit) com fitness functions ligadas (BR-044).
@@ -80,6 +80,14 @@ Ordem pensada para que cada passo seja testável sozinho, do domínio para as bo
 - [ ] Assinatura e notarização dos instaladores (Apple Developer no macOS, certificado de código no Windows).
 
 **Pronto quando:** um usuário sem JDK instala pelo GitHub Releases e gera um projeto.
+
+## Fase 3.5 — Client web
+Decisão em [ADR-0005](../adr/0005-client-web-angular-vercel-api-render.md); contrato em [WEB_API](../contracts/WEB_API.md); deploy em [DEPLOY_API](../operations/DEPLOY_API.md).
+- [x] **Etapa 1 — módulo `archwright-api`:** `GET /health`, `POST /api/projects/preview`, erros `problem+json`, limite de 32 KB, Swagger só no perfil `dev`, fitness functions AW-FF-10 a 16, imagem Docker, `render.yaml` e o workflow `api-image.yml`.
+- [ ] **Etapa 2 — front em Angular na Vercel:** o wizard de 4 passos sobre `/api/projects/preview`; `rewrite` de `/api/*` para a API no Render, para o navegador usar um domínio só (CORS só se o `rewrite` não servir).
+- [ ] **Hibernação do plano grátis** (limitação conhecida): o front chama `/health` ao abrir e mostra um aviso enquanto a API inicia; um monitor externo chama `/health` a cada 10 minutos.
+- [ ] **Etapa 3 — geração do ZIP pela web:** endpoint que devolve o ZIP, com limite de tamanho e de tempo.
+- [ ] Reavaliar a Vercel com contêiner (beta) quando sair do beta.
 
 ## Fase 4 — Extensibilidade
 - [ ] Pasta externa de templates que sobrescreve os embutidos.

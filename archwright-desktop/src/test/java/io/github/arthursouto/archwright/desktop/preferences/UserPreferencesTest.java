@@ -71,11 +71,11 @@ class UserPreferencesTest {
     }
 
     @Test
-    void bannerTextStartsWithTheDefaultOnlyWhenNothingWasEverSaved() {
+    void bannerTextStartsEmptyWhenNothingWasEverSaved() {
         ProjectForm first = new ProjectForm();
         preferences.restoreInto(first);
 
-        assertThat(first.bannerText().get()).isEqualTo("arthur-souto");
+        assertThat(first.bannerText().get()).isEmpty();
     }
 
     @Test

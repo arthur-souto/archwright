@@ -21,8 +21,6 @@ import java.util.List;
 
 public final class ProjectForm {
 
-    /** Valor inicial do campo "Texto do banner" quando nunca houve preferência salva. */
-    public static final String DEFAULT_BANNER_TEXT = "arthur-souto";
 
     private final StringProperty artifactId = new SimpleStringProperty("");
     private final StringProperty groupId = new SimpleStringProperty("");
