@@ -18,7 +18,9 @@ import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = "archwright.api.max-concurrent-operations=64")
 class PreviewEndpointTest {
 
     private static final String PREVIEW = "/api/projects/preview";

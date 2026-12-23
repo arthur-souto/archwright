@@ -1,6 +1,8 @@
 # API web do Archwright
 
-Contrato HTTP do módulo `archwright-api`. A API expõe o motor para o client web e, nesta etapa, só **pré-visualiza** projetos: não gera ZIP, não tem banco, nem login, e nenhum endpoint acessa a rede.
+Contrato HTTP do módulo `archwright-api`. A API expõe o motor para o client web: **pré-visualiza** e **gera o ZIP** do projeto. Não tem banco nem login, não guarda nada entre requisições e nenhum endpoint acessa a rede.
+
+- **Publicada em:** https://archwright-api.onrender.com (plano grátis do Render; veja [hibernação](#hibernação-no-render)).
 
 - **Base local:** `http://localhost:8080` (a porta vem da variável `PORT`).
 - **Formato:** JSON em UTF-8. Erros usam `application/problem+json` ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)).
@@ -12,6 +14,7 @@ Contrato HTTP do módulo `archwright-api`. A API expõe o motor para o client we
 |---|---|---|
 | `GET` | `/health` | a API está de pé; não chama o motor |
 | `POST` | `/api/projects/preview` | arquivos, dependências, fitness functions, avisos e banner que o projeto teria |
+| `POST` | `/api/projects/generate` | o projeto completo em um ZIP |
 
 ### `GET /health`
 
@@ -70,6 +73,44 @@ Resposta `200`:
 | `banner` | o `banner.txt` com a versão do Boot já preenchida; vazio sem banner |
 | `bannerHiddenByJsonLogs` | o banner existe, mas não aparece no console com `logs-json` |
 
+### `POST /api/projects/generate`
+
+O corpo é o mesmo do preview, com os mesmos campos e as mesmas regras. Os avisos aparecem só no preview.
+
+Resposta `200`, com o ZIP no corpo:
+
+| Cabeçalho | Valor |
+|---|---|
+| `Content-Type` | `application/zip` |
+| `Content-Disposition` | `attachment; filename="<artifactId>.zip"` |
+| `Content-Length` | tamanho do ZIP em bytes |
+| `Cache-Control` | `no-store` |
+
+O ZIP traz a pasta `<artifactId>/` na raiz, com o `mvnw` executável, e é byte a byte igual ao que o desktop e o motor geram para o mesmo pedido.
+
+```bash
+curl -s -X POST http://localhost:8080/api/projects/generate \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "artifactId": "pedido-api",
+    "groupId": "com.acme",
+    "architectureStyle": "HEXAGONAL_LAYERED",
+    "modules": ["pedido"],
+    "bootVersion": "4.2.1",
+    "javaVersion": "25",
+    "kit": "NONE",
+    "dependencies": ["web", "logs-json"],
+    "bannerText": "pedido-api"
+  }' \
+  -o pedido-api.zip -D -
+```
+
+O `-o` grava o ZIP e o `-D -` mostra os cabeçalhos. Para usar o nome que a API sugere, troque o `-o pedido-api.zip` por `-OJ`.
+
+    unzip pedido-api.zip && cd pedido-api && ./mvnw -B verify
+
+Os erros são os do preview, no mesmo `problem+json`. Uma falha de gravação do ZIP no servidor é sempre `500 INTERNAL_ERROR`, sem caminhos.
+
 ## Erros
 
 Todo erro em `application/problem+json` tem `type`, `title`, `status`, `detail` e um `code` no topo.
@@ -80,6 +121,7 @@ Todo erro em `application/problem+json` tem `type`, `title`, `status`, `detail` 
 | 400 | `INVALID_JSON` | o corpo não é um JSON válido | — |
 | 413 | `BODY_TOO_LARGE` | o corpo passa de 32 KB (32768 bytes) | — |
 | 500 | `INTERNAL_ERROR` | erro inesperado | — (sem detalhes internos; o motivo fica só no log do servidor) |
+| 503 | `BUSY` | já há operações demais em andamento ([limites](#limites)) | cabeçalho `Retry-After`, em segundos |
 
 Rota inexistente (404, `NOT_FOUND`) e método errado (405, `METHOD_NOT_ALLOWED`) também saem em `problem+json`, com `code`.
 
@@ -106,6 +148,8 @@ Os códigos de `violations` e de `warnings` são os mesmos do motor ([ENGINE_API
 | Limite | Valor |
 |---|---|
 | Corpo da requisição | 32 KB, aplicado também a envio em partes (sem `Content-Length`) |
+| Operações simultâneas | 4, somando preview e generate (`archwright.api.max-concurrent-operations`). Acima disso, `503 BUSY` com `Retry-After: 5`. O `/health` nunca é limitado |
+| Limite por IP | nenhum: com o `rewrite` da Vercel as requisições chegam com o IP dela, e um usuário bloquearia os outros ([ADR-0005](../adr/0005-client-web-angular-vercel-api-render.md)) |
 | Threads do Tomcat | 16 |
 | Rede | nenhuma: o motor roda offline, com a lista de versões do Boot embutida |
 

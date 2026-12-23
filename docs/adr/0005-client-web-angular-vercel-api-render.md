@@ -9,6 +9,7 @@
   3. **Um domínio só para o navegador, sem CORS:** a Vercel faz um `rewrite` de `/api/*` para o endereço da API no Render. O navegador só fala com a Vercel. CORS só entra se o `rewrite` não servir.
   4. **A API é sem estado:** sem banco, sem login e sem sessão. O motor roda offline, com a lista de versões do Boot embutida.
   5. **O Swagger é fechado por padrão** e só abre com o perfil `dev`.
+  6. **Proteção contra excesso de uso por simultaneidade, não por IP.** A API limita quantas operações (preview e geração, somadas) rodam ao mesmo tempo, com padrão 4; acima disso responde `503` com `code: BUSY` e `Retry-After`. O `/health` nunca é limitado. Não há limite por IP: com o `rewrite` da Vercel, as requisições podem chegar com o IP dela, e um usuário bloquearia todos os outros. Se a Vercel repassar o IP do cliente de forma confiável, um limite por IP pode ser reavaliado.
 - **Alternativas consideradas:**
   - *Tudo na Vercel, com a API em contêiner (beta):* um provedor só e sem hibernação de 15 minutos. Descartado por enquanto porque o recurso ainda é beta, e o motor em Java fica preso a uma funcionalidade que pode mudar. Vale reavaliar quando sair do beta.
   - *Reescrever o motor em TypeScript para rodar na Vercel:* duplicaria as regras de negócio e o catálogo, e o motor é a parte que não deve ter duas versões ([ADR-0001](0001-motor-independente-e-hexagonal.md)). Descartado.
@@ -18,4 +19,4 @@
   - O plano grátis hiberna o serviço depois de cerca de 15 minutos sem uso, e a primeira requisição espera a API iniciar. É uma limitação conhecida; as mitigações estão no [ROADMAP](../implementation/ROADMAP.md) (o front chama `/health` ao abrir e avisa enquanto a API inicia, e um monitor externo chama `/health` a cada 10 minutos).
   - Com 512 MB e 0,1 CPU, o início da JVM é lento: as medições estão em [DEPLOY_API](../operations/DEPLOY_API.md#medições).
   - O contrato HTTP fica em [WEB_API](../contracts/WEB_API.md) e passa a ser a fronteira entre o front e a API.
-- **Quando revisar:** quando o contêiner na Vercel sair do beta, quando o plano grátis do Render mudar, ou quando a API precisar de estado (login, histórico, geração de ZIP).
+- **Quando revisar:** quando o contêiner na Vercel sair do beta, quando o plano grátis do Render mudar, ou quando a API precisar de estado (login, histórico) ou de um limite por usuário.

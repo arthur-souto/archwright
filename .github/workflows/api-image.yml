@@ -24,6 +24,15 @@ jobs:
       - name: Verificar health, previews e Swagger fechado
         run: bash .github/scripts/api-smoke.sh http://localhost:8080 120
 
+      - name: Instalar o JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Gerar o ZIP, descompactar e rodar o verify do projeto gerado
+        run: bash .github/scripts/api-generate.sh http://localhost:8080 "$RUNNER_TEMP/generated"
+
       - name: Logs do container
         if: failure()
         run: docker logs archwright-api

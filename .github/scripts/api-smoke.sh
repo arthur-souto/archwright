@@ -33,6 +33,9 @@ echo "ok: /health respondeu em ${SECONDS}s"
 expect "preview válido" 200 "$(status -H 'Content-Type: application/json' -d "$VALID" "$BASE_URL/api/projects/preview")"
 expect "preview inválido" 400 "$(status -H 'Content-Type: application/json' -d "$INVALID" "$BASE_URL/api/projects/preview")"
 
+expect "generate inválido" 400 "$(status -H 'Content-Type: application/json' -d "$INVALID" "$BASE_URL/api/projects/generate")"
+expect "generate válido" 200 "$(status -H 'Content-Type: application/json' -d "$VALID" "$BASE_URL/api/projects/generate")"
+
 body=$(curl -s -H 'Content-Type: application/json' -d "$INVALID" "$BASE_URL/api/projects/preview")
 case "$body" in
   *VALIDATION_FAILED*) echo "ok: o 400 traz VALIDATION_FAILED" ;;
