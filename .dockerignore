@@ -1,0 +1,9 @@
+**
+!pom.xml
+!mvnw
+!.mvn
+!archwright-engine/pom.xml
+!archwright-engine/src
+!archwright-desktop/pom.xml
+!archwright-api/pom.xml
+!archwright-api/src
