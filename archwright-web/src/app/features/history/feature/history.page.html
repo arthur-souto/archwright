@@ -1,8 +1,102 @@
-<aw-page-header heading="Histórico" description="Os projetos que você gerou neste navegador." />
-<aw-panel>
-  <aw-empty-state
-    icon="history"
-    heading="Em construção"
-    description="O histórico chega na próxima fase."
-  />
-</aw-panel>
+<aw-page-header
+  heading="Histórico"
+  description="Os projetos que você gerou neste navegador. Reutilize as escolhas para criar uma variação."
+>
+  @if (total() > 0) {
+    <button awButton awPageActions type="button" (click)="clear()">
+      <aw-icon name="delete" size="sm" />
+      Limpar histórico
+    </button>
+  }
+</aw-page-header>
+
+@if (unavailable()) {
+  <aw-alert tone="warning" heading="O histórico não está disponível">
+    O navegador não deixou guardar ou ler os dados deste site, então a lista pode estar incompleta.
+  </aw-alert>
+}
+
+@if (total() === 0) {
+  <aw-panel>
+    <aw-empty-state
+      icon="history"
+      heading="Nenhum projeto gerado ainda"
+      description="Quando você gerar um projeto, ele aparece aqui."
+    >
+      <a awButton variant="primary" routerLink="/projetos/novo">Novo projeto</a>
+    </aw-empty-state>
+  </aw-panel>
+} @else {
+  <aw-panel>
+    <div class="search">
+      <aw-field label="Buscar" controlId="history-search">
+        <input
+          id="history-search"
+          class="aw-input"
+          type="search"
+          autocomplete="off"
+          placeholder="Nome, group, dependência ou versão"
+          [value]="query()"
+          (input)="search($event)"
+        />
+      </aw-field>
+      <p class="count" role="status">
+        {{ visible().length }} de {{ total() }} {{ total() === 1 ? 'projeto' : 'projetos' }}
+      </p>
+    </div>
+
+    @if (visible().length === 0) {
+      <aw-empty-state
+        icon="search"
+        heading="Nada encontrado"
+        description="Nenhum projeto combina com essa busca."
+      />
+    } @else {
+      <ul class="list">
+        @for (entry of visible(); track entry.id) {
+          <li>
+            <div class="main">
+              <h2>{{ entry.choices.artifactId }}</h2>
+              <p class="meta">
+                {{ entry.choices.groupId }} · {{ styleLabel(entry.choices.architectureStyle) }} ·
+                Spring Boot {{ entry.choices.bootVersion }} · Java {{ entry.choices.javaVersion }}
+                @if (entry.fileCount !== null) {
+                  · {{ entry.fileCount }} arquivos
+                }
+              </p>
+              <div class="tags">
+                @for (dependency of entry.choices.dependencies; track dependency) {
+                  <aw-badge>{{ dependency }}</aw-badge>
+                }
+              </div>
+              <time class="meta" [attr.datetime]="entry.createdAt">{{
+                entry.createdAt | date: "dd/MM/yyyy 'às' HH:mm"
+              }}</time>
+            </div>
+            <div class="actions">
+              <a
+                awButton
+                routerLink="/projetos/novo"
+                [queryParams]="{ reutilizar: entry.id }"
+                [attr.aria-label]="'Reutilizar as escolhas de ' + entry.choices.artifactId"
+              >
+                <aw-icon name="arrow-clockwise" size="sm" />
+                Reutilizar
+              </a>
+              <button
+                awButton
+                variant="subtle"
+                type="button"
+                [attr.aria-label]="'Remover ' + entry.choices.artifactId + ' do histórico'"
+                (click)="remove(entry)"
+              >
+                <aw-icon name="delete" size="sm" />
+                Remover
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </aw-panel>
+}

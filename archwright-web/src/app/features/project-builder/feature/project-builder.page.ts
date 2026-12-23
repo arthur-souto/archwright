@@ -1,12 +1,214 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { EmptyStateComponent } from '@shared/ui/empty-state/empty-state.component';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { PRESETS } from '@core/catalog/presets';
+import { LayoutService } from '@core/layout/layout.service';
+import { Messages } from '@core/messages/messages.service';
+import { ProjectHistory } from '@core/storage/project-history.service';
+import { Clock } from '@core/time/clock';
+import { supportStatus } from '@core/catalog/catalog.model';
+import { AlertComponent } from '@shared/ui/alert/alert.component';
+import { ButtonComponent } from '@shared/ui/button/button.component';
+import { FieldComponent } from '@shared/ui/field/field.component';
+import { IconComponent } from '@shared/ui/icon/icon.component';
 import { PageHeaderComponent } from '@shared/ui/page-header/page-header.component';
 import { PanelComponent } from '@shared/ui/panel/panel.component';
+import { type TabItem, TabsComponent } from '@shared/ui/tabs/tabs.component';
+import { ProjectBuilderStore } from '../data-access/project-builder.store';
+import { failureText, formatBytes } from '../domain/failure-text';
+import {
+  extraEnabled,
+  groupDependencies,
+  impliedLabels,
+  isAvailable,
+  javaOptionsFor,
+  missingRequirement,
+  rulesFor,
+} from '../domain/dependency-rules';
+import { PreviewPanelComponent } from '../ui/preview-panel.component';
+
+const VIEW_TABS: readonly TabItem[] = [
+  { id: 'formulario', label: 'Formulário' },
+  { id: 'previa', label: 'Prévia' },
+];
 
 @Component({
   selector: 'aw-project-builder-page',
-  imports: [EmptyStateComponent, PageHeaderComponent, PanelComponent],
+  imports: [
+    AlertComponent,
+    ButtonComponent,
+    FieldComponent,
+    IconComponent,
+    PageHeaderComponent,
+    PanelComponent,
+    PreviewPanelComponent,
+    ReactiveFormsModule,
+    RouterLink,
+    TabsComponent,
+  ],
+  providers: [ProjectBuilderStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './project-builder.page.html',
+  styleUrl: './project-builder.page.css',
 })
-export class ProjectBuilderPage {}
+export class ProjectBuilderPage {
+  protected readonly store = inject(ProjectBuilderStore);
+  protected readonly layout = inject(LayoutService);
+  private readonly messages = inject(Messages);
+  private readonly history = inject(ProjectHistory);
+  private readonly clock = inject(Clock);
+
+  readonly modelo = input<string>();
+  readonly reutilizar = input<string>();
+
+  protected readonly viewTabs = VIEW_TABS;
+  protected readonly view = signal('formulario');
+  protected readonly formFields = this.store.form.controls;
+
+  protected readonly bootOptions = computed(() => {
+    const today = this.clock.todayIso();
+    const lines = new Map(this.store.catalog.boot.lines.map((line) => [line.line, line]));
+
+    return this.store.catalog.boot.versions.map((entry) => {
+      const line = lines.get(entry.line);
+      const ended = line !== undefined && supportStatus(line, today) === 'ended';
+
+      return {
+        value: entry.version,
+        label: ended
+          ? `${entry.version} (${this.messages.text('versions.legacy')})`
+          : entry.version,
+      };
+    });
+  });
+
+  protected readonly javaOptions = computed(() =>
+    javaOptionsFor(this.store.catalog, this.store.bootLine()).map((option) => {
+      const tags = [
+        option.lts ? this.messages.text('versions.java.lts') : null,
+        option.isDefault ? this.messages.text('versions.java.default') : null,
+        option.aboveTested ? this.messages.text('versions.java.untested') : null,
+      ].filter((tag) => tag !== null);
+
+      return {
+        value: option.version,
+        label: tags.length > 0 ? `${option.version} (${tags.join(', ')})` : option.version,
+      };
+    }),
+  );
+
+  protected readonly dependencyGroups = computed(() =>
+    groupDependencies(this.store.catalog.dependencies),
+  );
+  protected readonly rules = computed(() =>
+    rulesFor(
+      this.store.catalog,
+      this.store.choices().architectureStyle,
+      this.store.choices().dependencies,
+    ),
+  );
+  protected readonly selectedStyle = computed(() => this.store.style());
+  protected readonly generatedBytes = computed(() => {
+    const generated = this.store.generated();
+
+    return generated === null ? '' : formatBytes(generated.bytes);
+  });
+  protected readonly generateFailureText = computed(() =>
+    failureText(this.store.generateFailure()),
+  );
+  protected readonly errorSummary = computed(() => this.store.invalidFieldCount());
+
+  constructor() {
+    effect(() => {
+      const presetId = this.modelo();
+      const historyId = this.reutilizar();
+
+      untracked(() => {
+        const entry = this.history.entries().find((item) => item.id === historyId);
+        const preset = PRESETS.find((item) => item.id === presetId);
+
+        if (entry) {
+          this.store.applyChoices(entry.choices);
+        } else if (preset) {
+          this.store.applyPreset(preset);
+        }
+      });
+    });
+
+    effect(() => {
+      const request = this.store.focusRequest();
+
+      if (request === null) {
+        return;
+      }
+
+      untracked(() => {
+        this.view.set('formulario');
+        setTimeout(() => {
+          document.getElementById(`field-${request.field}`)?.focus();
+        }, 0);
+      });
+    });
+  }
+
+  protected t(key: string, params: Record<string, unknown> = {}): string {
+    return this.messages.text(key, params);
+  }
+
+  protected isAvailable = (id: string): boolean => {
+    const dependency = this.store.catalog.dependencies.find((entry) => entry.id === id);
+
+    return dependency === undefined || isAvailable(dependency, this.store.bootLine());
+  };
+
+  protected implied(id: string): string {
+    const dependency = this.store.catalog.dependencies.find((entry) => entry.id === id);
+
+    return dependency === undefined ? '' : impliedLabels(this.store.catalog, dependency);
+  }
+
+  protected extraDisabled(id: string): boolean {
+    const extra = this.store.catalog.extras.find((entry) => entry.id === id);
+
+    return extra !== undefined && !extraEnabled(extra, this.store.choices().dependencies);
+  }
+
+  protected extraReason(id: string): string {
+    const extra = this.store.catalog.extras.find((entry) => entry.id === id);
+
+    return extra === undefined
+      ? ''
+      : `Exige ${missingRequirement(this.store.catalog, extra, this.store.choices().dependencies)}.`;
+  }
+
+  protected kitMarks(ids: readonly string[]): string {
+    return ids
+      .map((id) => this.store.catalog.dependencies.find((entry) => entry.id === id)?.label ?? id)
+      .join(', ');
+  }
+
+  protected has(list: readonly string[], id: string): boolean {
+    return list.includes(id);
+  }
+
+  protected ruleHelp(id: string): string {
+    return this.messages.has(`rule.${id}.help`) ? this.messages.text(`rule.${id}.help`) : '';
+  }
+
+  protected checked(event: Event): boolean {
+    return (event.target as HTMLInputElement).checked;
+  }
+
+  protected value(event: Event): string {
+    return (event.target as HTMLInputElement | HTMLSelectElement).value;
+  }
+}

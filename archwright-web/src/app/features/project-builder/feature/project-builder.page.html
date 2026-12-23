@@ -1,11 +1,431 @@
 <aw-page-header
   heading="Novo projeto"
-  description="Escolha o estilo, as versões e as dependências, veja o projeto antes de gerar e baixe o ZIP."
+  description="Escolha o estilo, as versões e as dependências. A prévia ao lado muda enquanto você preenche."
 />
-<aw-panel>
-  <aw-empty-state
-    icon="add"
-    heading="Em construção"
-    description="O formulário chega na próxima fase."
+
+@if (layout.mobile()) {
+  <aw-tabs
+    label="Alternar entre formulário e prévia"
+    idPrefix="view"
+    [tabs]="viewTabs"
+    [(selected)]="view"
   />
-</aw-panel>
+}
+
+<div class="layout">
+  @if (!layout.mobile() || view() === 'formulario') {
+    <div
+      class="pane"
+      [attr.role]="layout.mobile() ? 'tabpanel' : null"
+      [attr.id]="layout.mobile() ? 'view-panel-formulario' : null"
+      [attr.aria-labelledby]="layout.mobile() ? 'view-formulario' : null"
+    >
+      <form class="form" [formGroup]="store.form" (ngSubmit)="store.generate()" novalidate>
+        <aw-panel heading="Projeto" description="Nome, organização e o estilo de arquitetura.">
+          <div class="section">
+            <aw-field
+              label="Artifact"
+              controlId="field-artifactId"
+              [help]="t('project.artifactId.help')"
+              [errors]="store.errorsFor('artifactId')"
+            >
+              <input
+                id="field-artifactId"
+                class="aw-input"
+                type="text"
+                formControlName="artifactId"
+                autocomplete="off"
+                spellcheck="false"
+                [placeholder]="t('project.artifactId.prompt')"
+                [attr.aria-invalid]="store.errorsFor('artifactId').length > 0"
+                aria-describedby="field-artifactId-help field-artifactId-error"
+                (blur)="store.touch('artifactId')"
+              />
+            </aw-field>
+
+            <aw-field
+              label="Group"
+              controlId="field-groupId"
+              [help]="t('project.groupId.help')"
+              [errors]="store.errorsFor('groupId')"
+            >
+              <input
+                id="field-groupId"
+                class="aw-input"
+                type="text"
+                formControlName="groupId"
+                autocomplete="off"
+                spellcheck="false"
+                [placeholder]="t('project.groupId.prompt')"
+                [attr.aria-invalid]="store.errorsFor('groupId').length > 0"
+                aria-describedby="field-groupId-help field-groupId-error"
+                (blur)="store.touch('groupId')"
+              />
+            </aw-field>
+
+            <aw-field
+              label="Pacote base"
+              controlId="field-basePackage"
+              [optional]="true"
+              [help]="t('project.basePackage.help')"
+              [errors]="store.errorsFor('basePackage')"
+            >
+              <input
+                id="field-basePackage"
+                class="aw-input"
+                type="text"
+                formControlName="basePackage"
+                autocomplete="off"
+                spellcheck="false"
+                [placeholder]="t('project.basePackage.prompt')"
+                [attr.aria-invalid]="store.errorsFor('basePackage').length > 0"
+                aria-describedby="field-basePackage-help field-basePackage-error"
+                (blur)="store.touch('basePackage')"
+              />
+            </aw-field>
+
+            <aw-field
+              label="Descrição"
+              controlId="field-description"
+              [optional]="true"
+              [help]="t('project.description.help')"
+              [errors]="store.errorsFor('description')"
+            >
+              <input
+                id="field-description"
+                class="aw-input"
+                type="text"
+                formControlName="description"
+                autocomplete="off"
+                [placeholder]="t('project.description.prompt')"
+                [attr.aria-invalid]="store.errorsFor('description').length > 0"
+                aria-describedby="field-description-help field-description-error"
+                (blur)="store.touch('description')"
+              />
+            </aw-field>
+
+            <aw-field
+              label="Texto do banner"
+              controlId="field-bannerText"
+              [optional]="true"
+              [help]="t('project.bannerText.help')"
+              [errors]="store.errorsFor('bannerText')"
+            >
+              <input
+                id="field-bannerText"
+                class="aw-input"
+                type="text"
+                formControlName="bannerText"
+                autocomplete="off"
+                spellcheck="false"
+                [placeholder]="t('project.bannerText.prompt')"
+                [attr.aria-invalid]="store.errorsFor('bannerText').length > 0"
+                aria-describedby="field-bannerText-help field-bannerText-error"
+                (blur)="store.touch('bannerText')"
+              />
+            </aw-field>
+
+            <fieldset class="group" aria-describedby="field-architectureStyle-help">
+              <legend>{{ t('project.style') }}</legend>
+              <p id="field-architectureStyle-help" class="hint">{{ t('project.style.help') }}</p>
+              <div class="choices">
+                @for (
+                  style of store.catalog.architectureStyles;
+                  track style.id;
+                  let first = $first
+                ) {
+                  <label class="aw-choice">
+                    <input
+                      type="radio"
+                      name="architectureStyle"
+                      formControlName="architectureStyle"
+                      [value]="style.id"
+                      [id]="first ? 'field-architectureStyle' : null"
+                    />
+                    <span>
+                      <span class="label">{{ style.label }}</span>
+                      <span class="detail">{{ style.description }}</span>
+                    </span>
+                  </label>
+                }
+              </div>
+            </fieldset>
+
+            <aw-field
+              [label]="selectedStyle()?.modulesLabel ?? 'Módulos'"
+              controlId="field-modules"
+              [optional]="selectedStyle()?.modulesRequired !== true"
+              [help]="t('project.modules.help')"
+              [errors]="store.errorsFor('modules')"
+            >
+              <input
+                id="field-modules"
+                class="aw-input"
+                type="text"
+                formControlName="modulesText"
+                autocomplete="off"
+                spellcheck="false"
+                [placeholder]="t('project.modules.prompt')"
+                [attr.aria-invalid]="store.errorsFor('modules').length > 0"
+                aria-describedby="field-modules-help field-modules-error"
+                (blur)="store.touch('modules')"
+              />
+            </aw-field>
+          </div>
+        </aw-panel>
+
+        <aw-panel heading="Versões" description="Spring Boot e Java do projeto gerado.">
+          <div class="section two">
+            <aw-field
+              label="Spring Boot"
+              controlId="field-bootVersion"
+              [help]="t('versions.boot.help')"
+              [errors]="store.errorsFor('bootVersion')"
+            >
+              <select
+                id="field-bootVersion"
+                class="aw-select"
+                [attr.aria-invalid]="store.errorsFor('bootVersion').length > 0"
+                aria-describedby="field-bootVersion-help field-bootVersion-error"
+                (change)="store.selectBoot(value($event))"
+              >
+                @for (option of bootOptions(); track option.value) {
+                  <option
+                    [value]="option.value"
+                    [selected]="option.value === store.choices().bootVersion"
+                  >
+                    {{ option.label }}
+                  </option>
+                }
+              </select>
+            </aw-field>
+
+            <aw-field
+              label="Java"
+              controlId="field-javaVersion"
+              [help]="t('versions.java.help')"
+              [errors]="store.errorsFor('javaVersion')"
+            >
+              <select
+                id="field-javaVersion"
+                class="aw-select"
+                formControlName="javaVersion"
+                [attr.aria-invalid]="store.errorsFor('javaVersion').length > 0"
+                aria-describedby="field-javaVersion-help field-javaVersion-error"
+              >
+                @for (option of javaOptions(); track option.value) {
+                  <option [value]="option.value">{{ option.label }}</option>
+                }
+              </select>
+            </aw-field>
+          </div>
+        </aw-panel>
+
+        <aw-panel heading="Dependências" description="Parta de um kit e ajuste a lista.">
+          <div class="section">
+            <fieldset class="group" aria-describedby="field-kit-help">
+              <legend>{{ t('dependencies.kit') }}</legend>
+              <p id="field-kit-help" class="hint">{{ t('dependencies.kit.help') }}</p>
+              <div class="choices">
+                @for (kit of store.catalog.kits; track kit.id; let first = $first) {
+                  <label class="aw-choice">
+                    <input
+                      type="radio"
+                      name="kit"
+                      [id]="first ? 'field-kit' : null"
+                      [value]="kit.id"
+                      [checked]="kit.id === store.choices().kit"
+                      (change)="store.selectKit(kit.id)"
+                    />
+                    <span>
+                      <span class="label">{{ kit.label }}</span>
+                      <span class="detail">
+                        {{
+                          kit.dependencies.length > 0
+                            ? t('dependencies.kit.marks', { value: kitMarks(kit.dependencies) })
+                            : t('dependencies.kit.empty')
+                        }}
+                      </span>
+                    </span>
+                  </label>
+                }
+              </div>
+            </fieldset>
+
+            <fieldset id="field-dependencies" class="group" tabindex="-1">
+              <legend>Dependências</legend>
+              @if (store.errorsFor('dependencies').length > 0) {
+                <ul class="errors">
+                  @for (message of store.errorsFor('dependencies'); track message) {
+                    <li>{{ message }}</li>
+                  }
+                </ul>
+              }
+              @for (group of dependencyGroups(); track group.group) {
+                <div class="dependency-group">
+                  <h3>{{ group.group }}</h3>
+                  <div class="checks">
+                    @for (dependency of group.items; track dependency.id) {
+                      <label class="aw-check">
+                        <input
+                          type="checkbox"
+                          [checked]="has(store.choices().dependencies, dependency.id)"
+                          [disabled]="!isAvailable(dependency.id)"
+                          (change)="store.setDependency(dependency.id, checked($event))"
+                        />
+                        <span>
+                          <span class="label">{{ dependency.label }}</span>
+                          <span class="detail">
+                            {{ dependency.description }}
+                            @if (implied(dependency.id); as list) {
+                              {{ t('dependencies.implies', { value: list }) }}.
+                            }
+                            @if (!isAvailable(dependency.id)) {
+                              Indisponível no Spring Boot {{ store.bootLine() }}.
+                            }
+                          </span>
+                        </span>
+                      </label>
+                    }
+                  </div>
+                </div>
+              }
+            </fieldset>
+
+            <fieldset id="field-extras" class="group" tabindex="-1">
+              <legend>{{ t('dependencies.extras') }}</legend>
+              <p class="hint">{{ t('dependencies.extras.help') }}</p>
+              @if (store.errorsFor('extras').length > 0) {
+                <ul class="errors">
+                  @for (message of store.errorsFor('extras'); track message) {
+                    <li>{{ message }}</li>
+                  }
+                </ul>
+              }
+              <div class="checks">
+                @for (extra of store.catalog.extras; track extra.id) {
+                  <label class="aw-check">
+                    <input
+                      type="checkbox"
+                      [checked]="has(store.choices().extras, extra.id)"
+                      [disabled]="extraDisabled(extra.id)"
+                      (change)="store.setExtra(extra.id, checked($event))"
+                    />
+                    <span>
+                      <span class="label">{{ extra.label }}</span>
+                      <span class="detail">
+                        {{ t('extra.' + extra.id + '.files') }}.
+                        @if (extraDisabled(extra.id)) {
+                          {{ extraReason(extra.id) }}
+                        }
+                      </span>
+                    </span>
+                  </label>
+                }
+              </div>
+            </fieldset>
+          </div>
+        </aw-panel>
+
+        <aw-panel heading="Opções" description="Regras de arquitetura geradas junto com o projeto.">
+          <div class="section">
+            <label class="aw-check">
+              <input type="checkbox" formControlName="fitnessFunctions" />
+              <span>
+                <span class="label">{{ t('dependencies.fitness') }}</span>
+                <span class="detail">{{ t('dependencies.fitness.help') }}</span>
+              </span>
+            </label>
+
+            @if (store.choices().fitnessFunctions) {
+              <div class="rules">
+                <h3>{{ t('dependencies.fitness.rules') }}</h3>
+                <ul>
+                  @for (rule of rules(); track rule.id) {
+                    <li>
+                      <span class="rule-id">{{ rule.id }}</span>
+                      <span>{{ rule.description }}</span>
+                      @if (ruleHelp(rule.id); as help) {
+                        <span class="detail">{{ help }}</span>
+                      }
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+        </aw-panel>
+
+        <aw-panel heading="Gerar" description="Baixe o projeto em um ZIP que já compila.">
+          <div class="section">
+            @if (store.submitted() && errorSummary() > 0) {
+              <aw-alert tone="danger" heading="Há campos com erro">
+                Corrija os {{ errorSummary() }} campos destacados e gere de novo.
+              </aw-alert>
+            }
+
+            @if (generateFailureText(); as text) {
+              <aw-alert tone="danger" heading="Não foi possível gerar o projeto">
+                {{ text }}
+                <button awButton awAlertActions type="button" (click)="store.generate()">
+                  <aw-icon name="arrow-clockwise" size="sm" />
+                  Tentar de novo
+                </button>
+              </aw-alert>
+            }
+
+            @if (store.generated(); as generated) {
+              <aw-alert tone="success" heading="Projeto gerado">
+                <p class="summary">
+                  {{ generated.filename }}
+                  @if (generated.fileCount !== null) {
+                    · {{ generated.fileCount }} arquivos
+                  }
+                  · {{ generatedBytes() }}
+                </p>
+                <ol class="steps">
+                  <li>Descompacte o ZIP.</li>
+                  <li>
+                    Abra a pasta <code>{{ generated.artifactId }}</code> na sua IDE.
+                  </li>
+                  <li>Rode <code>./mvnw verify</code> para compilar e executar as regras.</li>
+                </ol>
+                <a awButton awAlertActions routerLink="/comecar">Ver o passo a passo</a>
+              </aw-alert>
+            }
+
+            <div class="actions">
+              <button
+                awButton
+                variant="primary"
+                size="lg"
+                type="submit"
+                [disabled]="store.generating()"
+                [attr.aria-busy]="store.generating()"
+              >
+                <aw-icon [name]="store.generating() ? 'arrow-clockwise' : 'arrow-download'" />
+                {{ store.generating() ? 'Gerando o projeto...' : 'Gerar projeto' }}
+              </button>
+              <a awButton routerLink="/">Cancelar</a>
+            </div>
+          </div>
+        </aw-panel>
+      </form>
+    </div>
+  }
+
+  @if (!layout.mobile() || view() === 'previa') {
+    <div
+      class="pane side"
+      [attr.role]="layout.mobile() ? 'tabpanel' : null"
+      [attr.id]="layout.mobile() ? 'view-panel-previa' : null"
+      [attr.aria-labelledby]="layout.mobile() ? 'view-previa' : null"
+    >
+      <aside aria-label="Prévia do projeto">
+        <aw-panel heading="Prévia">
+          <aw-preview-panel [state]="store.preview()" (retry)="store.retryPreview()" />
+        </aw-panel>
+      </aside>
+    </div>
+  }
+</div>
