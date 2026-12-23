@@ -9,6 +9,8 @@ Como rodar o `archwright-api` localmente, com Docker e no Render. O contrato HTT
 | `PORT` | `8080` | porta HTTP. O Render define `PORT` (padrão `10000`) e a API escuta nela |
 | `SPRING_PROFILES_ACTIVE` | `prod` na imagem Docker; vazio fora dela | perfil ativo |
 | `JAVA_OPTS` | veja [JVM](#jvm) | opções da JVM na imagem Docker |
+| `ARCHWRIGHT_API_MAX_CONCURRENT_OPERATIONS` | `4` | quantas operações (preview e geração, somadas) rodam ao mesmo tempo; acima disso a API responde `503 BUSY` ([WEB_API](../contracts/WEB_API.md#limites)) |
+| `ARCHWRIGHT_API_RETRY_AFTER_SECONDS` | `5` | valor do cabeçalho `Retry-After` do `503` |
 
 | Perfil | Swagger UI e `/v3/api-docs` |
 |---|---|
@@ -80,7 +82,18 @@ Contêiner com `--memory=512m --cpus=0.1`, imagem de [`archwright-api/Dockerfile
 
 Com a configuração final, outra execução deu 52,8 s até o `/health`, 127,8 MiB parado e 132,7 MiB após 50 previews. O uso fica em cerca de 25% dos 512 MB, bem acima da folga mínima de 15%.
 
-Tempo de um preview: **330 a 420 ms em média** (1 módulo e 20 módulos). As primeiras requisições depois do início são bem mais lentas (cerca de 3 s, por carga de classes e JIT com 0,1 CPU), e depois caem para algumas centenas de milissegundos; por isso a média com 1 módulo, que roda primeiro, não é menor que a de 20 módulos.
+Depois do `/health`, na configuração final (arm64, `--memory=512m --cpus=0.1`; média de 10 requisições, com `BASIC`, `jpa`, `flyway` e `logs-json`):
+
+| Operação | 1 módulo | 20 módulos |
+|---|---|---|
+| Preview | 534 ms | 424 ms |
+| Geração do ZIP | 198 ms | 555 ms |
+
+Memória parado 128,5 MiB, depois de 50 previews 133 MiB e **depois de 50 gerações 135 MiB**, com início em 47,8 s e sem morte por falta de memória.
+
+Rajada de 40 gerações de 20 módulos, 20 de cada vez, contra o contêiner com 0,1 CPU: 4 responderam `200` e 36 responderam `503` com `Retry-After: 5`, em 10 s, com a memória amostrada em 133 MiB. Logo depois a API voltou a responder `200`, inclusive no `/health`.
+
+Tempo de um preview: **330 a 530 ms em média** (1 módulo e 20 módulos). As primeiras requisições depois do início são bem mais lentas (cerca de 3 s, por carga de classes e JIT com 0,1 CPU), e depois caem para algumas centenas de milissegundos; por isso a média com 1 módulo, que roda primeiro, não é menor que a de 20 módulos.
 
 ## Render
 
@@ -108,7 +121,7 @@ Depois disso, cada push na branch vinculada que mude o `render.yaml` sincroniza 
 
 ### Do merge até a publicação
 
-1. Um PR é aberto. O `ci.yml` roda os testes do módulo (`./mvnw verify`) e o `api-image.yml` constrói a imagem, sobe o contêiner com `--memory=512m` e confere `/health`, os previews (200 e 400) e o Swagger fechado (404).
+1. Um PR é aberto. O `ci.yml` roda os testes do módulo (`./mvnw verify`) e o `api-image.yml` constrói a imagem, sobe o contêiner com `--memory=512m` e confere `/health`, o preview e o generate (200 e 400) e o Swagger fechado (404).
 2. Com os checks verdes, o PR é mesclado na `main`. Os mesmos workflows rodam de novo na `main`.
 3. O Render espera os checks do commit passarem (`checksPass`). Se algum falhar, não há deploy.
 4. Se o commit mudou algum arquivo do `buildFilter`, o Render constrói a imagem e sobe a nova instância. O tráfego só passa para ela quando o health check responde; se isso não acontecer em 15 minutos, o deploy é cancelado e a instância antiga continua no ar.

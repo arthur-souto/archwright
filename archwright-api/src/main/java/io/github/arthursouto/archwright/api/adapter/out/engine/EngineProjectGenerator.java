@@ -6,12 +6,10 @@ import io.github.arthursouto.archwright.api.application.port.in.PreviewedDepende
 import io.github.arthursouto.archwright.api.application.port.in.PreviewedFile;
 import io.github.arthursouto.archwright.api.application.port.in.PreviewedRule;
 import io.github.arthursouto.archwright.api.application.port.in.ProjectPreview;
-import io.github.arthursouto.archwright.api.application.port.in.ProjectViolation;
 import io.github.arthursouto.archwright.api.application.port.in.ProjectWarning;
 import io.github.arthursouto.archwright.api.application.port.out.ProjectGenerator;
 import io.github.arthursouto.archwright.engine.application.port.in.PreviewProjectQuery;
 import io.github.arthursouto.archwright.engine.application.port.in.PreviewResult;
-import io.github.arthursouto.archwright.engine.application.port.in.ProjectRequest;
 
 public final class EngineProjectGenerator implements ProjectGenerator {
 
@@ -23,29 +21,10 @@ public final class EngineProjectGenerator implements ProjectGenerator {
 
     @Override
     public PreviewOutcome preview(PreviewCommand command) {
-        return switch (engine.preview(request(command))) {
+        return switch (engine.preview(EngineRequests.of(command))) {
             case PreviewResult.Preview preview -> new PreviewOutcome.Generated(project(preview));
-            case PreviewResult.Failure failure -> new PreviewOutcome.Rejected(failure.violations().stream()
-                    .map(violation -> new ProjectViolation(violation.code(), violation.field(), violation.params()))
-                    .toList());
+            case PreviewResult.Failure failure -> new PreviewOutcome.Rejected(EngineRequests.violations(failure.violations()));
         };
-    }
-
-    private ProjectRequest request(PreviewCommand command) {
-        return new ProjectRequest(
-                command.artifactId(),
-                command.groupId(),
-                command.basePackage(),
-                command.description(),
-                command.architectureStyle(),
-                command.modules(),
-                command.bootVersion(),
-                command.javaVersion(),
-                command.kit(),
-                command.dependencies(),
-                command.extras(),
-                command.fitnessFunctions(),
-                command.bannerText());
     }
 
     private ProjectPreview project(PreviewResult.Preview preview) {
