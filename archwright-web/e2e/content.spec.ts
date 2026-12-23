@@ -212,6 +212,62 @@ test.describe('Documentação', () => {
   });
 });
 
+test.describe('Acabamento do texto', () => {
+  test('listas têm marcadores, e o código inline não ganha espaços sobrando', async ({ page }) => {
+    await page.goto('/docs/logs-json');
+
+    const bullet = await page
+      .locator('aw-doc-blocks ul')
+      .first()
+      .evaluate((list) => getComputedStyle(list).listStyleType);
+    expect(bullet).toBe('disc');
+
+    const paragraph = page.locator('aw-doc-blocks p').filter({ hasText: 'Com `logs-json`' });
+    const text = await page
+      .locator('aw-doc-blocks p', { hasText: 'o projeto recebe a classe' })
+      .first()
+      .innerText();
+    expect(text).toContain('Com logs-json, o projeto recebe a classe JsonLog, que registra');
+    await expect(paragraph).toHaveCount(0);
+  });
+
+  test('o conteúdo não encosta no cabeçalho da página', async ({ page }) => {
+    for (const path of ['/docs/visao-geral', '/comecar']) {
+      await page.goto(path);
+      const header = await page.getByRole('heading', { level: 1 }).first().boundingBox();
+      const description = page.locator('aw-page-header p').first();
+      const descriptionBox = await description.boundingBox();
+      const firstBlock = await page
+        .locator('main aw-doc-blocks > :first-child, main .steps > li:first-child')
+        .first()
+        .boundingBox();
+
+      expect(header && descriptionBox && firstBlock, path).toBeTruthy();
+      expect(
+        (firstBlock?.y ?? 0) - ((descriptionBox?.y ?? 0) + (descriptionBox?.height ?? 0)),
+        path,
+      ).toBeGreaterThanOrEqual(16);
+    }
+  });
+
+  test('o número do passo não encosta no título', async ({ page }) => {
+    await page.goto('/comecar');
+    const badge = await page
+      .locator('.steps > li')
+      .first()
+      .evaluate((item) => {
+        const before = getComputedStyle(item, '::before');
+        const heading = item.querySelector('h2')?.getBoundingClientRect();
+        const left =
+          item.getBoundingClientRect().left + parseFloat(before.left) + parseFloat(before.width);
+
+        return (heading?.left ?? 0) - left;
+      });
+
+    expect(badge).toBeGreaterThanOrEqual(12);
+  });
+});
+
 test.describe('Começar e Sobre', () => {
   test('Começar traz os passos, e o código de cada um pode ser copiado', async ({ page }) => {
     await page.goto('/comecar');

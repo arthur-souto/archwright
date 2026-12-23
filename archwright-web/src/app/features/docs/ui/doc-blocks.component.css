@@ -36,9 +36,14 @@ ol {
   line-height: var(--aw-line-height-normal);
 }
 
-ul,
+ul {
+  padding-left: var(--aw-space-6);
+  list-style: disc;
+}
+
 ol {
   padding-left: var(--aw-space-6);
+  list-style: decimal;
 }
 
 li + li {

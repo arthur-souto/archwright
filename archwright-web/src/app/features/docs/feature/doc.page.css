@@ -1,5 +1,6 @@
 .layout {
   display: grid;
+  margin-top: var(--aw-space-6);
   grid-template-columns: 14rem minmax(0, 1fr) 13rem;
   gap: var(--aw-space-8);
   align-items: start;
