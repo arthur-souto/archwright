@@ -177,10 +177,6 @@ legend {
 }
 
 @media (width <= 48rem) {
-  :host {
-    padding-bottom: calc(var(--aw-action-bar-height) + var(--aw-space-4));
-  }
-
   .section.two,
   .choices,
   .checks {

@@ -42,7 +42,7 @@ main:focus {
   gap: var(--aw-space-5);
   max-width: var(--aw-content-max-width);
   margin: 0 auto;
-  padding: var(--aw-space-5) var(--aw-space-6) var(--aw-space-10);
+  padding: var(--aw-space-5) var(--aw-content-gutter) var(--aw-space-10);
 }
 
 .backdrop {
@@ -63,6 +63,6 @@ main:focus {
 
 @media (width <= 48rem) {
   .content {
-    padding: var(--aw-space-4) var(--aw-space-4) var(--aw-space-8);
+    padding: var(--aw-space-4) var(--aw-content-gutter) var(--aw-space-8);
   }
 }

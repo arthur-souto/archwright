@@ -6,6 +6,7 @@ import { SafeStorage } from '@core/storage/safe-storage.service';
 
 const KEY = 'aw.nav.collapsed';
 const MOBILE_QUERY = '(max-width: 48rem)';
+const COMPACT_QUERY = '(max-width: 80rem)';
 
 @Injectable({ providedIn: 'root' })
 export class LayoutService {
@@ -16,6 +17,12 @@ export class LayoutService {
   readonly mobile = toSignal(
     inject(BreakpointObserver)
       .observe(MOBILE_QUERY)
+      .pipe(map((state) => state.matches)),
+    { initialValue: false },
+  );
+  readonly compact = toSignal(
+    inject(BreakpointObserver)
+      .observe(COMPACT_QUERY)
       .pipe(map((state) => state.matches)),
     { initialValue: false },
   );

@@ -121,6 +121,27 @@ test.describe('Barra de geração', () => {
     );
   });
 
+  test('em tablet e notebook pequeno (de 48 a 80 rem), a barra também fica fixa embaixo', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'só no computador');
+    await page.setViewportSize({ width: 1024, height: 700 });
+    await mockProjectApi(page);
+    await openBuilder(page);
+    const button = page.getByRole('button', { name: 'Gerar projeto' });
+
+    await expect(button).toBeInViewport();
+    await page.mouse.wheel(0, 2500);
+    await expect(button).toBeInViewport();
+    await page.mouse.wheel(0, 20000);
+    await expect(button).toBeInViewport();
+
+    const bar = await page.locator('aw-generate-bar.floating').boundingBox();
+    const menu = await page.locator('aw-sidenav').boundingBox();
+    expect(bar && menu && bar.x >= menu.x + menu.width - 1).toBe(true);
+  });
+
   test('no celular, a barra fica fixa embaixo nas duas abas e não cobre o campo focado', async ({
     page,
     isMobile,

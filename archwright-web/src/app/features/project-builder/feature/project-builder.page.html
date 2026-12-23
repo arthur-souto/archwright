@@ -379,7 +379,7 @@
             [preparing]="store.preparing()"
             (retry)="store.retryPreview()"
           />
-          @if (!layout.mobile()) {
+          @if (!layout.compact()) {
             <aw-generate-bar
               awPanelFooter
               formId="project-form"
@@ -398,7 +398,7 @@
   }
 </div>
 
-@if (layout.mobile()) {
+@if (layout.compact()) {
   <aw-generate-bar
     [floating]="true"
     formId="project-form"

@@ -7,14 +7,13 @@
 }
 
 :host(.floating) {
-  position: fixed;
-  right: 0;
+  position: sticky;
   bottom: 0;
-  left: 0;
   z-index: var(--aw-z-nav);
   flex-wrap: nowrap;
   min-height: var(--aw-action-bar-height);
-  padding: var(--aw-space-2) var(--aw-space-3);
+  margin: var(--aw-space-4) calc(var(--aw-content-gutter) * -1) 0;
+  padding: var(--aw-space-2) var(--aw-content-gutter);
   border-top: var(--aw-border-width-thin) solid var(--aw-color-border-default);
   background: var(--aw-color-bg-surface);
 }

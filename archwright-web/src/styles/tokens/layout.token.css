@@ -12,4 +12,11 @@
   --aw-check-size: 1.5rem;
   --aw-touch-target: 2.75rem;
   --aw-action-bar-height: 4.5rem;
+  --aw-content-gutter: var(--aw-space-6);
+}
+
+@media (width <= 48rem) {
+  :root {
+    --aw-content-gutter: var(--aw-space-4);
+  }
 }
