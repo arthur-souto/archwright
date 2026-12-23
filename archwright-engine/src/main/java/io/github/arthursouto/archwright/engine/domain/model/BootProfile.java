@@ -1,8 +1,10 @@
 package io.github.arthursouto.archwright.engine.domain.model;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -13,21 +15,44 @@ public record BootProfile(
         String line,
         int javaMin,
         int javaMaxTested,
-        boolean legacy,
+        LocalDate freeSupportEnd,
         PersistenceNamespace persistenceNamespace,
         TestStrategy testStrategy,
         Map<DependencyId, List<MavenCoordinate>> artifacts,
         Map<DependencyId, List<MavenCoordinate>> testArtifacts,
+        Map<DependencyId, List<MavenCoordinate>> boms,
         Map<String, String> pinnedVersions) {
 
+    public BootProfile(
+            String line,
+            int javaMin,
+            int javaMaxTested,
+            LocalDate freeSupportEnd,
+            PersistenceNamespace persistenceNamespace,
+            TestStrategy testStrategy,
+            Map<DependencyId, List<MavenCoordinate>> artifacts,
+            Map<DependencyId, List<MavenCoordinate>> testArtifacts,
+            Map<String, String> pinnedVersions) {
+        this(line, javaMin, javaMaxTested, freeSupportEnd, persistenceNamespace, testStrategy,
+                artifacts, testArtifacts, Map.of(), pinnedVersions);
+    }
+
     public BootProfile {
+        Objects.requireNonNull(freeSupportEnd, "freeSupportEnd");
         artifacts = immutableCopy(artifacts);
         testArtifacts = immutableCopy(testArtifacts);
+        boms = immutableCopy(boms);
         pinnedVersions = Map.copyOf(pinnedVersions);
 
         requireJavaRange(line, javaMin, javaMaxTested);
         requireTestArtifactsOnlyForAvailableDependencies(line, artifacts, testArtifacts);
-        requireDefinedVersionProperties(line, artifacts, testArtifacts, pinnedVersions);
+        requireBomsOnlyForAvailableDependencies(line, artifacts, boms);
+        requireDefinedVersionProperties(line, artifacts, testArtifacts, boms, pinnedVersions);
+    }
+
+    /** BR-024: no próprio dia do fim do suporte gratuito a linha ainda é suportada. */
+    public boolean isLegacyOn(LocalDate today) {
+        return today.isAfter(freeSupportEnd);
     }
 
     public Set<DependencyId> availableDependencies() {
@@ -48,6 +73,11 @@ public record BootProfile(
 
     public List<MavenCoordinate> artifactsFor(Collection<DependencyId> dependencies) {
         return coordinatesOf(artifacts, dependencies);
+    }
+
+    /** BOMs (import scope) das dependências escolhidas, sem repetição. */
+    public List<MavenCoordinate> bomsFor(Collection<DependencyId> dependencies) {
+        return coordinatesOf(boms, dependencies);
     }
 
     public List<MavenCoordinate> testArtifactsFor(Collection<DependencyId> dependencies) {
@@ -90,12 +120,32 @@ public record BootProfile(
                 });
     }
 
+    private static void requireBomsOnlyForAvailableDependencies(
+            String line,
+            Map<DependencyId, List<MavenCoordinate>> artifacts,
+            Map<DependencyId, List<MavenCoordinate>> boms) {
+        boms.keySet().stream()
+                .filter(dependency -> !artifacts.containsKey(dependency))
+                .map(DependencyId::value)
+                .sorted()
+                .findFirst()
+                .ifPresent(orphan -> {
+                    throw new IllegalArgumentException("boot profile " + line + ": boms for " + orphan + " without artifacts");
+                });
+
+        boms.values().stream().flatMap(List::stream).filter(bom -> bom.version() == null).findFirst().ifPresent(bom -> {
+            throw new IllegalArgumentException(
+                    "boot profile " + line + ": bom " + bom.groupId() + ":" + bom.artifactId() + " needs a version");
+        });
+    }
+
     private static void requireDefinedVersionProperties(
             String line,
             Map<DependencyId, List<MavenCoordinate>> artifacts,
             Map<DependencyId, List<MavenCoordinate>> testArtifacts,
+            Map<DependencyId, List<MavenCoordinate>> boms,
             Map<String, String> pinnedVersions) {
-        Stream.concat(artifacts.values().stream(), testArtifacts.values().stream())
+        Stream.of(artifacts, testArtifacts, boms).flatMap(map -> map.values().stream())
                 .flatMap(List::stream)
                 .map(MavenCoordinate::versionProperty)
                 .flatMap(Optional::stream)

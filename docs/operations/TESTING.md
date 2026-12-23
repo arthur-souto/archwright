@@ -16,6 +16,8 @@ O Archwright tem duas responsabilidades a testar: o **próprio código** (motor 
 | Desktop (telas) | `AppShellTest` dirige a casca (início, histórico, documentação, sobre, tema) e `WizardViewTest` dirige o `WizardView` real (cliques, digitação, as quatro telas, engine real offline, `Dialogs` de teste, falhas injetadas); roda com o toolkit JavaFX e é **pulado** quando não há tela (`Assumptions`) | JUnit 5, AssertJ | disco temporário; **nunca rede** |
 
 Convenções:
+- Relógio sempre fixo nos testes (`TestClock`, 2026-12-23; nos desktop, `.clock(Clock.fixed(...))` no builder): a data de fim de suporte (BR-024) e o cache de versões nunca dependem do dia em que o teste roda.
+- Todo engine de teste usa `cacheDirectory` em `@TempDir` (inclusive o `CompilationMatrixTest`); nenhum teste lê `~/.archwright/cache`.
 - Testes de domínio e aplicação não usam arquivos nem rede.
 - Nenhum teste automatizado acessa o Maven Central, exceto a matriz de compilação. O engine é criado com `.offline(true)` e o parser usa um `maven-metadata.xml` de exemplo em `src/test/resources`.
 - Todo teste cita o id do critério (`ENG-EXP-02 #3`) no nome ou num comentário.
@@ -42,10 +44,12 @@ Mudança intencional na saída: rodar `./mvnw -pl archwright-engine test -Dtest=
 ## Matriz de compilação
 
 Job de CI separado (`generated-projects.yml`) que garante o BR-044:
-1. O job `generate` roda `CompilationMatrixTest` com `-Dmatrix.output`, que gera um projeto por caso (via `ArchwrightEngine` offline, só pela API pública) e um `matrix.json`. Para cada linha do Spring Boot (último patch embutido), cada estilo e cada kit (`NONE`, `BASIC`), com fitness functions ligadas, são 52 casos hoje.
+1. O job `generate` roda `CompilationMatrixTest` com `-Dmatrix.output`, que gera um projeto por caso (via `ArchwrightEngine` offline, só pela API pública) e um `matrix.json`. Para cada linha do Spring Boot (último patch embutido), cada estilo e cada kit (`NONE`, `BASIC`), com fitness functions ligadas, são 56 casos hoje.
 2. O job `verify` roda uma execução por caso (`fail-fast: false`), com o JDK do caso, e faz `./mvnw -B verify` no projeto gerado.
 3. Java por linha: o padrão do perfil (BR-022), o maior testado (`javaMaxTested`, quando difere do padrão: 3.3 a 3.5 rodam em 22, 23 e 24) e, na 2.7, também o Java 8 (compilado no JDK 21).
-4. Os casos `BASIC` acrescentam `springdoc` e `security` às dependências do kit e os dois extras, para exercitar as versões fixadas de SpringDoc e o `docker-compose`/CI gerados.
+4. Banner (BR-006, BR-056, BR-057): `BannerTextTest`, `AsciiBannerTest` (todo caractere permitido tem desenho, 20 caracteres cabem em 120 colunas) e `BannerOptionTest` (texto padrão, alterado, vazio, só espaços, nulo, inválido; com e sem `logs-json`; instrução do README por linha; placeholder intacto). Golden `banner-*`. No desktop: valor inicial, preferência (vazio salvo continua vazio), erro e preview. Os golden anteriores continuam idênticos.
+5. Logs JSON (BR-036, BR-039): `LogsJsonOptionTest` (bibliotecas por linha, versão do encoder e classe de indentação por linha, `banner-mode: "off"` e nenhum `logging.structured` em todas as linhas, `JsonLog` e `logback-spring.xml` só com a opção, nos dois estilos, com e sem `web`, README) e os golden `logs-*`. O comportamento em execução não cabe nos testes automáticos (precisa subir a aplicação): foi conferido fora do projeto, por script, nas 10 linhas do Boot, com e sem `web` e com e sem o perfil `dev` (JSON válido em todas as linhas do console, sem duplicados, `t` como objeto, `service`, `traceId`/`spanId`, stack trace, sem erro OTLP).
+6. Os casos `BASIC` acrescentam `springdoc`, `security` e `logs-json` às dependências do kit e os dois extras, para exercitar as versões fixadas de SpringDoc e o `docker-compose`/CI gerados.
 
 Quando roda: em todo PR que altere `catalog/`, `templates/` ou `fitness/`, e toda noite na `main`. Falha na matriz bloqueia o merge.
 

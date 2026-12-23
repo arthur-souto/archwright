@@ -1,5 +1,6 @@
 package io.github.arthursouto.archwright.engine.adapter.out.catalog;
 
+import io.github.arthursouto.archwright.engine.domain.validation.TestClock;
 import io.github.arthursouto.archwright.engine.application.usecase.CatalogVerifier;
 import io.github.arthursouto.archwright.engine.domain.kit.Kits;
 import io.github.arthursouto.archwright.engine.domain.model.ArchitectureStyle;
@@ -63,17 +64,18 @@ class OfficialCatalogTest {
     void ordersProfilesFromNewestToOldestLine() {
         List<String> lines = repository.bootProfiles().stream().map(BootProfile::line).toList();
 
-        assertThat(lines).containsExactly("4.1", "4.0", "3.5", "3.4", "3.3", "3.2", "3.1", "3.0", "2.7");
+        assertThat(lines).containsExactly("4.2", "4.1", "4.0", "3.5", "3.4", "3.3", "3.2", "3.1", "3.0", "2.7");
     }
 
     @Test
-    void marksOnlyLineTwoPointSevenAsLegacy() {
+    @DisplayName("BR-024 em 2026-12-23 estão fora do suporte gratuito a 2.7 e a 3.x; a 4.0 acaba em 2026-12-31")
+    void marksLinesWithoutFreeSupportAsLegacy() {
         List<String> legacy = repository.bootProfiles().stream()
-                .filter(BootProfile::legacy)
+                .filter(profile -> profile.isLegacyOn(TestClock.TODAY))
                 .map(BootProfile::line)
                 .toList();
 
-        assertThat(legacy).containsExactly("2.7");
+        assertThat(legacy).containsExactly("3.5", "3.4", "3.3", "3.2", "3.1", "3.0", "2.7");
     }
 
     @Test
@@ -82,6 +84,7 @@ class OfficialCatalogTest {
         assertThat(profile("3.3")).extracting(BootProfile::javaMin, BootProfile::javaMaxTested).containsExactly(17, 22);
         assertThat(profile("3.5")).extracting(BootProfile::javaMin, BootProfile::javaMaxTested).containsExactly(17, 24);
         assertThat(profile("4.1")).extracting(BootProfile::javaMin, BootProfile::javaMaxTested).containsExactly(17, 25);
+        assertThat(profile("4.2")).extracting(BootProfile::javaMin, BootProfile::javaMaxTested).containsExactly(17, 25);
     }
 
     @Test
@@ -130,7 +133,7 @@ class OfficialCatalogTest {
         assertThat(repository.bootProfiles())
                 .filteredOn(profile -> profile.testStrategy() == TestStrategy.PER_TECHNOLOGY)
                 .extracting(BootProfile::line)
-                .containsExactly("4.1", "4.0");
+                .containsExactly("4.2", "4.1", "4.0");
     }
 
     @Test
@@ -166,5 +169,42 @@ class OfficialCatalogTest {
 
     private ExtraDefinition extra(String id) {
         return repository.extras().stream().filter(definition -> definition.id().equals(new ExtraId(id))).findFirst().orElseThrow();
+    }
+
+    @Test
+    @DisplayName("BR-036 logs-json: encoder compatível com o Logback e o Jackson gerenciados por cada linha")
+    void pinsALogstashEncoderCompatibleWithEachLine() {
+        // 7.3 aceita Logback 1.2 (Boot 2.7); 7.4 exige Logback 1.3+ (Boot 3.0 a 3.2, Logback 1.4);
+        // 8.x exige Logback 1.5+ e Jackson 2.17+ (Boot 3.3 a 3.5). 9.x usa Jackson 3 e Java 17+ (Boot 4.x).
+        assertThat(profile("2.7").pinnedVersions()).containsEntry("logstash-encoder.version", "7.3");
+        assertThat(profile("3.0").pinnedVersions()).containsEntry("logstash-encoder.version", "7.4");
+        assertThat(profile("3.1").pinnedVersions()).containsEntry("logstash-encoder.version", "7.4");
+        assertThat(profile("3.2").pinnedVersions()).containsEntry("logstash-encoder.version", "7.4");
+        assertThat(profile("3.3").pinnedVersions()).containsEntry("logstash-encoder.version", "8.1");
+        assertThat(profile("3.4").pinnedVersions()).containsEntry("logstash-encoder.version", "8.1");
+        assertThat(profile("3.5").pinnedVersions()).containsEntry("logstash-encoder.version", "8.1");
+        for (String line : List.of("4.0", "4.1", "4.2")) {
+            assertThat(profile(line).pinnedVersions()).containsEntry("logstash-encoder.version", "9.0");
+        }
+    }
+
+    @Test
+    @DisplayName("BR-036 só o Boot 2.7 importa um BOM (Spring Cloud 2021.0.x, para o Sleuth)")
+    void onlyBootTwoSevenImportsABom() {
+        assertThat(repository.bootProfiles()).filteredOn(profile -> !profile.boms().isEmpty())
+                .extracting(BootProfile::line).containsExactly("2.7");
+        assertThat(profile("2.7").pinnedVersions()).containsEntry("spring-cloud.version", "2021.0.9");
+    }
+
+    @Test
+    @DisplayName("BR-037 web recebe requisições (entrypoint) e logs-json gera IDs de trace (tracing)")
+    void marksEntrypointAndTracingDependencies() {
+        assertThat(dependency("web").entrypoint()).isTrue();
+        assertThat(dependency("web").tracing()).isFalse();
+        assertThat(dependency("logs-json").tracing()).isTrue();
+        assertThat(dependency("logs-json").entrypoint()).isFalse();
+        assertThat(dependency("logs-json").implies()).isEmpty();
+        assertThat(repository.dependencies()).filteredOn(DependencyDefinition::entrypoint)
+                .extracting(definition -> definition.id().value()).containsExactly("web");
     }
 }

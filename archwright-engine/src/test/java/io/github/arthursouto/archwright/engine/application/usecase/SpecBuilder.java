@@ -1,5 +1,6 @@
 package io.github.arthursouto.archwright.engine.application.usecase;
 
+import io.github.arthursouto.archwright.engine.domain.validation.TestClock;
 import io.github.arthursouto.archwright.engine.adapter.out.catalog.YamlCatalogRepository;
 import io.github.arthursouto.archwright.engine.domain.kit.Kits;
 import io.github.arthursouto.archwright.engine.domain.model.Catalog;
@@ -18,7 +19,7 @@ final class SpecBuilder {
             new Catalog(
                     REPOSITORY.bootProfiles(), REPOSITORY.dependencies(), REPOSITORY.extras(), REPOSITORY.fitnessRules());
     private static final SpecValidator VALIDATOR =
-            new SpecValidator(CATALOG, ArchitectureStyles.standard(), Kits.standard());
+            new SpecValidator(CATALOG, ArchitectureStyles.standard(), Kits.standard(), TestClock.fixed());
 
     private String artifactId = "pedido-api";
     private String description = "";

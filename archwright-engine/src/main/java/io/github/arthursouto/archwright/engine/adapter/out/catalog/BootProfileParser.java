@@ -44,11 +44,12 @@ final class BootProfileParser {
                     line,
                     row.integer("javaMin"),
                     row.integer("javaMaxTested"),
-                    row.flag("legacy"),
+                    row.date("freeSupportEnd"),
                     persistenceNamespace(row),
                     testStrategy(row),
                     coordinates(row, "artifacts"),
                     row.has("testArtifacts") ? coordinates(row, "testArtifacts") : Map.of(),
+                    row.has("boms") ? coordinates(row, "boms") : Map.of(),
                     row.textMap("pinnedVersions"));
         } catch (IllegalArgumentException exception) {
             throw CatalogChecks.problem(FILE, exception.getMessage());

@@ -71,6 +71,50 @@ class UserPreferencesTest {
     }
 
     @Test
+    void bannerTextStartsWithTheDefaultOnlyWhenNothingWasEverSaved() {
+        ProjectForm first = new ProjectForm();
+        preferences.restoreInto(first);
+
+        assertThat(first.bannerText().get()).isEqualTo("arthur-souto");
+    }
+
+    @Test
+    void remembersTheLastBannerTextTrimmed() {
+        ProjectForm saved = new ProjectForm();
+        saved.bannerText().set("  meu-servico  ");
+        preferences.remember(saved);
+
+        ProjectForm restored = new ProjectForm();
+        preferences.restoreInto(restored);
+
+        assertThat(restored.bannerText().get()).isEqualTo("meu-servico");
+    }
+
+    @Test
+    void anErasedBannerStaysEmptyOnTheNextOpening() {
+        ProjectForm saved = new ProjectForm();
+        saved.bannerText().set("");
+        preferences.remember(saved);
+
+        ProjectForm restored = new ProjectForm();
+        preferences.restoreInto(restored);
+
+        assertThat(restored.bannerText().get()).isEmpty();
+    }
+
+    @Test
+    void aSpacesOnlyBannerIsRememberedAsEmpty() {
+        ProjectForm saved = new ProjectForm();
+        saved.bannerText().set("    ");
+        preferences.remember(saved);
+
+        ProjectForm restored = new ProjectForm();
+        preferences.restoreInto(restored);
+
+        assertThat(restored.bannerText().get()).isEmpty();
+    }
+
+    @Test
     void remembersTheTheme() {
         assertThat(preferences.darkTheme()).isFalse();
 

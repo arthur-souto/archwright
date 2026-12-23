@@ -26,6 +26,22 @@ files:
   - template: application.yaml.mustache
     target: src/main/resources/application.yaml
 
+  - template: banner.txt.mustache
+    target: src/main/resources/banner.txt
+    when: [banner.enabled]
+
+  - template: logback-spring.xml.mustache
+    target: src/main/resources/logback-spring.xml
+    when: [logs.logbackXml]
+
+  - template: JsonLog.java.mustache
+    target: src/main/java/{{basePackagePath}}/shared/adapter/logging/JsonLog.java
+    when: [logs.enabled, style.modular]
+
+  - template: JsonLog.java.mustache
+    target: src/main/java/{{basePackagePath}}/infrastructure/logging/JsonLog.java
+    when: [logs.enabled, style.layered]
+
   - template: V1__baseline.sql.mustache
     target: src/main/resources/db/migration/V1__baseline.sql
     when: [dep.flyway]

@@ -1,11 +1,46 @@
+# freeSupportEnd: último dia do suporte gratuito (OSS) da linha, segundo api.spring.io/projects/spring-boot/generations,
+# conferido em 2026-12-23. A linha só gera LEGACY_BOOT_LINE a partir do dia seguinte (BR-024).
+- line: "4.2"
+  javaMin: 17
+  javaMaxTested: 25
+  freeSupportEnd: "2027-12-31"
+  persistenceNamespace: jakarta
+  tests: PER_TECHNOLOGY
+  pinnedVersions:
+    springdoc.version: 3.3.0
+    logstash-encoder.version: "9.0"
+    archunit.version: 1.5.1
+    lombok.version: 1.18.48
+  artifacts:
+    web:        [{ g: org.springframework.boot, a: spring-boot-starter-webmvc }]
+    validation: [{ g: org.springframework.boot, a: spring-boot-starter-validation }]
+    actuator:   [{ g: org.springframework.boot, a: spring-boot-starter-actuator }]
+    security:   [{ g: org.springframework.boot, a: spring-boot-starter-security }]
+    jpa:        [{ g: org.springframework.boot, a: spring-boot-starter-data-jpa },
+                 { g: org.postgresql, a: postgresql, scope: runtime }]
+    flyway:     [{ g: org.springframework.boot, a: spring-boot-starter-flyway },
+                 { g: org.flywaydb, a: flyway-database-postgresql }]
+    lombok:     [{ g: org.projectlombok, a: lombok, scope: provided }]
+    springdoc:  [{ g: org.springdoc, a: springdoc-openapi-starter-webmvc-ui, v: "${springdoc.version}" }]
+    logs-json:  [{ g: org.springframework.boot, a: spring-boot-starter-opentelemetry },
+                 { g: net.logstash.logback, a: logstash-logback-encoder, v: "${logstash-encoder.version}" }]
+  testArtifacts:
+    web:        [{ g: org.springframework.boot, a: spring-boot-starter-webmvc-test }]
+    actuator:   [{ g: org.springframework.boot, a: spring-boot-starter-actuator-test }]
+    jpa:        [{ g: org.springframework.boot, a: spring-boot-starter-data-jpa-test }]
+    flyway:     [{ g: org.springframework.boot, a: spring-boot-starter-flyway-test }]
+    security:   [{ g: org.springframework.boot, a: spring-boot-starter-security-test }]
+    logs-json:  [{ g: org.springframework.boot, a: spring-boot-starter-opentelemetry-test }]
+
 - line: "4.1"
   javaMin: 17
   javaMaxTested: 25
-  legacy: false
+  freeSupportEnd: "2027-07-31"
   persistenceNamespace: jakarta
   tests: PER_TECHNOLOGY
   pinnedVersions:
     springdoc.version: 3.2.0
+    logstash-encoder.version: "9.0"
     archunit.version: 1.5.1
     lombok.version: 1.18.48
   artifacts:
@@ -19,21 +54,25 @@
                  { g: org.flywaydb, a: flyway-database-postgresql }]
     lombok:     [{ g: org.projectlombok, a: lombok, scope: provided }]
     springdoc:  [{ g: org.springdoc, a: springdoc-openapi-starter-webmvc-ui, v: "${springdoc.version}" }]
+    logs-json:  [{ g: org.springframework.boot, a: spring-boot-starter-opentelemetry },
+                 { g: net.logstash.logback, a: logstash-logback-encoder, v: "${logstash-encoder.version}" }]
   testArtifacts:
     web:        [{ g: org.springframework.boot, a: spring-boot-starter-webmvc-test }]
     actuator:   [{ g: org.springframework.boot, a: spring-boot-starter-actuator-test }]
     jpa:        [{ g: org.springframework.boot, a: spring-boot-starter-data-jpa-test }]
     flyway:     [{ g: org.springframework.boot, a: spring-boot-starter-flyway-test }]
     security:   [{ g: org.springframework.boot, a: spring-boot-starter-security-test }]
+    logs-json:  [{ g: org.springframework.boot, a: spring-boot-starter-opentelemetry-test }]
 
 - line: "4.0"
   javaMin: 17
   javaMaxTested: 25
-  legacy: false
+  freeSupportEnd: "2026-12-31"
   persistenceNamespace: jakarta
   tests: PER_TECHNOLOGY
   pinnedVersions:
     springdoc.version: 3.0.3
+    logstash-encoder.version: "9.0"
     archunit.version: 1.5.1
     lombok.version: 1.18.48
   artifacts:
@@ -47,21 +86,25 @@
                  { g: org.flywaydb, a: flyway-database-postgresql }]
     lombok:     [{ g: org.projectlombok, a: lombok, scope: provided }]
     springdoc:  [{ g: org.springdoc, a: springdoc-openapi-starter-webmvc-ui, v: "${springdoc.version}" }]
+    logs-json:  [{ g: org.springframework.boot, a: spring-boot-starter-opentelemetry },
+                 { g: net.logstash.logback, a: logstash-logback-encoder, v: "${logstash-encoder.version}" }]
   testArtifacts:
     web:        [{ g: org.springframework.boot, a: spring-boot-starter-webmvc-test }]
     actuator:   [{ g: org.springframework.boot, a: spring-boot-starter-actuator-test }]
     jpa:        [{ g: org.springframework.boot, a: spring-boot-starter-data-jpa-test }]
     flyway:     [{ g: org.springframework.boot, a: spring-boot-starter-flyway-test }]
     security:   [{ g: org.springframework.boot, a: spring-boot-starter-security-test }]
+    logs-json:  [{ g: org.springframework.boot, a: spring-boot-starter-opentelemetry-test }]
 
 - line: "3.5"
   javaMin: 17
   javaMaxTested: 24
-  legacy: false
+  freeSupportEnd: "2026-06-30"
   persistenceNamespace: jakarta
   tests: SINGLE_STARTER
   pinnedVersions:
     springdoc.version: 2.8.17
+    logstash-encoder.version: "8.1"
     archunit.version: 1.5.1
     lombok.version: 1.18.48
   artifacts:
@@ -75,17 +118,21 @@
                  { g: org.flywaydb, a: flyway-database-postgresql }]
     lombok:     [{ g: org.projectlombok, a: lombok, scope: provided }]
     springdoc:  [{ g: org.springdoc, a: springdoc-openapi-starter-webmvc-ui, v: "${springdoc.version}" }]
+    logs-json:  [{ g: org.springframework.boot, a: spring-boot-starter-actuator },
+                 { g: io.micrometer, a: micrometer-tracing-bridge-otel },
+                 { g: net.logstash.logback, a: logstash-logback-encoder, v: "${logstash-encoder.version}" }]
   testArtifacts:
     security:   [{ g: org.springframework.security, a: spring-security-test }]
 
 - line: "3.4"
   javaMin: 17
   javaMaxTested: 23
-  legacy: false
+  freeSupportEnd: "2025-12-31"
   persistenceNamespace: jakarta
   tests: SINGLE_STARTER
   pinnedVersions:
     springdoc.version: 2.8.17
+    logstash-encoder.version: "8.1"
     archunit.version: 1.5.1
     lombok.version: 1.18.48
   artifacts:
@@ -99,19 +146,23 @@
                  { g: org.flywaydb, a: flyway-database-postgresql }]
     lombok:     [{ g: org.projectlombok, a: lombok, scope: provided }]
     springdoc:  [{ g: org.springdoc, a: springdoc-openapi-starter-webmvc-ui, v: "${springdoc.version}" }]
+    logs-json:  [{ g: org.springframework.boot, a: spring-boot-starter-actuator },
+                 { g: io.micrometer, a: micrometer-tracing-bridge-otel },
+                 { g: net.logstash.logback, a: logstash-logback-encoder, v: "${logstash-encoder.version}" }]
   testArtifacts:
     security:   [{ g: org.springframework.security, a: spring-security-test }]
 
 - line: "3.3"
   javaMin: 17
   javaMaxTested: 22
-  legacy: false
+  freeSupportEnd: "2025-06-30"
   persistenceNamespace: jakarta
   tests: SINGLE_STARTER
   pinnedVersions:
     springdoc.version: 2.6.0
     archunit.version: 1.5.1
     lombok.version: 1.18.48
+    logstash-encoder.version: "8.1"
   artifacts:
     web:        [{ g: org.springframework.boot, a: spring-boot-starter-web }]
     validation: [{ g: org.springframework.boot, a: spring-boot-starter-validation }]
@@ -123,19 +174,23 @@
                  { g: org.flywaydb, a: flyway-database-postgresql }]
     lombok:     [{ g: org.projectlombok, a: lombok, scope: provided }]
     springdoc:  [{ g: org.springdoc, a: springdoc-openapi-starter-webmvc-ui, v: "${springdoc.version}" }]
+    logs-json:  [{ g: org.springframework.boot, a: spring-boot-starter-actuator },
+                 { g: io.micrometer, a: micrometer-tracing-bridge-otel },
+                 { g: net.logstash.logback, a: logstash-logback-encoder, v: "${logstash-encoder.version}" }]
   testArtifacts:
     security:   [{ g: org.springframework.security, a: spring-security-test }]
 
 - line: "3.2"
   javaMin: 17
   javaMaxTested: 21
-  legacy: false
+  freeSupportEnd: "2024-12-31"
   persistenceNamespace: jakarta
   tests: SINGLE_STARTER
   pinnedVersions:
     springdoc.version: 2.5.0
     archunit.version: 1.5.1
     lombok.version: 1.18.48
+    logstash-encoder.version: "7.4"
   artifacts:
     web:        [{ g: org.springframework.boot, a: spring-boot-starter-web }]
     validation: [{ g: org.springframework.boot, a: spring-boot-starter-validation }]
@@ -146,19 +201,23 @@
     flyway:     [{ g: org.flywaydb, a: flyway-core }]
     lombok:     [{ g: org.projectlombok, a: lombok, scope: provided }]
     springdoc:  [{ g: org.springdoc, a: springdoc-openapi-starter-webmvc-ui, v: "${springdoc.version}" }]
+    logs-json:  [{ g: org.springframework.boot, a: spring-boot-starter-actuator },
+                 { g: io.micrometer, a: micrometer-tracing-bridge-otel },
+                 { g: net.logstash.logback, a: logstash-logback-encoder, v: "${logstash-encoder.version}" }]
   testArtifacts:
     security:   [{ g: org.springframework.security, a: spring-security-test }]
 
 - line: "3.1"
   javaMin: 17
   javaMaxTested: 21
-  legacy: false
+  freeSupportEnd: "2024-06-30"
   persistenceNamespace: jakarta
   tests: SINGLE_STARTER
   pinnedVersions:
     springdoc.version: 2.2.0
     archunit.version: 1.5.1
     lombok.version: 1.18.48
+    logstash-encoder.version: "7.4"
   artifacts:
     web:        [{ g: org.springframework.boot, a: spring-boot-starter-web }]
     validation: [{ g: org.springframework.boot, a: spring-boot-starter-validation }]
@@ -169,19 +228,23 @@
     flyway:     [{ g: org.flywaydb, a: flyway-core }]
     lombok:     [{ g: org.projectlombok, a: lombok, scope: provided }]
     springdoc:  [{ g: org.springdoc, a: springdoc-openapi-starter-webmvc-ui, v: "${springdoc.version}" }]
+    logs-json:  [{ g: org.springframework.boot, a: spring-boot-starter-actuator },
+                 { g: io.micrometer, a: micrometer-tracing-bridge-otel },
+                 { g: net.logstash.logback, a: logstash-logback-encoder, v: "${logstash-encoder.version}" }]
   testArtifacts:
     security:   [{ g: org.springframework.security, a: spring-security-test }]
 
 - line: "3.0"
   javaMin: 17
   javaMaxTested: 21
-  legacy: false
+  freeSupportEnd: "2023-12-31"
   persistenceNamespace: jakarta
   tests: SINGLE_STARTER
   pinnedVersions:
     springdoc.version: 2.1.0
     archunit.version: 1.5.1
     lombok.version: 1.18.48
+    logstash-encoder.version: "7.4"
   artifacts:
     web:        [{ g: org.springframework.boot, a: spring-boot-starter-web }]
     validation: [{ g: org.springframework.boot, a: spring-boot-starter-validation }]
@@ -192,19 +255,24 @@
     flyway:     [{ g: org.flywaydb, a: flyway-core }]
     lombok:     [{ g: org.projectlombok, a: lombok, scope: provided }]
     springdoc:  [{ g: org.springdoc, a: springdoc-openapi-starter-webmvc-ui, v: "${springdoc.version}" }]
+    logs-json:  [{ g: org.springframework.boot, a: spring-boot-starter-actuator },
+                 { g: io.micrometer, a: micrometer-tracing-bridge-otel },
+                 { g: net.logstash.logback, a: logstash-logback-encoder, v: "${logstash-encoder.version}" }]
   testArtifacts:
     security:   [{ g: org.springframework.security, a: spring-security-test }]
 
 - line: "2.7"
   javaMin: 8
   javaMaxTested: 21
-  legacy: true
+  freeSupportEnd: "2023-06-30"
   persistenceNamespace: javax
   tests: SINGLE_STARTER
   pinnedVersions:
     springdoc.version: 1.8.0
     archunit.version: 1.5.1
     lombok.version: 1.18.48
+    spring-cloud.version: 2021.0.9
+    logstash-encoder.version: "7.3"
   artifacts:
     web:        [{ g: org.springframework.boot, a: spring-boot-starter-web }]
     validation: [{ g: org.springframework.boot, a: spring-boot-starter-validation }]
@@ -215,5 +283,9 @@
     flyway:     [{ g: org.flywaydb, a: flyway-core }]
     lombok:     [{ g: org.projectlombok, a: lombok, scope: provided }]
     springdoc:  [{ g: org.springdoc, a: springdoc-openapi-ui, v: "${springdoc.version}" }]
+    logs-json:  [{ g: org.springframework.cloud, a: spring-cloud-starter-sleuth },
+                 { g: net.logstash.logback, a: logstash-logback-encoder, v: "${logstash-encoder.version}" }]
   testArtifacts:
     security:   [{ g: org.springframework.security, a: spring-security-test }]
+  boms:
+    logs-json:  [{ g: org.springframework.cloud, a: spring-cloud-dependencies, v: "${spring-cloud.version}" }]

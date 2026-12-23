@@ -1,5 +1,7 @@
 package io.github.arthursouto.archwright.engine.adapter.out.yaml;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -66,6 +68,16 @@ public final class YamlRow {
         }
 
         return number;
+    }
+
+    public LocalDate date(String key) {
+        String raw = text(key);
+
+        try {
+            return LocalDate.parse(raw);
+        } catch (DateTimeParseException exception) {
+            throw problem("'" + key + "' must be a date like 2026-12-31 (quote it in YAML), found '" + raw + "'");
+        }
     }
 
     public boolean flag(String key) {

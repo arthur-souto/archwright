@@ -33,7 +33,7 @@ class EngineEndToEndTest {
     @BeforeEach
     void createEngine() throws IOException {
         destination = Files.createDirectory(workspace.resolve("out"));
-        engine = ArchwrightEngine.builder().offline(true).cacheDirectory(workspace.resolve("cache")).build();
+        engine = ArchwrightEngine.builder().offline(true).cacheDirectory(workspace.resolve("cache")).clock(java.time.Clock.fixed(java.time.Instant.parse("2026-12-23T12:00:00Z"), java.time.ZoneOffset.UTC)).build();
     }
 
     @Test

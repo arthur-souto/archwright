@@ -1,0 +1,17 @@
+{
+  "artifactId": "catalogo",
+  "groupId": "br.com.exemplo",
+  "basePackage": "",
+  "description": "",
+  "architectureStyle": "HEXAGONAL_LAYERED",
+  "modules": [],
+  "bootVersion": "3.3.13",
+  "javaVersion": "21",
+  "kit": "NONE",
+  "dependencies": [
+    "web",
+    "logs-json"
+  ],
+  "extras": [],
+  "fitnessFunctions": false
+}

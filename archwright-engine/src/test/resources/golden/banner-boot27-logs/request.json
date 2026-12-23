@@ -1,0 +1,18 @@
+{
+  "artifactId": "catalogo",
+  "groupId": "br.com.exemplo",
+  "basePackage": "",
+  "description": "",
+  "architectureStyle": "HEXAGONAL_LAYERED",
+  "modules": [],
+  "bootVersion": "2.7.18",
+  "javaVersion": "8",
+  "kit": "NONE",
+  "dependencies": [
+    "web",
+    "logs-json"
+  ],
+  "extras": [],
+  "fitnessFunctions": false,
+  "bannerText": "arthur-souto"
+}

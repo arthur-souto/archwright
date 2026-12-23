@@ -36,7 +36,24 @@ final class DependencyValidator {
             return Checked.invalid(violations);
         }
 
-        return Checked.valid(expansion.dependencies(), expansion.warnings());
+        return Checked.valid(
+                expansion.dependencies(),
+                Stream.concat(expansion.warnings().stream(), tracingWarnings(expansion.dependencies()).stream()).toList());
+    }
+
+    /** BR-037: tracing sem nenhuma dependência que receba requisições (entrypoint) só gera IDs dentro de um span. */
+    private List<Warning> tracingWarnings(List<DependencyId> dependencies) {
+        List<DependencyDefinition> definitions = dependencies.stream()
+                .map(catalog::dependency)
+                .flatMap(Optional::stream)
+                .toList();
+
+        boolean tracing = definitions.stream().anyMatch(DependencyDefinition::tracing);
+        boolean entrypoint = definitions.stream().anyMatch(DependencyDefinition::entrypoint);
+
+        return tracing && !entrypoint
+                ? List.of(new Warning(WarningCode.TRACING_WITHOUT_ENTRYPOINT, Map.of()))
+                : List.of();
     }
 
     private List<Violation> unknownViolations(List<String> rawIds) {

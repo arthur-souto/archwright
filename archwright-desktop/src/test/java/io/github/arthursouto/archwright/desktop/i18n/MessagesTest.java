@@ -75,7 +75,7 @@ class MessagesTest {
 
     @Test
     void explainsEveryRuleAndEveryExtraTheCatalogCanOffer(@TempDir Path workspace) {
-        ArchwrightEngine engine = ArchwrightEngine.builder().cacheDirectory(workspace).offline(true).build();
+        ArchwrightEngine engine = ArchwrightEngine.builder().cacheDirectory(workspace).offline(true).clock(java.time.Clock.fixed(java.time.Instant.parse("2026-12-23T12:00:00Z"), java.time.ZoneOffset.UTC)).build();
         List<String> dependencies = engine.catalog().dependencies("4.1.2").stream().map(option -> option.id()).toList();
 
         for (var style : engine.catalog().architectureStyles()) {

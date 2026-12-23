@@ -4,6 +4,8 @@ import io.github.arthursouto.archwright.engine.application.port.in.ExportFormat;
 import io.github.arthursouto.archwright.engine.application.port.in.ExportTarget;
 import io.github.arthursouto.archwright.engine.application.port.in.GenerationResult;
 import io.github.arthursouto.archwright.engine.config.ArchwrightEngine;
+import io.github.arthursouto.archwright.engine.adapter.out.version.EmbeddedBootVersions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
@@ -24,14 +26,31 @@ class CompilationMatrixTest {
     @TempDir
     Path workspace;
 
-    private final ArchwrightEngine engine = ArchwrightEngine.builder().offline(true).build();
-    private final List<MatrixCase> cases = new MatrixCases(engine.catalog()).all();
+    private ArchwrightEngine engine;
+    private List<MatrixCase> cases;
+
+    @BeforeEach
+    void createEngineWithAnIsolatedCache() {
+        // cache próprio e vazio: o teste nunca lê ~/.archwright/cache, então a lista é a embutida
+        engine = ArchwrightEngine.builder().offline(true).cacheDirectory(workspace.resolve("cache")).build();
+        cases = new MatrixCases(engine.catalog()).all();
+    }
+
+    @Test
+    @DisplayName("ENG-VER-01 a matriz usa o patch mais novo de cada linha da lista embutida, nunca de um cache do usuário")
+    void usesTheNewestEmbeddedPatchOfEveryLine() {
+        List<String> embedded = new EmbeddedBootVersions().versions();
+
+        assertThat(cases).extracting(matrixCase -> matrixCase.request().bootVersion()).isNotEmpty().allSatisfy(version ->
+                assertThat(embedded.stream().filter(candidate -> candidate.startsWith(version.substring(0, 3) + ".")).findFirst())
+                        .contains(version));
+    }
 
     @Test
     @DisplayName("BR-044 a matriz cobre toda linha do catálogo, os dois estilos e os dois kits")
     void coversEveryLineStyleAndKit() {
         assertThat(cases).extracting(matrixCase -> matrixCase.request().bootVersion().substring(0, 3))
-                .containsAll(List.of("2.7", "3.0", "3.1", "3.2", "3.3", "3.4", "3.5", "4.0", "4.1"));
+                .containsAll(List.of("2.7", "3.0", "3.1", "3.2", "3.3", "3.4", "3.5", "4.0", "4.1", "4.2"));
         assertThat(cases).extracting(matrixCase -> matrixCase.request().architectureStyle())
                 .contains("HEXAGONAL_MODULAR", "HEXAGONAL_LAYERED");
         assertThat(cases).extracting(matrixCase -> matrixCase.request().kit()).contains("NONE", "BASIC");
@@ -46,6 +65,7 @@ class CompilationMatrixTest {
     void exercisesTheDefaultTheNewestTestedAndTheLegacyJava() {
         assertThat(javaOf("boot-3.5", "hexagonal-modular-basic")).containsExactlyInAnyOrder("21", "24");
         assertThat(javaOf("boot-4.1", "hexagonal-layered-none")).containsExactly("25");
+        assertThat(javaOf("boot-4.2", "hexagonal-layered-none")).containsExactly("25");
         assertThat(javaOf("boot-2.7", "hexagonal-modular-none")).containsExactlyInAnyOrder("21", "8");
     }
 

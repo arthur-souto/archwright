@@ -4,6 +4,8 @@ import io.github.arthursouto.archwright.engine.domain.model.BootProfile;
 import io.github.arthursouto.archwright.engine.domain.model.BootVersion;
 import io.github.arthursouto.archwright.engine.domain.model.Catalog;
 
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -13,9 +15,11 @@ final class BootValidator {
     private static final String BOOT_VERSION = "bootVersion";
 
     private final Catalog catalog;
+    private final Clock clock;
 
-    BootValidator(Catalog catalog) {
+    BootValidator(Catalog catalog, Clock clock) {
         this.catalog = catalog;
+        this.clock = clock;
     }
 
     Checked<ResolvedBoot> validate(ProjectDraft draft) {
@@ -36,7 +40,7 @@ final class BootValidator {
     }
 
     private List<Warning> legacyWarnings(BootProfile profile) {
-        if (!profile.legacy()) {
+        if (!profile.isLegacyOn(LocalDate.now(clock))) {
             return List.of();
         }
 

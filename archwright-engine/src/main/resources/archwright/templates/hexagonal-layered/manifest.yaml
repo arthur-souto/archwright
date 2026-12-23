@@ -50,5 +50,8 @@ packages:
   - package: infrastructure.adapter.out.persistence.jpa
     description: "Repositórios Spring Data."
     when: [dep.jpa]
+  - package: infrastructure.logging
+    description: "Logs em JSON: o JsonLog registra objetos como JSON. Fora do domínio."
+    when: [logs.enabled]
   - package: infrastructure.config
     description: "Registro dos casos de uso como beans e demais configurações."

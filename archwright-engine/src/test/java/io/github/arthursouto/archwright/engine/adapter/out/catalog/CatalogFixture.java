@@ -66,11 +66,11 @@ final class CatalogFixture {
                 - line: "%s"
                   javaMin: %d
                   javaMaxTested: %d
-                  legacy: %b
+                  freeSupportEnd: "%s"
                   persistenceNamespace: jakarta
                   tests: SINGLE_STARTER
                   artifacts:
-                %s""".formatted(line, javaMin, javaMaxTested, legacy, artifacts);
+                %s""".formatted(line, javaMin, javaMaxTested, legacy ? "2000-01-01" : "2999-12-31", artifacts);
     }
 
     CatalogFixture with(String file, String content) {

@@ -13,7 +13,7 @@ class DependencyValidatorTest {
 
     private static final String DEPENDENCIES = "dependencies";
 
-    private final BootValidator bootValidator = new BootValidator(TestCatalog.standard());
+    private final BootValidator bootValidator = new BootValidator(TestCatalog.standard(), TestClock.fixed());
     private final DependencyValidator validator = new DependencyValidator(TestCatalog.standard());
 
     @Test
