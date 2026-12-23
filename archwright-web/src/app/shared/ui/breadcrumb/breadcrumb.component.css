@@ -1,0 +1,36 @@
+:host {
+  display: block;
+}
+
+ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--aw-space-2);
+  font-size: var(--aw-font-size-sm);
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: var(--aw-space-2);
+  color: var(--aw-color-text-muted);
+}
+
+li:not(:last-child)::after {
+  content: '/';
+  color: var(--aw-color-text-subtle);
+}
+
+a {
+  color: var(--aw-color-text-muted);
+}
+
+a:hover {
+  color: var(--aw-color-text-default);
+}
+
+[aria-current='page'] {
+  color: var(--aw-color-text-default);
+  font-weight: var(--aw-font-weight-medium);
+}

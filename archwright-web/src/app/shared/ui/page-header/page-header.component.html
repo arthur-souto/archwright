@@ -1,0 +1,7 @@
+<div class="titles">
+  <h1>{{ heading() }}</h1>
+  @if (description(); as text) {
+    <p>{{ text }}</p>
+  }
+</div>
+<div class="actions"><ng-content select="[awPageActions]" /></div>

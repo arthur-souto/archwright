@@ -1,0 +1,91 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--aw-space-2);
+  min-height: var(--aw-control-height);
+  padding: 0 var(--aw-space-3);
+  border: var(--aw-border-width-thin) solid var(--aw-color-border-strong);
+  border-radius: var(--aw-radius-md);
+  background: var(--aw-color-bg-surface);
+  color: var(--aw-color-text-default);
+  font-size: var(--aw-font-size-md);
+  font-weight: var(--aw-font-weight-medium);
+  line-height: var(--aw-line-height-tight);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--aw-duration-fast) var(--aw-ease-standard),
+    border-color var(--aw-duration-fast) var(--aw-ease-standard);
+}
+
+:host(:hover) {
+  background: var(--aw-color-bg-hover);
+}
+
+:host(:active) {
+  background: var(--aw-color-bg-active);
+}
+
+:host(.aw-button-primary) {
+  border-color: var(--aw-color-action);
+  background: var(--aw-color-action);
+  color: var(--aw-color-text-on-action);
+}
+
+:host(.aw-button-primary:hover) {
+  border-color: var(--aw-color-action-hover);
+  background: var(--aw-color-action-hover);
+}
+
+:host(.aw-button-primary:active) {
+  border-color: var(--aw-color-action-active);
+  background: var(--aw-color-action-active);
+}
+
+:host(.aw-button-subtle) {
+  border-color: transparent;
+  background: transparent;
+}
+
+:host(.aw-button-subtle:hover) {
+  background: var(--aw-color-bg-hover);
+}
+
+:host(.aw-button-danger) {
+  border-color: var(--aw-color-danger-text);
+  color: var(--aw-color-danger-text);
+}
+
+:host(.aw-button-lg) {
+  min-height: var(--aw-control-height-lg);
+  padding: 0 var(--aw-space-4);
+}
+
+:host(.aw-button-icon) {
+  width: var(--aw-control-height);
+  padding: 0;
+}
+
+:host(.aw-button-icon.aw-button-lg) {
+  width: var(--aw-control-height-lg);
+}
+
+:host(:disabled),
+:host([aria-disabled='true']) {
+  border-color: var(--aw-color-border-default);
+  background: var(--aw-color-bg-inset);
+  color: var(--aw-color-text-subtle);
+  pointer-events: none;
+}
+
+@media (pointer: coarse) {
+  :host {
+    min-height: var(--aw-touch-target);
+  }
+
+  :host(.aw-button-icon) {
+    width: var(--aw-touch-target);
+  }
+}

@@ -1,0 +1,19 @@
+<div class="region" aria-live="polite">
+  @for (toast of service.toasts(); track toast.id) {
+    <div class="toast" animate.enter="toast-enter" animate.leave="toast-leave">
+      <aw-alert [tone]="toast.tone">
+        <span class="message">{{ toast.message }}</span>
+      </aw-alert>
+      <button
+        awButton
+        variant="subtle"
+        [iconOnly]="true"
+        type="button"
+        aria-label="Fechar aviso"
+        (click)="service.dismiss(toast.id)"
+      >
+        <aw-icon name="dismiss" size="sm" />
+      </button>
+    </div>
+  }
+</div>

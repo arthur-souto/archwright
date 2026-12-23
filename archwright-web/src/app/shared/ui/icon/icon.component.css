@@ -1,0 +1,16 @@
+:host {
+  display: inline-flex;
+  flex: none;
+  width: var(--aw-icon-size);
+  height: var(--aw-icon-size);
+}
+
+:host(.aw-icon-sm) {
+  width: var(--aw-icon-size-sm);
+  height: var(--aw-icon-size-sm);
+}
+
+svg {
+  width: 100%;
+  height: 100%;
+}

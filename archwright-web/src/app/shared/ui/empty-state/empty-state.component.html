@@ -1,0 +1,6 @@
+<aw-icon [name]="icon()" />
+<h3>{{ heading() }}</h3>
+@if (description(); as text) {
+  <p>{{ text }}</p>
+}
+<div class="actions"><ng-content /></div>
