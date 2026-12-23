@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: archwright-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./archwright-api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - archwright-api/**
+        - archwright-engine/**
+        - pom.xml
+        - .dockerignore
+        - render.yaml
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod

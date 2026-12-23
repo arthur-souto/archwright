@@ -77,6 +77,21 @@ O que cada estilo gera, arquivo por arquivo, está em [Projeto gerado](docs/cont
 - **Lombok fixado numa versão recente**, para o projeto gerado compilar também no JDK 24 e 25.
 - **CI mais firme:** a matriz de compilação tenta o download do Maven até 3 vezes. Ela cobre 53 combinações de Spring Boot, estilo e kit, e tudo passou antes da release.
 
+## API web
+
+O módulo `archwright-api` expõe o motor por HTTP para o client web (pré-visualização do projeto; sem banco, sem login). Roda em Spring Boot 4.2, em um contêiner Docker, no plano grátis do Render.
+
+- [Contrato da API](docs/contracts/WEB_API.md): endpoints, campos, exemplos com `curl`, erros e limites.
+- [Deploy da API](docs/operations/DEPLOY_API.md): rodar localmente, com Docker e no Render, perfis, JVM, Swagger e como voltar para uma versão anterior.
+- [Decisão](docs/adr/0005-client-web-angular-vercel-api-render.md): Angular na Vercel e a API no Render.
+
+## Logs JSON, `JsonLog` e banner
+
+- **Logs JSON + tracing** (`logs-json`): todos os logs saem em JSON, uma linha por log, com `traceId` e `spanId` dentro de um span e o campo `service`. O JSON vem do `logstash-logback-encoder` em todas as linhas do Spring Boot.
+- **`JsonLog`:** utilitário gerado com `logs-json` que registra um objeto como JSON de verdade (`JsonLog.info(log, "teste", "t", t)` sai como `"t":{...}`). Com o perfil `dev`, só os logs do `JsonLog` saem indentados.
+- **Banner:** o campo "Texto do banner" (até 20 caracteres, vazio por padrão) gera o `src/main/resources/banner.txt` em ASCII art. Com `logs-json` o banner não aparece no console, para a saída continuar toda em JSON; o README do projeto gerado explica como forçá-lo.
+- **Matriz de compilação:** 56 combinações de Spring Boot, estilo e kit compilam no CI a cada mudança.
+
 ## Depois de gerar
 
 Descompacte o ZIP (ou abra a pasta) e, dentro do projeto, com um JDK na versão que você escolheu:
@@ -110,6 +125,13 @@ Precisa de JDK 25. O `.sdkmanrc` na raiz fixa o `25.0.1-tem` (Temurin); com o [S
 
 O primeiro comando instala o POM pai e o engine no repositório Maven local (refaça sempre que o engine mudar); o segundo abre o wizard.
 
+**Rodar a API:**
+
+    ./mvnw -pl .,archwright-engine install -DskipTests
+    ./mvnw -pl archwright-api spring-boot:run -Dspring-boot.run.profiles=dev
+
+Com o perfil `dev` o Swagger abre em `http://localhost:8080/swagger-ui/index.html`.
+
 **Testes:** `./mvnw verify` roda o engine (inclui os testes golden e as regras de arquitetura do próprio Archwright) e o desktop. Os testes de tela precisam de um ambiente gráfico e são pulados quando não há (por exemplo, no CI em Linux). A matriz que compila os projetos gerados roda à parte, no workflow [`Generated projects`](.github/workflows/generated-projects.yml).
 
 **Gerar o instalador do seu sistema:**
@@ -130,6 +152,8 @@ O arquivo sai em `archwright-desktop/target/installer/dist/`. O `jpackage` não 
 | [Arquitetura](docs/architecture/ARCHITECTURE.md) | módulos, pacotes e a especificação de cada etapa do motor |
 | [API do engine](docs/contracts/ENGINE_API.md) | contrato Java usado pelas interfaces |
 | [Formato de templates](docs/contracts/TEMPLATE_FORMAT.md) | manifest, contexto e catálogos |
+| [API web](docs/contracts/WEB_API.md) | endpoints, campos, erros e limites da API |
+| [Deploy da API](docs/operations/DEPLOY_API.md) | rodar, Docker, Render, JVM e rollback |
 | [Projeto gerado](docs/contracts/GENERATED_PROJECT.md) | o que cada estilo gera e o catálogo de fitness functions |
 | [Testes](docs/operations/TESTING.md) | pirâmide, golden files, matriz de compilação e roteiro manual do desktop |
 | [ADRs](docs/adr/) | decisões de arquitetura |

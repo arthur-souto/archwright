@@ -42,7 +42,8 @@ public final class PreviewProject implements PreviewProjectQuery {
     }
 
     private PreviewResult preview(ProjectPlanning.Outcome.Ready ready) {
-        List<PreviewFile> files = files(ready);
+        List<GeneratedFile> rendered = renderer.render(ready.plan(), ready.context()).files();
+        List<PreviewFile> files = files(ready, rendered);
 
         return new PreviewResult.Preview(
                 files.stream().map(PreviewFile::path).toList(),
@@ -50,28 +51,28 @@ public final class PreviewProject implements PreviewProjectQuery {
                 dependencies(ready.spec()),
                 fitnessRules(ready),
                 ready.warnings(),
-                banner(ready),
+                banner(ready, rendered),
                 ready.context().flag("banner.hiddenByJsonLogs"));
     }
 
-    private List<PreviewFile> files(ProjectPlanning.Outcome.Ready ready) {
+    private List<PreviewFile> files(ProjectPlanning.Outcome.Ready ready, List<GeneratedFile> rendered) {
         Map<String, String> descriptions = ready.plan().files().stream()
                 .filter(planned -> planned.variables().containsKey(DESCRIPTION))
                 .collect(Collectors.toMap(PlannedFile::target, planned -> planned.variables().get(DESCRIPTION)));
 
-        return renderer.render(ready.plan(), ready.context()).files().stream()
+        return rendered.stream()
                 .map(file -> new PreviewFile(file.path(), lines(file), descriptions.get(file.path())))
                 .sorted(Comparator.comparing(PreviewFile::path))
                 .toList();
     }
 
     /** O banner.txt gerado, com o placeholder do Spring já trocado pela versão do Boot, como apareceria no console. */
-    private String banner(ProjectPlanning.Outcome.Ready ready) {
+    private String banner(ProjectPlanning.Outcome.Ready ready, List<GeneratedFile> rendered) {
         if (!ready.context().flag("banner.enabled")) {
             return "";
         }
 
-        return renderer.render(ready.plan(), ready.context()).files().stream()
+        return rendered.stream()
                 .filter(file -> file.path().equals(BANNER_FILE))
                 .findFirst()
                 .map(file -> new String(file.content(), StandardCharsets.UTF_8)

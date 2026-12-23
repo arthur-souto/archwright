@@ -23,6 +23,7 @@
     <modules>
         <module>archwright-engine</module>
         <module>archwright-desktop</module>
+        <module>archwright-api</module>
     </modules>
 
     <properties>

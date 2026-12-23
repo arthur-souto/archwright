@@ -33,8 +33,7 @@ public final class UserPreferences {
         form.fitnessFunctions().set(node.getBoolean(FITNESS_FUNCTIONS, true));
         form.format().set(storedFormat());
         form.destination().set(node.get(DESTINATION, ""));
-        // vazio salvo é uma escolha (sem banner); só a ausência de preferência usa o valor inicial
-        form.bannerText().set(node.get(BANNER_TEXT, ProjectForm.DEFAULT_BANNER_TEXT));
+        form.bannerText().set(node.get(BANNER_TEXT, ""));
     }
 
     public void remember(ProjectForm form) {

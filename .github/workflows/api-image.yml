@@ -1,0 +1,36 @@
+name: API image
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Montar a imagem
+        run: docker build -f archwright-api/Dockerfile -t archwright-api:ci .
+
+      - name: Subir o container com 512 MB e o perfil prod
+        run: docker run -d --name archwright-api --memory=512m -e SPRING_PROFILES_ACTIVE=prod -p 8080:8080 archwright-api:ci
+
+      - name: Verificar health, previews e Swagger fechado
+        run: bash .github/scripts/api-smoke.sh http://localhost:8080 120
+
+      - name: Logs do container
+        if: failure()
+        run: docker logs archwright-api
+
+      - name: Parar o container
+        if: always()
+        run: docker rm -f archwright-api
+
+      - name: Medir a imagem com 512 MB e 0,1 CPU
+        run: bash .github/scripts/api-measure.sh archwright-api:ci
