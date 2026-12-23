@@ -233,6 +233,66 @@ describe('ProjectBuilderStore', () => {
     expect(history[0]?.createdAt).toBe('2026-12-23T12:00:00.000Z');
   });
 
+  it('o histórico guarda as escolhas do clique, mesmo que o formulário mude durante a geração', () => {
+    fill();
+    settle();
+    http.expectOne('/api/projects/preview').flush(PREVIEW);
+
+    store.generate();
+    store.form.patchValue({ artifactId: 'outro-nome', groupId: 'org.outra' });
+    TestBed.tick();
+    http.expectOne('/api/projects/generate').flush(new Blob(['zip']), {
+      headers: { 'Content-Disposition': 'attachment; filename="pedido-api.zip"' },
+    });
+
+    const entry = TestBed.inject(ProjectHistory).entries()[0];
+    expect(entry?.choices.artifactId).toBe('pedido-api');
+    expect(entry?.choices.groupId).toBe('com.acme');
+    expect(entry?.fileCount).toBe(1);
+    expect(store.generated()?.artifactId).toBe('pedido-api');
+  });
+
+  it('o total de arquivos fica nulo se a prévia é provisória', () => {
+    store.form.patchValue({ artifactId: 'pedido-api' });
+    settle();
+    http.expectOne('/api/projects/preview').flush(PREVIEW);
+    expect(store.preview().provisional).toBe(true);
+
+    store.generate();
+    http.expectOne('/api/projects/generate').flush(new Blob(['zip']));
+
+    expect(TestBed.inject(ProjectHistory).entries()[0]?.fileCount).toBeNull();
+  });
+
+  it('o total de arquivos fica nulo se a prévia é de outro pedido', () => {
+    fill();
+    settle();
+    http.expectOne('/api/projects/preview').flush(PREVIEW);
+
+    store.form.patchValue({ artifactId: 'editado-depois' });
+    TestBed.tick();
+    store.generate();
+    http.expectOne('/api/projects/generate').flush(new Blob(['zip']));
+
+    const entry = TestBed.inject(ProjectHistory).entries()[0];
+    expect(entry?.choices.artifactId).toBe('editado-depois');
+    expect(entry?.fileCount).toBeNull();
+  });
+
+  it('o total de arquivos fica nulo se a última prévia falhou e só resta a antiga', () => {
+    fill();
+    settle();
+    http.expectOne('/api/projects/preview').flush(PREVIEW);
+    store.form.patchValue({ artifactId: 'novo-nome' });
+    settle();
+    http.expectOne('/api/projects/preview').error(new ProgressEvent('error'));
+
+    store.generate();
+    http.expectOne('/api/projects/generate').flush(new Blob(['zip']));
+
+    expect(TestBed.inject(ProjectHistory).entries()[0]?.fileCount).toBeNull();
+  });
+
   it('impede clique duplo enquanto gera', () => {
     fill();
 

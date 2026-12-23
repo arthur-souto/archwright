@@ -22,7 +22,7 @@ import type { HistoryEntry, ProjectChoices } from '@core/storage/history-entry.m
 import { ProjectHistory } from '@core/storage/project-history.service';
 import { Clock } from '@core/time/clock';
 import { ToastService } from '@shared/ui/toast/toast.service';
-import type { ApiFailure, PreviewResponse, Violation } from '../domain/api.model';
+import type { ApiFailure, PreviewResponse, ProjectRequest, Violation } from '../domain/api.model';
 import {
   bootLineOf,
   defaultJavaFor,
@@ -35,6 +35,7 @@ import {
   type PreviewRequest,
   modulesText,
   parseModules,
+  sameRequest,
   toPreviewRequest,
   toRequest,
 } from '../domain/project-request';
@@ -47,6 +48,7 @@ export type PreviewStatus = 'idle' | 'loading' | 'ready' | 'invalid' | 'error';
 export interface PreviewState {
   readonly status: PreviewStatus;
   readonly result: PreviewResponse | null;
+  readonly resultFor: ProjectRequest | null;
   readonly provisional: boolean;
   readonly violations: readonly Violation[];
   readonly failure: ApiFailure | null;
@@ -69,6 +71,7 @@ export const PREVIEW_DEBOUNCE_MS = 400;
 const INITIAL_PREVIEW: PreviewState = {
   status: 'idle',
   result: null,
+  resultFor: null,
   provisional: false,
   violations: [],
   failure: null,
@@ -295,7 +298,9 @@ export class ProjectBuilderStore {
     this.generateFailureState.set(null);
     this.generatedState.set(null);
     this.generatingState.set(true);
-    const request = toRequest(this.choices());
+    const choices = this.choices();
+    const request = toRequest(choices);
+    const fileCount = this.fileCountFor(request);
 
     this.api
       .generate(request)
@@ -308,8 +313,7 @@ export class ProjectBuilderStore {
       .subscribe({
         next: (zip) => {
           this.downloader.save(zip.blob, zip.filename);
-          const fileCount = this.previewState().result?.files.length ?? null;
-          this.history.add(this.historyEntry(fileCount));
+          this.history.add(this.historyEntry(choices, fileCount));
           this.generatedState.set({
             filename: zip.filename,
             bytes: zip.blob.size,
@@ -342,12 +346,22 @@ export class ProjectBuilderStore {
     this.generateFailureState.set(failure);
   }
 
-  private historyEntry(fileCount: number | null): HistoryEntry {
+  private fileCountFor(request: ProjectRequest): number | null {
+    const preview = this.previewState();
+
+    if (preview.result === null || preview.provisional || preview.resultFor === null) {
+      return null;
+    }
+
+    return sameRequest(preview.resultFor, request) ? preview.result.files.length : null;
+  }
+
+  private historyEntry(choices: ProjectChoices, fileCount: number | null): HistoryEntry {
     return {
       id: crypto.randomUUID(),
       createdAt: this.clock.now().toISOString(),
       fileCount,
-      choices: this.choices(),
+      choices,
     };
   }
 
@@ -356,6 +370,7 @@ export class ProjectBuilderStore {
       map((result): Reducer => () => ({
         status: 'ready',
         result,
+        resultFor: request.request,
         provisional: request.provisional,
         violations: [],
         failure: null,
