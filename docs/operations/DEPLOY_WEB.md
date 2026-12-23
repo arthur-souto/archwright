@@ -12,7 +12,7 @@ npm ci
 npm start
 ```
 
-O site abre em `http://localhost:4200`. O `proxy.conf.json` manda `/api/*` e `/health` para `http://localhost:8080`, que é a porta da API local ([como subi-la](DEPLOY_API.md)). Sem a API, o selo do topo mostra "API indisponível" e a prévia e a geração mostram o erro de conexão.
+O site abre em `http://localhost:4200`. O `proxy.conf.json` manda `/api/*` e `/health` para `http://localhost:8080`, que é a porta da API local ([como subi-la](DEPLOY_API.md)). Sem a API, o ícone do topo fica vermelho (dica "API indisponível") e a prévia e a geração mostram o erro de conexão.
 
 Para usar a API publicada em vez da local, aponte o proxy para ela em um arquivo seu, sem commitar:
 
@@ -114,4 +114,4 @@ No plano grátis do Render a API hiberna depois de cerca de 15 minutos sem uso. 
 | O build da Vercel falha com `npm ci` | o `package-lock.json` está fora de sincronia com o `package.json`: rode `npm install` e commite o lock |
 | Abrir `/docs/banner` direto dá 404 | o `vercel.json` não está sendo lido: confira o **Root Directory** (`archwright-web`) |
 | A página abre em branco e o console fala de CSP | alguém voltou `inlineCritical` para `true` ou colocou script/estilo de fora; rode `npm run lint` e `npm run e2e` |
-| O selo do topo fica em "API indisponível" | a API está fora do ar ou hibernada há mais de 90 segundos; confira `$SITE/health` |
+| O ícone da API no topo fica vermelho ("API indisponível") | a API está fora do ar ou hibernada há mais de 90 segundos; confira `$SITE/health` |

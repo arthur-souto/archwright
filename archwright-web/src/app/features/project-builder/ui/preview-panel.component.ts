@@ -11,6 +11,7 @@ import { Messages } from '@core/messages/messages.service';
 import { AlertComponent } from '@shared/ui/alert/alert.component';
 import { ButtonComponent } from '@shared/ui/button/button.component';
 import { CodeBlockComponent } from '@shared/ui/code-block/code-block.component';
+import { fileIcon, fileKind } from '../domain/file-kind';
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import { SkeletonComponent } from '@shared/ui/skeleton/skeleton.component';
 import { type TabItem, TabsComponent } from '@shared/ui/tabs/tabs.component';
@@ -53,6 +54,8 @@ export class PreviewPanelComponent {
       text: this.messages.warning(warning.code, warning.params),
     })),
   );
+  protected readonly fileIcon = fileIcon;
+  protected readonly fileKind = fileKind;
   protected readonly totalLines = computed(() =>
     (this.result()?.files ?? []).reduce((sum, file) => sum + file.lines, 0),
   );

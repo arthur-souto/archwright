@@ -1,0 +1,68 @@
+<div class="mode" role="group" aria-label="Modo de preenchimento">
+  <button
+    type="button"
+    class="mode-option"
+    [attr.aria-pressed]="mode() === 'etapas'"
+    (click)="modeChange.emit('etapas')"
+  >
+    Por etapas
+  </button>
+  <button
+    type="button"
+    class="mode-option"
+    [attr.aria-pressed]="mode() === 'completo'"
+    (click)="modeChange.emit('completo')"
+  >
+    Visualização completa
+  </button>
+</div>
+
+@if (mode() === 'etapas') {
+  <nav class="wizard" aria-label="Etapas do formulário">
+    <p class="wizard-count">
+      Etapa {{ step() + 1 }} de {{ steps().length }}: <strong>{{ currentLabel() }}</strong>
+    </p>
+    <div
+      class="progress"
+      role="progressbar"
+      aria-label="Progresso do formulário"
+      aria-valuemin="1"
+      [attr.aria-valuemax]="steps().length"
+      [attr.aria-valuenow]="step() + 1"
+      [attr.aria-valuetext]="
+        'Etapa ' + (step() + 1) + ' de ' + steps().length + ': ' + currentLabel()
+      "
+    >
+      <span class="progress-bar" [style.width.%]="progress()"></span>
+    </div>
+    <ol class="step-list">
+      @for (item of steps(); track item.id; let index = $index) {
+        <li>
+          <button
+            type="button"
+            class="step"
+            [class.done]="index < step()"
+            [class.failed]="failed().has(index)"
+            [attr.aria-current]="index === step() ? 'step' : null"
+            [attr.aria-controls]="'step-panel-' + index"
+            (click)="stepChange.emit(index)"
+          >
+            <span class="step-mark" aria-hidden="true">
+              @if (failed().has(index)) {
+                <aw-icon name="error-circle" size="sm" />
+              } @else if (index < step()) {
+                <aw-icon name="checkmark-circle" size="sm" />
+              } @else {
+                {{ index + 1 }}
+              }
+            </span>
+            <span class="step-label">{{ item.label }}</span>
+            @if (failed().has(index)) {
+              <span class="aw-sr-only">, com campos a corrigir</span>
+            }
+          </button>
+        </li>
+      }
+    </ol>
+  </nav>
+}

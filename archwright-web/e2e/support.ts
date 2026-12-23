@@ -155,7 +155,18 @@ export async function mockProjectApi(
   };
 }
 
+export async function showFullView(page: Page): Promise<void> {
+  const option = page.getByRole('button', { name: 'Visualização completa' });
+
+  await option.waitFor();
+
+  if ((await option.getAttribute('aria-pressed')) !== 'true') {
+    await option.click();
+  }
+}
+
 export async function fillRequired(page: Page): Promise<void> {
+  await showFullView(page);
   await page.getByLabel('Artifact').fill('pedido-api');
   await page.getByLabel('Group').fill('com.acme');
   await page.getByLabel('Módulos').fill('pedidos');

@@ -12,9 +12,11 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { PRESETS } from '@core/catalog/presets';
 import { LayoutService } from '@core/layout/layout.service';
 import { Messages } from '@core/messages/messages.service';
+import { SafeStorage } from '@core/storage/safe-storage.service';
 import { ProjectHistory } from '@core/storage/project-history.service';
 import { Clock } from '@core/time/clock';
 import { supportStatus } from '@core/catalog/catalog.model';
+import { ButtonComponent } from '@shared/ui/button/button.component';
 import { FieldComponent } from '@shared/ui/field/field.component';
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import { PageHeaderComponent } from '@shared/ui/page-header/page-header.component';
@@ -31,8 +33,18 @@ import {
   missingRequirement,
   rulesFor,
 } from '../domain/dependency-rules';
+import {
+  type FillMode,
+  WIZARD_STEPS,
+  parseFillMode,
+  stepIndexOfField,
+  stepsWithErrors,
+} from '../domain/wizard-steps';
+import { FillModeNavComponent } from '../ui/fill-mode-nav.component';
 import { GenerateBarComponent } from '../ui/generate-bar.component';
 import { PreviewPanelComponent } from '../ui/preview-panel.component';
+
+const MODE_KEY = 'aw.builder.mode';
 
 const VIEW_TABS: readonly TabItem[] = [
   { id: 'formulario', label: 'Formulário' },
@@ -42,7 +54,9 @@ const VIEW_TABS: readonly TabItem[] = [
 @Component({
   selector: 'aw-project-builder-page',
   imports: [
+    ButtonComponent,
     FieldComponent,
+    FillModeNavComponent,
     GenerateBarComponent,
     IconComponent,
     PageHeaderComponent,
@@ -62,10 +76,17 @@ export class ProjectBuilderPage {
   private readonly messages = inject(Messages);
   private readonly history = inject(ProjectHistory);
   private readonly clock = inject(Clock);
+  private readonly storage = inject(SafeStorage);
 
   readonly modelo = input<string>();
   readonly reutilizar = input<string>();
 
+  protected readonly steps = WIZARD_STEPS;
+  protected readonly mode = signal<FillMode>(parseFillMode(this.storage.read(MODE_KEY)));
+  protected readonly step = signal(0);
+  protected readonly stepsWithErrors = computed(() =>
+    stepsWithErrors(Object.keys(this.store.fieldErrors())),
+  );
   protected readonly viewTabs = VIEW_TABS;
   protected readonly view = signal('formulario');
   protected readonly formFields = this.store.form.controls;
@@ -115,7 +136,7 @@ export class ProjectBuilderPage {
   protected readonly pageDescription = computed(() =>
     this.layout.mobile()
       ? 'Escolha o estilo, as versões e as dependências. A aba Prévia mostra o resultado e muda enquanto você preenche.'
-      : 'Escolha o estilo, as versões e as dependências. A prévia ao lado muda enquanto você preenche.',
+      : 'Escolha o estilo, as versões e as dependências. A prévia abaixo do formulário muda enquanto você preenche.',
   );
   protected readonly rulesLabel = computed(() => {
     const total = this.rules().length;
@@ -156,11 +177,33 @@ export class ProjectBuilderPage {
 
       untracked(() => {
         this.view.set('formulario');
+        this.step.set(stepIndexOfField(request.field));
         setTimeout(() => {
           document.getElementById(`field-${request.field}`)?.focus();
         }, 0);
       });
     });
+  }
+
+  protected stepVisible(index: number): boolean {
+    return this.mode() === 'completo' || this.step() === index;
+  }
+
+  protected setMode(mode: FillMode): void {
+    this.mode.set(mode);
+    this.storage.write(MODE_KEY, mode);
+  }
+
+  protected goToStep(index: number): void {
+    this.step.set(Math.min(Math.max(index, 0), WIZARD_STEPS.length - 1));
+  }
+
+  protected nextStep(): void {
+    this.goToStep(this.step() + 1);
+  }
+
+  protected previousStep(): void {
+    this.goToStep(this.step() - 1);
   }
 
   protected t(key: string, params: Record<string, unknown> = {}): string {

@@ -17,6 +17,15 @@
       [attr.id]="layout.mobile() ? 'view-panel-formulario' : null"
       [attr.aria-labelledby]="layout.mobile() ? 'view-formulario' : null"
     >
+      <aw-fill-mode-nav
+        [mode]="mode()"
+        [steps]="steps"
+        [step]="step()"
+        [failed]="stepsWithErrors()"
+        (modeChange)="setMode($event)"
+        (stepChange)="goToStep($event)"
+      />
+
       <form
         id="project-form"
         class="form"
@@ -24,7 +33,12 @@
         (ngSubmit)="store.generate()"
         novalidate
       >
-        <aw-panel heading="Projeto" description="Nome, organização e o estilo de arquitetura.">
+        <aw-panel
+          heading="Projeto"
+          description="Nome, organização e o estilo de arquitetura."
+          [hidden]="!stepVisible(0)"
+          id="step-panel-0"
+        >
           <div class="section">
             <aw-field
               label="Artifact"
@@ -177,7 +191,12 @@
           </div>
         </aw-panel>
 
-        <aw-panel heading="Versões" description="Spring Boot e Java do projeto gerado.">
+        <aw-panel
+          heading="Versões"
+          description="Spring Boot e Java do projeto gerado."
+          [hidden]="!stepVisible(1)"
+          id="step-panel-1"
+        >
           <div class="section two">
             <aw-field
               label="Spring Boot"
@@ -224,7 +243,12 @@
           </div>
         </aw-panel>
 
-        <aw-panel heading="Dependências" description="Parta de um kit e ajuste a lista.">
+        <aw-panel
+          heading="Dependências"
+          description="Parta de um kit e ajuste a lista."
+          [hidden]="!stepVisible(2)"
+          id="step-panel-2"
+        >
           <div class="section">
             <fieldset class="group" aria-describedby="field-kit-help">
               <legend>{{ t('dependencies.kit') }}</legend>
@@ -330,7 +354,12 @@
           </div>
         </aw-panel>
 
-        <aw-panel heading="Opções" description="Regras de arquitetura geradas junto com o projeto.">
+        <aw-panel
+          heading="Opções"
+          description="Regras de arquitetura geradas junto com o projeto."
+          [hidden]="!stepVisible(3)"
+          id="step-panel-3"
+        >
           <div class="section">
             <label class="aw-check">
               <input type="checkbox" formControlName="fitnessFunctions" />
@@ -361,13 +390,31 @@
             }
           </div>
         </aw-panel>
+        @if (mode() === 'etapas') {
+          <div class="step-actions">
+            <button
+              awButton
+              variant="secondary"
+              type="button"
+              [disabled]="step() === 0"
+              (click)="previousStep()"
+            >
+              Voltar
+            </button>
+            @if (step() < steps.length - 1) {
+              <button awButton variant="primary" type="button" (click)="nextStep()">Próximo</button>
+            } @else {
+              <p class="last-step">Última etapa. Use Gerar projeto quando estiver pronto.</p>
+            }
+          </div>
+        }
       </form>
     </div>
   }
 
   @if (!layout.mobile() || view() === 'previa') {
     <div
-      class="pane side"
+      class="pane"
       [attr.role]="layout.mobile() ? 'tabpanel' : null"
       [attr.id]="layout.mobile() ? 'view-panel-previa' : null"
       [attr.aria-labelledby]="layout.mobile() ? 'view-previa' : null"
@@ -379,35 +426,20 @@
             [preparing]="store.preparing()"
             (retry)="store.retryPreview()"
           />
-          @if (!layout.compact()) {
-            <aw-generate-bar
-              awPanelFooter
-              formId="project-form"
-              [generating]="store.generating()"
-              [preparing]="store.preparing()"
-              [errorCount]="visibleErrorCount()"
-              [failureText]="generateFailureText()"
-              [generated]="store.generated()"
-              (retry)="store.generate()"
-              (goToError)="store.focusFirstError()"
-            />
-          }
         </aw-panel>
       </aside>
     </div>
   }
 </div>
 
-@if (layout.compact()) {
-  <aw-generate-bar
-    [floating]="true"
-    formId="project-form"
-    [generating]="store.generating()"
-    [preparing]="store.preparing()"
-    [errorCount]="visibleErrorCount()"
-    [failureText]="generateFailureText()"
-    [generated]="store.generated()"
-    (retry)="store.generate()"
-    (goToError)="store.focusFirstError()"
-  />
-}
+<aw-generate-bar
+  [floating]="true"
+  formId="project-form"
+  [generating]="store.generating()"
+  [preparing]="store.preparing()"
+  [errorCount]="visibleErrorCount()"
+  [failureText]="generateFailureText()"
+  [generated]="store.generated()"
+  (retry)="store.generate()"
+  (goToError)="store.focusFirstError()"
+/>

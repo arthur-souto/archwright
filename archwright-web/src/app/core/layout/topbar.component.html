@@ -16,7 +16,10 @@
   <span class="name">Archwright</span>
 </a>
 <span class="spacer"></span>
-<aw-badge class="status" [tone]="apiTone()" [dot]="true" role="status">{{ apiLabel() }}</aw-badge>
+<span class="status" [class]="'status state-' + apiState()" role="status" [title]="apiLabel()">
+  <aw-icon [name]="apiIcon()" />
+  <span class="aw-sr-only">{{ apiLabel() }}</span>
+</span>
 <button
   awButton
   variant="subtle"

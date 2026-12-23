@@ -20,7 +20,11 @@
 <div class="summary" aria-live="polite">
   <p class="totals">
     @if (result(); as current) {
-      Prévia: {{ current.files.length }} arquivos, {{ totalLines() }} linhas no total.
+      <aw-icon name="folder" size="sm" />
+      <span>
+        Prévia: <strong>{{ current.files.length }}</strong> arquivos,
+        <strong>{{ totalLines() }}</strong> linhas no total.
+      </span>
     }
   </p>
   @if (loading()) {
@@ -64,7 +68,12 @@
             <tbody>
               @for (file of preview.files; track file.path) {
                 <tr>
-                  <td class="path">{{ file.path }}</td>
+                  <td class="path">
+                    <span class="file" [class]="'file ' + fileKind(file.path)">
+                      <aw-icon [name]="fileIcon(file.path)" size="sm" />
+                      <span>{{ file.path }}</span>
+                    </span>
+                  </td>
                   <td class="aw-table-number">{{ file.lines }}</td>
                 </tr>
               }
@@ -91,7 +100,12 @@
                 track dependency.groupId + dependency.artifactId
               ) {
                 <tr>
-                  <td class="path">{{ dependency.groupId }}:{{ dependency.artifactId }}</td>
+                  <td class="path">
+                    <span class="file">
+                      <aw-icon name="cube" size="sm" />
+                      <span>{{ dependency.groupId }}:{{ dependency.artifactId }}</span>
+                    </span>
+                  </td>
                   <td>{{ dependency.version ?? 'gerenciada pelo Boot' }}</td>
                   <td>{{ dependency.scope }}</td>
                 </tr>
@@ -106,9 +120,12 @@
         } @else {
           <ul class="rules">
             @for (rule of preview.fitnessRules; track rule.id) {
-              <li>
-                <span class="rule-id">{{ rule.id }}</span>
-                <span>{{ rule.description }}</span>
+              <li class="rule">
+                <aw-icon name="checkmark-circle" size="sm" />
+                <span class="rule-text">
+                  <span class="rule-id">{{ rule.id }}</span>
+                  <span>{{ rule.description }}</span>
+                </span>
               </li>
             }
           </ul>

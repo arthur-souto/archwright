@@ -42,9 +42,9 @@ export const DOC_PAGES: readonly DocPage[] = [
         ordered: true,
         items: [
           'Abra [Novo projeto](/projetos/novo) e preencha o nome (artifact), o group e os módulos.',
-          'Escolha o estilo de arquitetura, a versão do Spring Boot e a do Java. Só aparecem combinações válidas.',
+          'Preencha por etapas (o padrão, com barra de progresso) ou troque para a Visualização completa, que mostra tudo em uma página. Escolha o estilo de arquitetura, a versão do Spring Boot e a do Java. Só aparecem combinações válidas.',
           'Marque as dependências e os extras. Cada regra de arquitetura gerada aparece na lista de regras.',
-          'Acompanhe a prévia ao lado: a árvore de pacotes, os arquivos, as dependências, as regras, os avisos e o banner mudam enquanto você preenche.',
+          'Acompanhe a prévia, logo abaixo do formulário: a árvore de pacotes, os arquivos, as dependências, as regras, os avisos e o banner mudam enquanto você preenche.',
           'Clique em **Gerar projeto** e baixe o ZIP. O passo a passo para abri-lo está em [Começar](/comecar).',
         ],
       },

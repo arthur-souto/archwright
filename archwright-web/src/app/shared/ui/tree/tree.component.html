@@ -5,7 +5,7 @@
         <details open>
           <summary>
             <aw-icon class="chevron" name="chevron-right" size="sm" />
-            <aw-icon name="folder" size="sm" />
+            <aw-icon class="folder" name="folder" size="sm" />
             <span class="name">{{ node.name }}</span>
             <span class="count">{{ node.files }}</span>
           </summary>
@@ -16,7 +16,7 @@
         </details>
       } @else {
         <div class="leaf">
-          <aw-icon name="folder" size="sm" />
+          <aw-icon class="folder" name="folder" size="sm" />
           <span class="name">{{ node.name }}</span>
           <span class="count">{{ node.files }}</span>
         </div>

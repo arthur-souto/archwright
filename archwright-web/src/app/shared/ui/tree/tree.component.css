@@ -40,6 +40,7 @@ summary:hover {
 }
 
 .chevron {
+  color: var(--aw-color-text-muted);
   transition: transform var(--aw-duration-fast) var(--aw-ease-standard);
 }
 
@@ -56,8 +57,18 @@ details[open] > summary .chevron {
 }
 
 .count {
-  color: var(--aw-color-text-muted);
+  min-width: 1.5rem;
+  padding: 0 var(--aw-space-2);
+  border-radius: var(--aw-radius-full);
+  background: var(--aw-color-info-bg);
+  color: var(--aw-color-info-text);
   font-size: var(--aw-font-size-xs);
+  font-weight: var(--aw-font-weight-semibold);
+  text-align: center;
+}
+
+.folder {
+  color: var(--aw-color-info-text);
 }
 
 .description {

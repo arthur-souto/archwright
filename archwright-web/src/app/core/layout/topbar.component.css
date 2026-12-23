@@ -36,6 +36,30 @@
   border-radius: var(--aw-radius-md);
 }
 
+.status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--aw-control-height);
+  height: var(--aw-control-height);
+}
+
+.state-checking {
+  color: var(--aw-color-text-muted);
+}
+
+.state-starting {
+  color: var(--aw-color-warning-text);
+}
+
+.state-online {
+  color: var(--aw-color-success-text);
+}
+
+.state-offline {
+  color: var(--aw-color-danger-text);
+}
+
 .spacer {
   flex: 1;
 }

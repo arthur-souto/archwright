@@ -8,6 +8,7 @@ import {
   mockProjectApi,
   setTheme,
   showForm,
+  showFullView,
   showPreview,
 } from './support';
 
@@ -15,9 +16,13 @@ test.beforeEach(async ({ page }) => {
   await mockApi(page);
 });
 
-async function openBuilder(page: Page): Promise<void> {
+async function openBuilder(page: Page, byStep = false): Promise<void> {
   await page.goto('/projetos/novo');
   await expect(page.getByRole('heading', { name: 'Novo projeto', level: 1 })).toBeVisible();
+
+  if (!byStep) {
+    await showFullView(page);
+  }
 }
 
 test.describe('Gerar projeto', () => {
@@ -103,7 +108,7 @@ test.describe('Gerar projeto', () => {
 });
 
 test.describe('Barra de geração', () => {
-  test('no computador, o botão fica no painel fixo e continua visível ao rolar', async ({
+  test('no computador, a prévia fica embaixo do formulário, em largura total, e o botão fica fixo', async ({
     page,
     isMobile,
   }) => {
@@ -116,9 +121,13 @@ test.describe('Barra de geração', () => {
     await page.getByLabel('Texto do banner').scrollIntoViewIfNeeded();
     await page.mouse.wheel(0, 3000);
     await expect(button).toBeInViewport();
-    await expect(page.getByRole('complementary', { name: 'Prévia do projeto' })).toContainText(
-      'Gerar projeto',
-    );
+
+    const form = await page.locator('#project-form').boundingBox();
+    const preview = await page
+      .getByRole('complementary', { name: 'Prévia do projeto' })
+      .boundingBox();
+    expect(form && preview && preview.y >= form.y + form.height - 1).toBe(true);
+    expect((preview?.width ?? 0) >= (form?.width ?? 1) - 1).toBe(true);
   });
 
   test('em tablet e notebook pequeno (de 48 a 80 rem), a barra também fica fixa embaixo', async ({
@@ -223,7 +232,7 @@ test.describe('API iniciando', () => {
 
   test('503 sem BUSY também é tratado como início, e não como erro', async ({ page }) => {
     await page.clock.install();
-    await mockProjectApi(page, { previewStatuses: [5030, 200] });
+    await mockProjectApi(page, { previewStatuses: [5030, 5030, 5030, 200] });
     await openBuilder(page);
     await fillRequired(page);
     await showPreview(page);
@@ -289,9 +298,9 @@ test.describe('Textos do site', () => {
     await mockProjectApi(page);
     await openBuilder(page);
 
-    const description = isMobile ? /aba Prévia/ : /prévia ao lado/;
+    const description = isMobile ? /aba Prévia/ : /prévia abaixo/;
     await expect(page.getByText(description).first()).toBeVisible();
-    await expect(page.getByText(isMobile ? /prévia ao lado/ : /aba Prévia/)).toHaveCount(0);
+    await expect(page.getByText(isMobile ? /prévia abaixo/ : /aba Prévia/)).toHaveCount(0);
   });
 
   test('o exemplo do banner é neutro e a ajuda não cita o Maven Central', async ({ page }) => {
@@ -385,8 +394,16 @@ test.describe('Regras no formulário', () => {
     expect(total).toBeGreaterThan(10);
     await expect(page.getByText('FF-LAY-01')).toBeHidden();
 
-    await summary.focus();
-    await page.keyboard.press('Enter');
+    const details = page.locator('details.rules');
+
+    await expect(async () => {
+      if (!(await details.evaluate((element: HTMLDetailsElement) => element.open))) {
+        await summary.focus();
+        await page.keyboard.press('Enter');
+      }
+
+      expect(await details.evaluate((element: HTMLDetailsElement) => element.open)).toBe(true);
+    }).toPass();
 
     await expect(page.getByText('FF-LAY-01')).toBeVisible();
     await expect(page.locator('details.rules li')).toHaveCount(total);
@@ -545,6 +562,7 @@ test.describe('Prévia e opções', () => {
   test('um modelo do painel preenche o formulário', async ({ page }) => {
     await mockProjectApi(page);
     await page.goto('/projetos/novo?modelo=api-minimal');
+    await showFullView(page);
 
     await expect(page.getByRole('radio', { name: /Hexagonal em camadas/ })).toBeChecked();
     await expect(page.getByRole('checkbox', { name: /^Spring Web/ })).toBeChecked();
@@ -593,7 +611,7 @@ test.describe('Acessibilidade', () => {
 test.describe('Celular', () => {
   test.skip(({ isMobile }) => !isMobile, 'só no celular');
 
-  test('a prévia vira uma aba ao lado do formulário', async ({ page }) => {
+  test('a prévia vira uma aba, ao lado da aba do formulário', async ({ page }) => {
     await mockProjectApi(page);
     await openBuilder(page);
     await fillRequired(page);
@@ -707,5 +725,126 @@ test.describe('Histórico', () => {
     await expect(page.getByText('Nenhum projeto gerado ainda')).toBeVisible();
 
     await expectNoAccessibilityViolations(page);
+  });
+});
+
+test.describe('Formulário por etapas', () => {
+  test.beforeEach(async ({ page }) => {
+    await mockProjectApi(page);
+    await openBuilder(page, true);
+  });
+
+  test('abre por etapas, com a barra de progresso e só a primeira etapa à mostra', async ({
+    page,
+  }) => {
+    const progress = page.getByRole('progressbar', { name: 'Progresso do formulário' });
+
+    await expect(page.getByRole('button', { name: 'Por etapas' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(progress).toHaveAttribute('aria-valuenow', '1');
+    await expect(progress).toHaveAttribute('aria-valuetext', 'Etapa 1 de 4: Projeto');
+    await expect(page.getByText('Etapa 1 de 4:')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Projeto', level: 2 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Versões', level: 2 })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Voltar' })).toBeDisabled();
+  });
+
+  test('Próximo e Voltar andam pelas quatro etapas e a barra acompanha', async ({ page }) => {
+    const progress = page.getByRole('progressbar', { name: 'Progresso do formulário' });
+
+    for (const [index, title] of ['Versões', 'Dependências', 'Opções'].entries()) {
+      await page.getByRole('button', { name: 'Próximo' }).click();
+      await expect(progress).toHaveAttribute('aria-valuenow', String(index + 2));
+      await expect(page.getByRole('heading', { name: title, level: 2 })).toBeVisible();
+    }
+
+    await expect(page.getByRole('button', { name: 'Próximo' })).toHaveCount(0);
+    await expect(page.getByText('Última etapa.')).toBeVisible();
+    await expect(page.locator('.progress-bar')).toHaveAttribute('style', /width: 100%/);
+
+    await page.getByRole('button', { name: 'Voltar' }).click();
+    await expect(page.getByRole('heading', { name: 'Dependências', level: 2 })).toBeVisible();
+  });
+
+  test('o número da etapa leva direto a ela e marca a atual com aria-current', async ({ page }) => {
+    await page
+      .getByRole('button', { name: /Dependências/ })
+      .first()
+      .click();
+    await expect(page.getByRole('button', { name: /Dependências/ }).first()).toHaveAttribute(
+      'aria-current',
+      'step',
+    );
+    await expect(page.getByRole('heading', { name: 'Dependências', level: 2 })).toBeVisible();
+  });
+
+  test('Visualização completa mostra tudo, some com as etapas e lembra a escolha', async ({
+    page,
+  }) => {
+    await page.getByRole('button', { name: 'Visualização completa' }).click();
+
+    await expect(page.getByRole('progressbar')).toHaveCount(0);
+    for (const title of ['Projeto', 'Versões', 'Dependências', 'Opções']) {
+      await expect(page.getByRole('heading', { name: title, level: 2 })).toBeVisible();
+    }
+
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Visualização completa' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await page.getByRole('button', { name: 'Por etapas' }).click();
+    await page.reload();
+    await expect(page.getByRole('progressbar')).toBeVisible();
+  });
+
+  test('gerar com erro volta à etapa do primeiro campo errado e marca a etapa', async ({
+    page,
+  }) => {
+    await mockProjectApi(page, { generateStatus: 400, generateBody: VALIDATION_BODY });
+    await page.getByRole('button', { name: 'Próximo' }).click();
+    await page.getByRole('button', { name: 'Próximo' }).click();
+    await page.getByRole('button', { name: 'Gerar projeto' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Projeto', level: 2 })).toBeVisible();
+    await expect(page.getByLabel('Artifact')).toBeFocused();
+    await expect(
+      page.getByRole('button', { name: /Projeto.*com campos a corrigir/ }),
+    ).toBeVisible();
+  });
+
+  test('sem violações do axe nas etapas e na visualização completa', async ({ page }) => {
+    await expectNoAccessibilityViolations(page);
+    await page.getByRole('button', { name: 'Próximo' }).click();
+    await expectNoAccessibilityViolations(page);
+    await page.getByRole('button', { name: 'Visualização completa' }).click();
+    await expectNoAccessibilityViolations(page);
+  });
+});
+
+test.describe('Selo da API no topo', () => {
+  test('é só um ícone colorido, sem fundo, e o estado fica no nome acessível', async ({ page }) => {
+    await mockProjectApi(page);
+    await page.goto('/');
+    const status = page.locator('aw-topbar .status');
+
+    await expect(status).toContainText('API conectada');
+    await expect(status.locator('aw-icon')).toBeVisible();
+    const style = await status.evaluate((element) => {
+      const computed = getComputedStyle(element);
+
+      return {
+        background: computed.backgroundColor,
+        border: computed.borderTopWidth,
+        color: computed.color,
+      };
+    });
+    expect(style.background).toBe('rgba(0, 0, 0, 0)');
+    expect(style.border).toBe('0px');
+    expect(style.color).not.toBe('rgba(0, 0, 0, 0)');
+    const textBox = await status.locator('.aw-sr-only').boundingBox();
+    expect(textBox === null || textBox.width <= 1).toBe(true);
   });
 });

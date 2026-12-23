@@ -33,14 +33,13 @@ O contraste é conferido nos dois temas pelo `axe` em todas as telas (veja [TEST
 
 ## Layout
 
-Casca com barra superior fixa (marca, selo de estado da API e tema), menu lateral recolhível, trilha de navegação (*breadcrumbs*) e a área de conteúdo, com largura máxima de 80 rem.
+Casca com barra superior fixa (marca, estado da API e tema), menu lateral recolhível, trilha de navegação (*breadcrumbs*) e a área de conteúdo, com largura máxima de 80 rem.
 
 | Largura | Comportamento |
 |---|---|
 | até 48 rem (celular) | menu lateral vira uma gaveta; o formulário e a prévia viram duas abas |
-| até 80 rem | o botão **Gerar** fica em uma barra fixa embaixo da área de conteúdo (`position: sticky`), que não cobre o menu lateral |
-| 48 a 80 rem | menu lateral visível; a prévia aparece abaixo do formulário |
-| acima de 80 rem | no Novo projeto, o painel de prévia fica fixo ao lado, com 22,5 rem, e o botão **Gerar** fica no rodapé dele |
+| acima de 48 rem | menu lateral visível; no Novo projeto, a prévia fica **abaixo** do formulário, em largura total, para mostrar a árvore de pastas inteira |
+| todas | o botão **Gerar** fica em uma barra fixa embaixo da área de conteúdo (`position: sticky`), que não cobre o menu lateral |
 
 Há um link "Ir para o conteúdo" no começo da página. As âncoras respeitam a barra superior (`scroll-padding-top`) e, quando há uma barra fixa embaixo, o espaço dela (`scroll-padding-bottom`), para o foco nunca ficar escondido.
 
@@ -52,14 +51,15 @@ Todos são *standalone*, `OnPush`, com template e estilo em arquivos separados.
 |---|---|
 | `aw-button` (`awButton`) | variantes `primary`, `secondary`, `subtle` e `danger`; tamanho normal e `lg`; estado desabilitado e `aria-busy` |
 | `aw-icon` | SVGs de uma lista fechada (`icons.generated.ts`), com `aria-hidden` |
-| `aw-badge` | rótulo de estado, com tom `neutral`, `info`, `success`, `warning`, `danger` |
+| `aw-badge` | rótulo de estado, com tom `neutral`, `accent`, `success`, `warning`, `danger`, `info` |
+| estado da API (topo) | só um ícone colorido, sem fundo (verde, amarelo, vermelho ou cinza); o texto, como "API conectada", fica no nome acessível e na dica |
 | `aw-alert` | faixa de aviso com tom; `role="alert"` só no `danger` |
 | `aw-panel` | cartão com título, descrição, ações e rodapé |
 | `aw-page-header` | título (`h1`) e descrição de cada página |
 | `aw-breadcrumb` | trilha a partir do Painel |
 | `aw-field` | rótulo, ajuda e mensagem de erro ligados ao controle por `aria-describedby` |
 | `aw-tabs` | abas com setas, Home e End; rolam na horizontal com sombra de rolagem nas bordas e mostram a aba ativa; a contagem pode ter destaque (`attention`) |
-| `aw-tree` | árvore de pacotes com `<details>` |
+| `aw-tree` | árvore de pacotes com `<details>`, ícones de pasta em azul e contador de arquivos |
 | `aw-code-block` | bloco de código com botão **Copiar** e aviso para leitor de tela |
 | `aw-empty-state`, `aw-skeleton` | estado vazio e carregamento |
 | `aw-toast-host` | avisos temporários, com `aria-live` |
@@ -72,7 +72,9 @@ Os controles de formulário (`.aw-input`, `.aw-select`, `.aw-check`, `.aw-choice
 - **Erro por campo.** Violações da API viram uma mensagem sob o campo certo e um resumo na barra de geração, com **Ir ao primeiro erro** que move o foco para o campo.
 - **Estados assíncronos.** Toda chamada tem estado de carregamento, de erro com **Tentar de novo** e de sucesso. Quando a API está iniciando, a interface mostra "Preparando o gerador..." em vez de erro, por até 2 minutos.
 - **Prévia.** Mostra o total de arquivos e linhas, e seis abas: Estrutura, Arquivos, Dependências, Regras, Avisos e Banner. Enquanto os campos estão incompletos, usa nomes provisórios e avisa.
-- **Botão principal sempre visível.** Acima de 80 rem, no rodapé do painel de prévia; até 80 rem, em uma barra fixa embaixo do conteúdo. A barra mostra o estado: gerando, erros a corrigir ou concluído.
+- **Botão principal sempre visível.** Em uma barra fixa embaixo do conteúdo, que mostra o estado: gerando, erros a corrigir ou concluído.
+- **Formulário por etapas ou completo.** O padrão são quatro etapas (Projeto, Versões, Dependências, Opções), com barra de progresso, contagem ("Etapa 2 de 4"), Voltar e Próximo; as etapas com campos errados ganham um marcador. A chave **Visualização completa** mostra as quatro seções juntas, e a escolha fica salva no navegador (`aw.builder.mode`). Ao gerar com erro, a interface volta à etapa do primeiro campo errado.
+- **Cores de destaque leves.** Azul informativo nas pastas, nos totais e nos contadores; verde nas regras e nos arquivos de build; cinza nos arquivos de configuração. A cor nunca é a única informação.
 - **Textos.** Tudo em português do Brasil. As mensagens de erro e de ajuda vêm do arquivo de mensagens do desktop, e o site só as substitui em `scripts/messages.web.properties`, nos pontos em que o texto cita algo que só existe no desktop.
 
 ## Acessibilidade
