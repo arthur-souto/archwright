@@ -7,6 +7,7 @@ const source = fileURLToPath(
     import.meta.url,
   ),
 );
+const overridesSource = fileURLToPath(new URL('./messages.web.properties', import.meta.url));
 const target = fileURLToPath(
   new URL('../src/app/core/messages/messages.generated.json', import.meta.url),
 );
@@ -31,6 +32,10 @@ const EXCLUDED = new Set([
   'warning.VERSIONS_OFFLINE',
   'versions.loading',
   'versions.failed',
+  'versions.origin.CACHE',
+  'versions.origin.EMBEDDED',
+  'versions.origin.REMOTE',
+  'versions.origin.STALE_CACHE',
   'tree.help',
   'tree.empty',
   'tree.stale',
@@ -69,6 +74,24 @@ for (const key of Object.keys(all).sort()) {
   if (PREFIXES.some((prefix) => key.startsWith(prefix)) && !EXCLUDED.has(key)) {
     picked[key] = all[key];
   }
+}
+
+const overrides = parse(readFileSync(overridesSource, 'utf8'));
+const problems = [];
+
+for (const [key, value] of Object.entries(overrides)) {
+  if (!(key in picked)) {
+    problems.push(`${key}: não existe nas mensagens do desktop usadas pelo site.`);
+  } else if (picked[key] === value) {
+    problems.push(`${key}: o texto é igual ao do desktop, remova a substituição.`);
+  } else {
+    picked[key] = value;
+  }
+}
+
+if (problems.length > 0) {
+  console.error(`messages.web.properties tem substituições inválidas:\n${problems.join('\n')}`);
+  process.exit(1);
 }
 
 const output = `${JSON.stringify(picked, null, 2)}\n`;

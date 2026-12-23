@@ -1,7 +1,4 @@
-<aw-page-header
-  heading="Novo projeto"
-  description="Escolha o estilo, as versões e as dependências. A prévia ao lado muda enquanto você preenche."
-/>
+<aw-page-header heading="Novo projeto" [description]="pageDescription()" />
 
 @if (layout.mobile()) {
   <aw-tabs

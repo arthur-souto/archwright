@@ -38,4 +38,14 @@ describe('Messages', () => {
   it('não traz as mensagens de pasta de destino, que só existem no desktop', () => {
     expect(TestBed.inject(Messages).has('violation.TARGET_EXISTS')).toBe(false);
   });
+
+  it('aplica as substituições do site e não cita recursos que só existem no desktop', () => {
+    const messages = TestBed.inject(Messages);
+
+    expect(messages.text('project.bannerText.prompt')).toBe('Ex.: minha-api');
+    expect(messages.text('versions.boot.help')).not.toContain('Maven Central');
+    expect(messages.text('project.artifactId.help')).not.toContain('pasta');
+    expect(messages.has('versions.origin.REMOTE')).toBe(false);
+    expect(messages.has('versions.origin.CACHE')).toBe(false);
+  });
 });

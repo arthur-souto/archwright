@@ -178,6 +178,29 @@ test.describe('Barra de geração', () => {
   });
 });
 
+test.describe('Textos do site', () => {
+  test('a descrição da página fala da prévia conforme o layout', async ({ page, isMobile }) => {
+    await mockProjectApi(page);
+    await openBuilder(page);
+
+    const description = isMobile ? /aba Prévia/ : /prévia ao lado/;
+    await expect(page.getByText(description).first()).toBeVisible();
+    await expect(page.getByText(isMobile ? /prévia ao lado/ : /aba Prévia/)).toHaveCount(0);
+  });
+
+  test('o exemplo do banner é neutro e a ajuda não cita o Maven Central', async ({ page }) => {
+    await mockProjectApi(page);
+    await openBuilder(page);
+
+    await expect(page.getByLabel('Texto do banner')).toHaveAttribute(
+      'placeholder',
+      'Ex.: minha-api',
+    );
+    await expect(page.getByText('Maven Central')).toHaveCount(0);
+    await expect(page.getByText('arthur-souto')).toHaveCount(0);
+  });
+});
+
 test.describe('Abas da prévia', () => {
   const NAMES = ['Estrutura', 'Arquivos', 'Dependências', 'Regras', 'Avisos', 'Banner'];
 

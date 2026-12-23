@@ -112,6 +112,11 @@ export class ProjectBuilderPage {
       this.store.choices().dependencies,
     ),
   );
+  protected readonly pageDescription = computed(() =>
+    this.layout.mobile()
+      ? 'Escolha o estilo, as versões e as dependências. A aba Prévia mostra o resultado e muda enquanto você preenche.'
+      : 'Escolha o estilo, as versões e as dependências. A prévia ao lado muda enquanto você preenche.',
+  );
   protected readonly rulesLabel = computed(() => {
     const total = this.rules().length;
 
