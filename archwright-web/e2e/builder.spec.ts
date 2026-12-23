@@ -178,6 +178,39 @@ test.describe('Barra de geração', () => {
   });
 });
 
+test.describe('Regras no formulário', () => {
+  test('recolhidas por padrão, com o total real, e abrem com o teclado', async ({ page }) => {
+    await mockProjectApi(page);
+    await openBuilder(page);
+    const summary = page.getByText(/^Ver as \d+ regras$/);
+    const total = Number(/\d+/.exec((await summary.textContent()) ?? '')?.[0]);
+
+    expect(total).toBeGreaterThan(10);
+    await expect(page.getByText('FF-LAY-01')).toBeHidden();
+
+    await summary.focus();
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByText('FF-LAY-01')).toBeVisible();
+    await expect(page.locator('details.rules li')).toHaveCount(total);
+    await expectNoAccessibilityViolations(page);
+  });
+
+  test('o total muda com as dependências e some com as fitness functions desligadas', async ({
+    page,
+  }) => {
+    await mockProjectApi(page);
+    await openBuilder(page);
+    const before = await page.getByText(/^Ver as \d+ regras$/).textContent();
+
+    await page.getByRole('radio', { name: /Nenhuma/ }).check();
+    await expect(page.getByText(/^Ver as \d+ regras$/)).not.toHaveText(before ?? '');
+
+    await page.getByRole('checkbox', { name: /Gerar fitness functions/ }).uncheck();
+    await expect(page.getByText(/^Ver as \d+ regras$/)).toHaveCount(0);
+  });
+});
+
 test.describe('Erros', () => {
   test('VALIDATION_FAILED marca cada campo e leva o foco ao primeiro erro', async ({ page }) => {
     await mockProjectApi(page, { generateStatus: 400, generateBody: VALIDATION_BODY });

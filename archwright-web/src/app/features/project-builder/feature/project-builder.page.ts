@@ -16,6 +16,7 @@ import { ProjectHistory } from '@core/storage/project-history.service';
 import { Clock } from '@core/time/clock';
 import { supportStatus } from '@core/catalog/catalog.model';
 import { FieldComponent } from '@shared/ui/field/field.component';
+import { IconComponent } from '@shared/ui/icon/icon.component';
 import { PageHeaderComponent } from '@shared/ui/page-header/page-header.component';
 import { PanelComponent } from '@shared/ui/panel/panel.component';
 import { type TabItem, TabsComponent } from '@shared/ui/tabs/tabs.component';
@@ -43,6 +44,7 @@ const VIEW_TABS: readonly TabItem[] = [
   imports: [
     FieldComponent,
     GenerateBarComponent,
+    IconComponent,
     PageHeaderComponent,
     PanelComponent,
     PreviewPanelComponent,
@@ -110,6 +112,11 @@ export class ProjectBuilderPage {
       this.store.choices().dependencies,
     ),
   );
+  protected readonly rulesLabel = computed(() => {
+    const total = this.rules().length;
+
+    return total === 1 ? 'Ver a regra' : `Ver as ${String(total)} regras`;
+  });
   protected readonly selectedStyle = computed(() => this.store.style());
   protected readonly generateFailureText = computed(() =>
     failureText(this.store.generateFailure()),

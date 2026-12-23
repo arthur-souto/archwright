@@ -90,15 +90,37 @@ legend {
   font-weight: var(--aw-font-weight-medium);
 }
 
-.rules h3 {
-  margin: 0 0 var(--aw-space-2);
-  font-size: var(--aw-font-size-md);
+.rules summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--aw-space-2);
+  min-height: var(--aw-control-height);
+  color: var(--aw-color-text-link);
+  font-weight: var(--aw-font-weight-medium);
+  cursor: pointer;
+  list-style: none;
+}
+
+.rules summary::-webkit-details-marker {
+  display: none;
+}
+
+.rules summary:hover {
+  text-decoration: underline;
+}
+
+.chevron {
+  transition: transform var(--aw-duration-fast) var(--aw-ease-standard);
+}
+
+.rules[open] .chevron {
+  transform: rotate(90deg);
 }
 
 .rules ul {
   display: flex;
   flex-direction: column;
-  margin: 0;
+  margin: var(--aw-space-2) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -136,6 +158,12 @@ legend {
   display: flex;
   flex-wrap: wrap;
   gap: var(--aw-space-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
 }
 
 @media (width <= 80rem) {

@@ -344,8 +344,11 @@
             </label>
 
             @if (store.choices().fitnessFunctions) {
-              <div class="rules">
-                <h3>{{ t('dependencies.fitness.rules') }}</h3>
+              <details class="rules">
+                <summary>
+                  <aw-icon class="chevron" name="chevron-right" size="sm" />
+                  {{ rulesLabel() }}
+                </summary>
                 <ul>
                   @for (rule of rules(); track rule.id) {
                     <li>
@@ -357,7 +360,7 @@
                     </li>
                   }
                 </ul>
-              </div>
+              </details>
             }
           </div>
         </aw-panel>
