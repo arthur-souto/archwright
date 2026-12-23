@@ -1,0 +1,17 @@
+<label [attr.for]="controlId()">
+  {{ label() }}
+  @if (optional()) {
+    <span class="optional">(opcional)</span>
+  }
+</label>
+<ng-content />
+@if (help(); as text) {
+  <p class="help" [id]="helpId()">{{ text }}</p>
+}
+@if (errors().length > 0) {
+  <ul class="errors" [id]="errorId()">
+    @for (message of errors(); track message) {
+      <li>{{ message }}</li>
+    }
+  </ul>
+}

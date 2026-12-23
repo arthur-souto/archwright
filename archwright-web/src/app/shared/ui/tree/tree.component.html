@@ -1,0 +1,29 @@
+<ul [attr.aria-label]="root() ? label() : null">
+  @for (node of nodes(); track node.name) {
+    <li>
+      @if (node.children.length > 0) {
+        <details open>
+          <summary>
+            <aw-icon class="chevron" name="chevron-right" size="sm" />
+            <aw-icon name="folder" size="sm" />
+            <span class="name">{{ node.name }}</span>
+            <span class="count">{{ node.files }}</span>
+          </summary>
+          @if (node.description) {
+            <p class="description">{{ node.description }}</p>
+          }
+          <aw-tree [nodes]="node.children" [label]="label()" [root]="false" />
+        </details>
+      } @else {
+        <div class="leaf">
+          <aw-icon name="folder" size="sm" />
+          <span class="name">{{ node.name }}</span>
+          <span class="count">{{ node.files }}</span>
+        </div>
+        @if (node.description) {
+          <p class="description leaf-description">{{ node.description }}</p>
+        }
+      }
+    </li>
+  }
+</ul>

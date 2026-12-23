@@ -1,0 +1,29 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aw-space-1);
+}
+
+label {
+  font-weight: var(--aw-font-weight-semibold);
+}
+
+.optional {
+  color: var(--aw-color-text-muted);
+  font-weight: var(--aw-font-weight-regular);
+}
+
+.help {
+  margin: 0;
+  color: var(--aw-color-text-muted);
+  font-size: var(--aw-font-size-sm);
+}
+
+.errors {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--aw-color-danger-text);
+  font-size: var(--aw-font-size-sm);
+  font-weight: var(--aw-font-weight-medium);
+}

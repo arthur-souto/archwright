@@ -1,0 +1,8 @@
+<pre tabindex="0" [attr.aria-label]="label()"><code>{{ code() }}</code></pre>
+@if (copyable()) {
+  <button awButton variant="subtle" type="button" class="copy" (click)="copy()">
+    <aw-icon [name]="copied() ? 'checkmark-circle' : 'copy'" size="sm" />
+    {{ copied() ? 'Copiado' : 'Copiar' }}
+  </button>
+  <span class="aw-sr-only" role="status">{{ copied() ? 'Código copiado' : '' }}</span>
+}

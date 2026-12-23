@@ -1,0 +1,107 @@
+.aw-input,
+.aw-select {
+  width: 100%;
+  min-height: var(--aw-control-height-lg);
+  padding: 0 var(--aw-space-3);
+  border: var(--aw-border-width-thin) solid var(--aw-color-border-strong);
+  border-radius: var(--aw-radius-md);
+  background: var(--aw-color-bg-surface);
+  color: var(--aw-color-text-default);
+}
+
+.aw-input::placeholder {
+  color: var(--aw-color-text-subtle);
+}
+
+.aw-input:hover,
+.aw-select:hover {
+  border-color: var(--aw-color-text-default);
+}
+
+.aw-input[aria-invalid='true'],
+.aw-select[aria-invalid='true'] {
+  border-color: var(--aw-color-danger-text);
+  border-width: var(--aw-border-width-thick);
+}
+
+.aw-input:disabled,
+.aw-select:disabled {
+  background: var(--aw-color-bg-inset);
+  color: var(--aw-color-text-subtle);
+  cursor: not-allowed;
+}
+
+.aw-check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--aw-space-2);
+  cursor: pointer;
+}
+
+.aw-check input {
+  flex: none;
+  width: var(--aw-icon-size);
+  height: var(--aw-icon-size);
+  margin: var(--aw-space-1) 0 0;
+  accent-color: var(--aw-color-action);
+}
+
+.aw-check:has(input:disabled) {
+  color: var(--aw-color-text-subtle);
+  cursor: not-allowed;
+}
+
+.aw-check .label {
+  font-weight: var(--aw-font-weight-medium);
+}
+
+.aw-check .detail {
+  display: block;
+  color: var(--aw-color-text-muted);
+  font-size: var(--aw-font-size-sm);
+  font-weight: var(--aw-font-weight-regular);
+}
+
+.aw-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--aw-space-3);
+  padding: var(--aw-space-3);
+  border: var(--aw-border-width-thin) solid var(--aw-color-border-default);
+  border-radius: var(--aw-radius-md);
+  background: var(--aw-color-bg-surface);
+  cursor: pointer;
+}
+
+.aw-choice:hover {
+  border-color: var(--aw-color-border-strong);
+}
+
+.aw-choice:has(input:checked) {
+  border-color: var(--aw-color-action);
+  background: var(--aw-color-bg-selected);
+}
+
+.aw-choice:has(input:focus-visible) {
+  outline: var(--aw-focus-ring-width) solid var(--aw-color-focus);
+  outline-offset: var(--aw-focus-ring-offset);
+}
+
+.aw-choice input {
+  flex: none;
+  width: var(--aw-icon-size);
+  height: var(--aw-icon-size);
+  margin: var(--aw-space-1) 0 0;
+  accent-color: var(--aw-color-action);
+}
+
+.aw-choice .label {
+  display: block;
+  font-weight: var(--aw-font-weight-semibold);
+}
+
+.aw-choice .detail {
+  display: block;
+  color: var(--aw-color-text-muted);
+  font-size: var(--aw-font-size-sm);
+}

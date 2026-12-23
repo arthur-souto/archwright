@@ -62,3 +62,7 @@ code:not(pre code) {
   animation-duration: var(--aw-duration-base);
   animation-timing-function: var(--aw-ease-standard);
 }
+
+.aw-dialog-backdrop {
+  background: var(--aw-color-bg-overlay);
+}
