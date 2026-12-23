@@ -1,3 +1,4 @@
+import { PREVIEW_RESPONSE } from './fixtures';
 import AxeBuilder from '@axe-core/playwright';
 import { type Page, expect } from '@playwright/test';
 
@@ -38,4 +39,99 @@ export async function expectNoAccessibilityViolations(page: Page): Promise<void>
   }));
 
   expect(summary).toEqual([]);
+}
+
+export interface ProjectApiMock {
+  readonly previewBodies: unknown[];
+  readonly generateBodies: unknown[];
+  previewCalls(): number;
+}
+
+export interface ProjectApiOptions {
+  readonly previewStatuses?: readonly number[];
+  readonly previewDelayMs?: number;
+  readonly generateStatus?: number;
+  readonly generateBody?: unknown;
+}
+
+export async function mockProjectApi(
+  page: Page,
+  options: ProjectApiOptions = {},
+): Promise<ProjectApiMock> {
+  const previewBodies: unknown[] = [];
+  const generateBodies: unknown[] = [];
+  let previewCalls = 0;
+
+  await page.route('**/api/projects/preview', async (route) => {
+    const status = options.previewStatuses?.[previewCalls] ?? 200;
+    previewCalls += 1;
+    previewBodies.push(route.request().postDataJSON());
+
+    if (options.previewDelayMs) {
+      await new Promise((resolve) => setTimeout(resolve, options.previewDelayMs));
+    }
+
+    if (status === 503) {
+      await route.fulfill({
+        status,
+        headers: { 'Retry-After': '1' },
+        contentType: 'application/problem+json',
+        body: JSON.stringify({ code: 'BUSY', status: 503 }),
+      });
+      return;
+    }
+
+    await route.fulfill({
+      status,
+      contentType: status === 200 ? 'application/json' : 'application/problem+json',
+      body: JSON.stringify(status === 200 ? PREVIEW_RESPONSE : { code: 'INTERNAL_ERROR' }),
+    });
+  });
+
+  await page.route('**/api/projects/generate', async (route) => {
+    generateBodies.push(route.request().postDataJSON());
+    const status = options.generateStatus ?? 200;
+
+    if (status !== 200) {
+      await route.fulfill({
+        status,
+        contentType: 'application/problem+json',
+        body: JSON.stringify(options.generateBody ?? { code: 'INTERNAL_ERROR' }),
+      });
+      return;
+    }
+
+    const body = (route.request().postDataJSON() as { artifactId: string }).artifactId;
+
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/zip',
+      headers: { 'Content-Disposition': `attachment; filename="${body}.zip"` },
+      body: Buffer.from('PK\u0005\u0006'),
+    });
+  });
+
+  return { previewBodies, generateBodies, previewCalls: () => previewCalls };
+}
+
+export async function fillRequired(page: Page): Promise<void> {
+  await page.getByLabel('Artifact').fill('pedido-api');
+  await page.getByLabel('Group').fill('com.acme');
+  await page.getByLabel('Módulos').fill('pedidos');
+}
+
+export async function showPreview(page: Page): Promise<void> {
+  const tab = page.getByRole('tab', { name: 'Prévia' });
+
+  if ((await tab.count()) > 0) {
+    await tab.click();
+  }
+}
+
+export async function showForm(page: Page): Promise<void> {
+  const tab = page.getByRole('tab', { name: 'Formulário' });
+
+  if ((await tab.count()) > 0) {
+    await tab.click();
+  }
 }

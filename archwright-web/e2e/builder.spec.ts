@@ -1,0 +1,403 @@
+import { type Page, expect, test } from '@playwright/test';
+import { VALIDATION_BODY, historyEntry } from './fixtures';
+import {
+  expectNoAccessibilityViolations,
+  fillRequired,
+  mockApi,
+  mockProjectApi,
+  setTheme,
+  showForm,
+  showPreview,
+} from './support';
+
+test.beforeEach(async ({ page }) => {
+  await mockApi(page);
+});
+
+async function openBuilder(page: Page): Promise<void> {
+  await page.goto('/projetos/novo');
+  await expect(page.getByRole('heading', { name: 'Novo projeto', level: 1 })).toBeVisible();
+}
+
+test.describe('Gerar projeto', () => {
+  test('preenche, vê a prévia, baixa o ZIP e aparece no histórico', async ({ page, isMobile }) => {
+    const api = await mockProjectApi(page);
+    await openBuilder(page);
+    await fillRequired(page);
+
+    await showPreview(page);
+    await expect(page.getByText(/Prévia: 7 arquivos/)).toBeVisible();
+    await expect(page.getByText('Exemplo com nomes provisórios')).toHaveCount(0);
+    await showForm(page);
+
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Gerar projeto' }).click();
+
+    expect((await download).suggestedFilename()).toBe('pedido-api.zip');
+    await expect(page.getByText('Projeto gerado', { exact: true })).toBeVisible();
+    await expect(page.getByText('Rode ./mvnw verify')).toBeVisible();
+    expect(api.generateBodies).toHaveLength(1);
+    expect(api.generateBodies[0]).toMatchObject({
+      artifactId: 'pedido-api',
+      groupId: 'com.acme',
+      modules: ['pedidos'],
+      bannerText: '',
+      architectureStyle: 'HEXAGONAL_MODULAR',
+    });
+
+    if (isMobile) {
+      await page.getByRole('button', { name: 'Alternar o menu de navegação' }).click();
+    }
+
+    await page.getByRole('link', { name: 'Histórico' }).click();
+    await expect(page.getByRole('heading', { name: 'pedido-api', level: 2 })).toBeVisible();
+  });
+
+  test('o banner vazio por padrão e o texto digitado vai no pedido', async ({ page }) => {
+    const api = await mockProjectApi(page);
+    await openBuilder(page);
+    await fillRequired(page);
+    await page.getByLabel('Texto do banner').fill('arthur-souto');
+    await expect.poll(() => api.previewBodies.at(-1)).toMatchObject({ bannerText: 'arthur-souto' });
+
+    await showPreview(page);
+    await page.getByRole('tab', { name: 'Banner' }).click();
+    await expect(page.locator('[role="tabpanel"][id^="preview-panel-"]')).toContainText(
+      'pedido-api :: Spring Boot 4.2.1',
+    );
+  });
+
+  test('o clique duplo gera um ZIP só', async ({ page }) => {
+    const api = await mockProjectApi(page);
+    await openBuilder(page);
+    await fillRequired(page);
+
+    const button = page.getByRole('button', { name: 'Gerar projeto' });
+    await button.dblclick();
+    await expect(page.getByText('Projeto gerado', { exact: true })).toBeVisible();
+
+    expect(api.generateBodies).toHaveLength(1);
+  });
+
+  test('com teclado: preenche, escolhe o estilo com as setas e envia com Enter', async ({
+    page,
+  }) => {
+    const api = await mockProjectApi(page);
+    await openBuilder(page);
+
+    await page.getByLabel('Artifact').focus();
+    await page.keyboard.type('pedido-api');
+    await page.keyboard.press('Tab');
+    await page.keyboard.type('com.acme');
+    await page.getByRole('radio', { name: /Hexagonal em camadas/ }).focus();
+    await page.keyboard.press('Space');
+    await expect(page.getByRole('radio', { name: /Hexagonal em camadas/ })).toBeChecked();
+
+    await page.getByLabel('Artifact').focus();
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByText('Projeto gerado', { exact: true })).toBeVisible();
+    expect(api.generateBodies[0]).toMatchObject({ architectureStyle: 'HEXAGONAL_LAYERED' });
+  });
+});
+
+test.describe('Erros', () => {
+  test('VALIDATION_FAILED marca cada campo e leva o foco ao primeiro erro', async ({ page }) => {
+    await mockProjectApi(page, { generateStatus: 400, generateBody: VALIDATION_BODY });
+    await openBuilder(page);
+
+    await page.getByRole('button', { name: 'Gerar projeto' }).click();
+
+    const artifact = page.getByLabel('Artifact');
+    await expect(artifact).toBeFocused();
+    await expect(artifact).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByLabel('Group')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByText('Use letras minúsculas, números, - ou .')).toBeVisible();
+    await expect(page.getByText('Use segmentos em minúsculas separados por ponto')).toBeVisible();
+    await expect(page.getByText('Corrija os 2 campos destacados')).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+
+    await artifact.fill('pedido-api');
+    await expect(artifact).not.toHaveAttribute('aria-invalid', 'true');
+  });
+
+  test('o foco só vai ao erro ao gerar, não enquanto digita', async ({ page }) => {
+    await mockProjectApi(page);
+    await openBuilder(page);
+
+    await page.getByLabel('Group').focus();
+    await page.keyboard.type('X');
+
+    await expect(page.getByLabel('Group')).toBeFocused();
+  });
+
+  test('erro do servidor ao gerar mostra mensagem e permite tentar de novo', async ({ page }) => {
+    await mockProjectApi(page, { generateStatus: 500 });
+    await openBuilder(page);
+    await fillRequired(page);
+
+    await page.getByRole('button', { name: 'Gerar projeto' }).click();
+
+    await expect(page.getByText('Não foi possível gerar o projeto')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Tentar de novo' })).toBeVisible();
+    await expect(page.getByLabel('Artifact')).toHaveValue('pedido-api');
+  });
+
+  test('503 no preview tenta de novo depois do Retry-After e acaba mostrando a prévia', async ({
+    page,
+  }) => {
+    const api = await mockProjectApi(page, { previewStatuses: [503, 503] });
+    await openBuilder(page);
+    await showPreview(page);
+
+    await expect(page.getByText(/Prévia: 7 arquivos/)).toBeVisible({ timeout: 10_000 });
+    expect(api.previewCalls()).toBe(3);
+  });
+
+  test('preview com 500 mostra o erro e o botão de tentar de novo funciona', async ({ page }) => {
+    const api = await mockProjectApi(page, { previewStatuses: [500] });
+    await openBuilder(page);
+    await showPreview(page);
+
+    await expect(page.getByText('Não foi possível atualizar a prévia')).toBeVisible();
+    await page.getByRole('button', { name: 'Tentar de novo' }).click();
+
+    await expect(page.getByText(/Prévia: 7 arquivos/)).toBeVisible();
+    expect(api.previewCalls()).toBe(2);
+  });
+
+  test('API lenta: o formulário continua usável e a prévia anterior fica visível', async ({
+    page,
+  }) => {
+    await mockProjectApi(page);
+    await openBuilder(page);
+    await showPreview(page);
+    await expect(page.getByText(/Prévia: 7 arquivos/)).toBeVisible();
+    await showForm(page);
+
+    await page.unroute('**/api/projects/preview');
+    await mockProjectApi(page, { previewDelayMs: 1500 });
+    await page.getByLabel('Artifact').fill('outro-nome');
+    await page.getByLabel('Group').fill('com.acme');
+    await expect(page.getByLabel('Group')).toHaveValue('com.acme');
+
+    await showPreview(page);
+    await expect(page.getByText('Atualizando a prévia...')).toBeVisible();
+    await expect(page.getByText(/Prévia: 7 arquivos/)).toBeVisible();
+    await expect(page.getByText('Atualizando a prévia...')).toBeHidden({ timeout: 8000 });
+  });
+});
+
+test.describe('Prévia e opções', () => {
+  test('mostra a estrutura, as regras e os avisos devolvidos pela API', async ({ page }) => {
+    await mockProjectApi(page);
+    await openBuilder(page);
+    await fillRequired(page);
+    await showPreview(page);
+
+    await expect(page.getByText('com.acme.pedidoapi')).toBeVisible();
+    await page.getByRole('tab', { name: /Avisos/ }).click();
+    await expect(page.locator('[role="tabpanel"][id^="preview-panel-"]')).toContainText(
+      'traceId e spanId só aparecem dentro de um span',
+    );
+    await page.getByRole('tab', { name: /Regras/ }).click();
+    await expect(page.locator('[role="tabpanel"][id^="preview-panel-"]')).toContainText(
+      'FF-LAY-01',
+    );
+  });
+
+  test('as abas respondem às setas do teclado', async ({ page }) => {
+    await mockProjectApi(page);
+    await openBuilder(page);
+    await showPreview(page);
+    await page.getByRole('tab', { name: 'Estrutura' }).focus();
+
+    await page.keyboard.press('ArrowRight');
+
+    await expect(page.getByRole('tab', { name: /Arquivos/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await expect(page.getByRole('tab', { name: /Arquivos/ })).toBeFocused();
+  });
+
+  test('o kit Nenhum limpa as dependências e o docker-compose fica desativado', async ({
+    page,
+  }) => {
+    await mockProjectApi(page);
+    await openBuilder(page);
+
+    await page.getByRole('checkbox', { name: /^Spring Web/ }).waitFor();
+    await page.getByRole('radio', { name: /Nenhuma/ }).check();
+
+    await expect(page.getByRole('checkbox', { name: /^Spring Web/ })).not.toBeChecked();
+    await expect(page.getByRole('checkbox', { name: /docker-compose/ })).toBeDisabled();
+  });
+
+  test('um modelo do painel preenche o formulário', async ({ page }) => {
+    await mockProjectApi(page);
+    await page.goto('/projetos/novo?modelo=api-minimal');
+
+    await expect(page.getByRole('radio', { name: /Hexagonal em camadas/ })).toBeChecked();
+    await expect(page.getByRole('checkbox', { name: /^Spring Web/ })).toBeChecked();
+    await expect(page.getByRole('checkbox', { name: /^JPA/ })).not.toBeChecked();
+  });
+});
+
+test.describe('Acessibilidade', () => {
+  for (const theme of ['light', 'dark'] as const) {
+    test(`o formulário com a prévia não tem violações no tema ${theme}`, async ({ page }) => {
+      await setTheme(page, theme);
+      await mockProjectApi(page);
+      await openBuilder(page);
+      await fillRequired(page);
+      await expectNoAccessibilityViolations(page);
+
+      await showPreview(page);
+      await expect(page.getByText(/Prévia: 7 arquivos/)).toBeVisible();
+      await expectNoAccessibilityViolations(page);
+    });
+  }
+
+  test('a prévia em cada aba não tem violações', async ({ page }) => {
+    await mockProjectApi(page);
+    await openBuilder(page);
+    await fillRequired(page);
+    await showPreview(page);
+    await expect(page.getByText(/Prévia: 7 arquivos/)).toBeVisible();
+
+    for (const name of [/Arquivos/, /Dependências/, /Regras/, /Avisos/, 'Banner']) {
+      await page.getByRole('tab', { name }).click();
+      await expectNoAccessibilityViolations(page);
+    }
+  });
+
+  test('o erro de rede na prévia não tem violações', async ({ page }) => {
+    await mockProjectApi(page, { previewStatuses: [500] });
+    await openBuilder(page);
+    await showPreview(page);
+    await expect(page.getByText('Não foi possível atualizar a prévia')).toBeVisible();
+
+    await expectNoAccessibilityViolations(page);
+  });
+});
+
+test.describe('Celular', () => {
+  test.skip(({ isMobile }) => !isMobile, 'só no celular');
+
+  test('a prévia vira uma aba ao lado do formulário', async ({ page }) => {
+    await mockProjectApi(page);
+    await openBuilder(page);
+    await fillRequired(page);
+
+    await expect(page.getByRole('tab', { name: 'Formulário' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await expect(page.getByRole('tab', { name: 'Estrutura' })).toHaveCount(0);
+
+    await page.getByRole('tab', { name: 'Prévia' }).click();
+    await expect(page.getByText(/Prévia: 7 arquivos/)).toBeVisible();
+    await expect(page.getByLabel('Artifact')).toHaveCount(0);
+    await expectNoAccessibilityViolations(page);
+  });
+
+  test('um erro ao gerar volta para o formulário e foca o campo', async ({ page }) => {
+    await mockProjectApi(page, { generateStatus: 400, generateBody: VALIDATION_BODY });
+    await openBuilder(page);
+
+    await page.getByRole('button', { name: 'Gerar projeto' }).click();
+
+    await expect(page.getByLabel('Artifact')).toBeFocused();
+  });
+});
+
+test.describe('Histórico', () => {
+  const seed = [
+    historyEntry('a', 'pedido-api', ['web', 'jpa']),
+    historyEntry('b', 'estoque-service', ['web']),
+  ];
+
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript((entries) => {
+      if (window.localStorage.getItem('aw.history.v1') === null) {
+        window.localStorage.setItem('aw.history.v1', JSON.stringify(entries));
+      }
+    }, seed);
+  });
+
+  test('busca, mostra a contagem e filtra por dependência', async ({ page }) => {
+    await page.goto('/historico');
+    await expect(page.getByRole('heading', { name: 'pedido-api', level: 2 })).toBeVisible();
+    await expect(page.getByText(/\d+ de \d+ projetos?/)).toHaveText('2 de 2 projetos');
+
+    await page.getByLabel('Buscar').fill('jpa');
+
+    await expect(page.getByText(/\d+ de \d+ projetos?/)).toHaveText('1 de 2 projetos');
+    await expect(page.getByRole('heading', { name: 'estoque-service' })).toHaveCount(0);
+
+    await page.getByLabel('Buscar').fill('nada-disso');
+    await expect(page.getByText('Nenhum projeto combina com essa busca.')).toBeVisible();
+  });
+
+  test('reutilizar abre o formulário com as escolhas do projeto', async ({ page }) => {
+    await mockProjectApi(page);
+    await page.goto('/historico');
+
+    await page.getByRole('link', { name: 'Reutilizar as escolhas de estoque-service' }).click();
+
+    await expect(page).toHaveURL(/reutilizar=b/);
+    await expect(page.getByLabel('Artifact')).toHaveValue('estoque-service');
+    await expect(page.getByRole('radio', { name: /Hexagonal em camadas/ })).toBeChecked();
+  });
+
+  test('remove um projeto e avisa com um toast', async ({ page }) => {
+    await page.goto('/historico');
+
+    await page.getByRole('button', { name: 'Remover pedido-api do histórico' }).click();
+
+    await expect(page.getByRole('heading', { name: 'pedido-api' })).toHaveCount(0);
+    await expect(page.getByText('pedido-api removido do histórico.')).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'estoque-service' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'pedido-api' })).toHaveCount(0);
+  });
+
+  test('limpar pede confirmação e Cancelar não apaga nada', async ({ page }) => {
+    await page.goto('/historico');
+
+    await page.getByRole('button', { name: 'Limpar histórico' }).click();
+    const dialog = page.getByRole('alertdialog', { name: 'Apagar o histórico?' });
+    await expect(dialog).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'pedido-api' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Limpar histórico' }).click();
+    await page.getByRole('button', { name: 'Apagar', exact: true }).click();
+
+    await expect(page.getByText('Nenhum projeto gerado ainda')).toBeVisible();
+  });
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`a lista não tem violações de acessibilidade no tema ${theme}`, async ({ page }) => {
+      await setTheme(page, theme);
+      await page.goto('/historico');
+      await expect(page.getByRole('heading', { name: 'pedido-api' })).toBeVisible();
+
+      await expectNoAccessibilityViolations(page);
+    });
+  }
+
+  test('o histórico vazio não tem violações de acessibilidade', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem('aw.history.v1', '[]');
+    });
+    await page.goto('/historico');
+    await expect(page.getByText('Nenhum projeto gerado ainda')).toBeVisible();
+
+    await expectNoAccessibilityViolations(page);
+  });
+});
