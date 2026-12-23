@@ -108,12 +108,12 @@ Hexagonal, com o engine como adaptador de saída. Não existe pacote `domain`: a
 ```text
 io.github.arthursouto.archwright.api
 ├── application/
-│   ├── port/in/      # PreviewProjectUseCase, PreviewCommand, PreviewOutcome, ProjectPreview e seus itens
-│   ├── port/out/     # ProjectGenerator
-│   └── usecase/      # PreviewProjectService
+│   ├── port/in/      # PreviewProjectUseCase e GenerateProjectArchiveUseCase, com PreviewCommand, PreviewOutcome, ArchiveOutcome, ProjectArchive (nome e bytes) e seus itens
+│   ├── port/out/     # ProjectGenerator e ProjectArchiver
+│   └── usecase/      # PreviewProjectService e GenerateProjectArchiveService
 ├── adapter/
-│   ├── in/web/       # controllers, DTOs, erros (problem+json), limite de corpo e contrato OpenAPI (interfaces *Api)
-│   └── out/engine/   # EngineProjectGenerator: implementa ProjectGenerator chamando o engine
+│   ├── in/web/       # controllers, DTOs, erros (problem+json), filtros de limite de corpo e de operações simultâneas, contrato OpenAPI (interfaces *Api)
+│   └── out/engine/   # EngineProjectGenerator e EngineProjectArchiver (pasta temporária por requisição, apagada sempre)
 └── config/           # beans: ArchwrightEngine (offline, cache temporário), casos de uso e OpenAPI
 ```
 
@@ -126,6 +126,7 @@ io.github.arthursouto.archwright.api
 | AW-FF-14 | Só `adapter.out.engine` e `config` usam o engine, e deste apenas `application.port.in` e `config` (nunca `domain`, `adapter`, `usecase` nem `port.out`). |
 | AW-FF-15 | Tipos em `port.in` e `port.out` são interfaces, records ou enums; casos de uso são `final`. |
 | AW-FF-16 | Sem ciclos entre pacotes. |
+| AW-FF-17 | `application` não conhece `Path`, arquivos nem fluxos de E/S (`java.nio.file`, `java.io`): o caso de uso da geração devolve só o nome e os bytes do ZIP, e a pasta temporária fica em `adapter.out.engine`. |
 
 Ficam em `archwright-api/src/test/java/.../architecture/ApiArchitectureTest.java`. A numeração continua a do engine (AW-FF-01 a 09).
 

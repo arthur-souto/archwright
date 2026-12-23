@@ -1,6 +1,8 @@
 package io.github.arthursouto.archwright.api.config;
 
+import io.github.arthursouto.archwright.api.adapter.out.engine.EngineProjectArchiver;
 import io.github.arthursouto.archwright.api.adapter.out.engine.EngineProjectGenerator;
+import io.github.arthursouto.archwright.api.application.port.out.ProjectArchiver;
 import io.github.arthursouto.archwright.api.application.port.out.ProjectGenerator;
 import io.github.arthursouto.archwright.engine.config.ArchwrightEngine;
 import org.springframework.context.annotation.Bean;
@@ -28,5 +30,14 @@ class EngineConfiguration {
     @Bean
     ProjectGenerator projectGenerator(ArchwrightEngine engine) {
         return new EngineProjectGenerator(engine.previewProject());
+    }
+
+    @Bean
+    ProjectArchiver projectArchiver(ArchwrightEngine engine) {
+        try {
+            return new EngineProjectArchiver(engine.generateProject(), Files.createTempDirectory("archwright-work"));
+        } catch (IOException failure) {
+            throw new UncheckedIOException(failure);
+        }
     }
 }

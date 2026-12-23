@@ -83,10 +83,10 @@ Ordem pensada para que cada passo seja testável sozinho, do domínio para as bo
 
 ## Fase 3.5 — Client web
 Decisão em [ADR-0005](../adr/0005-client-web-angular-vercel-api-render.md); contrato em [WEB_API](../contracts/WEB_API.md); deploy em [DEPLOY_API](../operations/DEPLOY_API.md).
-- [x] **Etapa 1 — módulo `archwright-api`:** `GET /health`, `POST /api/projects/preview`, erros `problem+json`, limite de 32 KB, Swagger só no perfil `dev`, fitness functions AW-FF-10 a 16, imagem Docker, `render.yaml` e o workflow `api-image.yml`.
-- [ ] **Etapa 2 — front em Angular na Vercel:** o wizard de 4 passos sobre `/api/projects/preview`; `rewrite` de `/api/*` para a API no Render, para o navegador usar um domínio só (CORS só se o `rewrite` não servir).
+- [x] **Etapa 1 — módulo `archwright-api` (publicada em https://archwright-api.onrender.com):** `GET /health`, `POST /api/projects/preview`, erros `problem+json`, limite de 32 KB, Swagger só no perfil `dev`, fitness functions AW-FF-10 a 16, imagem Docker, `render.yaml` e o workflow `api-image.yml`.
+- [x] **Etapa 2 — geração do ZIP pela API:** `POST /api/projects/generate`, com o mesmo corpo e os mesmos erros do preview; limite de operações simultâneas (padrão 4, `503 BUSY` com `Retry-After`) em vez de limite por IP; AW-FF-17; e no CI o ZIP gerado pelo contêiner passa no `./mvnw -B verify`. O Render publica quando a mudança entrar na `main`.
+- [ ] **Etapa 3 — front em Angular na Vercel:** o wizard de 4 passos sobre `/api/projects/preview`; `rewrite` de `/api/*` para a API no Render, para o navegador usar um domínio só (CORS só se o `rewrite` não servir). O download do ZIP entra aqui, com um botão de gerar sobre `/api/projects/generate`. O front espera a digitação parar antes de pedir o preview, cancela o pedido anterior e, ao receber `503 BUSY`, tenta de novo respeitando o `Retry-After`.
 - [ ] **Hibernação do plano grátis** (limitação conhecida): o front chama `/health` ao abrir e mostra um aviso enquanto a API inicia; um monitor externo chama `/health` a cada 10 minutos.
-- [ ] **Etapa 3 — geração do ZIP pela web:** endpoint que devolve o ZIP, com limite de tamanho e de tempo.
 - [ ] Reavaliar a Vercel com contêiner (beta) quando sair do beta.
 
 ## Fase 4 — Extensibilidade

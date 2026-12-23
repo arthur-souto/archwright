@@ -45,4 +45,21 @@ class SwaggerDevTest {
         assertThat(docs.get("components").get("schemas").get("PreviewRequest").get("properties").has("bannerText")).isTrue();
         assertThat(docs.get("components").get("schemas").get("PreviewRequest").get("properties").get("artifactId").has("description")).isTrue();
     }
+
+    @Test
+    @DisplayName("o contrato documenta o generate com o ZIP binário e os erros 400, 413, 500 e 503")
+    void contractDocumentsTheGenerateEndpoint() {
+        JsonNode docs = ApiClient.json(new ApiClient(port).get("/v3/api-docs"));
+        JsonNode generate = docs.get("paths").get("/api/projects/generate").get("post");
+        JsonNode zip = generate.get("responses").get("200").get("content").get("application/zip").get("schema");
+
+        assertThat(generate.get("summary").asString()).isNotBlank();
+        assertThat(zip.get("type").asString()).isEqualTo("string");
+        assertThat(zip.get("format").asString()).isEqualTo("binary");
+        assertThat(generate.get("responses").has("400")).isTrue();
+        assertThat(generate.get("responses").has("413")).isTrue();
+        assertThat(generate.get("responses").has("500")).isTrue();
+        assertThat(generate.get("responses").has("503")).isTrue();
+        assertThat(generate.toString()).contains("VALIDATION_FAILED", "BODY_TOO_LARGE", "INTERNAL_ERROR", "BUSY");
+    }
 }

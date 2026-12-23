@@ -37,9 +37,9 @@ PY
 }
 
 average_ms() {
-  local body=$1 runs=$2 total=0 elapsed
+  local body=$1 runs=$2 endpoint=${3:-preview} total=0 elapsed
   for _ in $(seq 1 "$runs"); do
-    elapsed=$(curl -s -o /dev/null -w '%{time_total}' -m 120 -H 'Content-Type: application/json' -d "$body" "http://localhost:$PORT/api/projects/preview")
+    elapsed=$(curl -s -o /dev/null -w '%{time_total}' -m 120 -H 'Content-Type: application/json' -d "$body" "http://localhost:$PORT/api/projects/$endpoint")
     total=$(python3 -c "print($total + $elapsed)")
   done
   python3 -c "print(round($total / $runs * 1000))"
@@ -74,6 +74,13 @@ if [ "$responded" = yes ]; then
   done
   sleep 5
   after=$(memory)
+  gen_one=$(average_ms "$one" 10 generate)
+  gen_twenty=$(average_ms "$twenty" 10 generate)
+  for _ in $(seq 1 50); do
+    curl -s -o /dev/null -m 120 -H 'Content-Type: application/json' -d "$one" "http://localhost:$PORT/api/projects/generate"
+  done
+  sleep 5
+  after_generate=$(memory)
 fi
 
 running=$(docker inspect -f '{{.State.Running}}' "$NAME")
@@ -91,6 +98,9 @@ oom=$(docker inspect -f '{{.State.OOMKilled}}' "$NAME")
     echo "| Memória após 50 previews | $after |"
     echo "| Preview com 1 módulo (média de 10) | ${avg_one} ms |"
     echo "| Preview com 20 módulos (média de 10) | ${avg_twenty} ms |"
+    echo "| Geração do ZIP com 1 módulo (média de 10) | ${gen_one} ms |"
+    echo "| Geração do ZIP com 20 módulos (média de 10) | ${gen_twenty} ms |"
+    echo "| Memória após 50 gerações | $after_generate |"
   fi
   echo "| Container rodando ao final | $running |"
   echo "| Morto por falta de memória | $oom |"

@@ -18,3 +18,5 @@ springdoc:
 archwright:
   api:
     max-body-bytes: 32768
+    max-concurrent-operations: 4
+    retry-after-seconds: 5

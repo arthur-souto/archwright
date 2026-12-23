@@ -83,6 +83,12 @@ class ApiArchitectureTest {
                     .as("AW-FF-15: casos de uso são classes finais");
 
     @ArchTest
+    static final ArchRule applicationNaoConheceArquivos =
+            noClasses().that().resideInAPackage(ROOT + ".application..")
+                    .should().dependOnClassesThat().resideInAnyPackage("java.nio.file..", "java.io..")
+                    .as("AW-FF-17: application não conhece Path, arquivos nem fluxos de E/S");
+
+    @ArchTest
     static final ArchRule semCiclosEntrePacotes =
             slices().matching(ROOT + ".(*)..").should().beFreeOfCycles()
                     .as("AW-FF-16: sem ciclos entre pacotes");
