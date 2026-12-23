@@ -1,0 +1,69 @@
+<aw-page-header
+  heading="Painel"
+  description="Gere projetos Spring Boot com a arquitetura montada e com fitness functions que a mantêm de pé."
+>
+  <a awButton awPageActions variant="primary" size="lg" routerLink="/projetos/novo">
+    <aw-icon name="add" />
+    Novo projeto
+  </a>
+</aw-page-header>
+
+@if (store.historyUnavailable()) {
+  <aw-alert tone="warning" heading="O histórico não está disponível">
+    O navegador não deixou guardar dados neste site. Você ainda pode gerar projetos, mas eles não
+    aparecem no histórico.
+  </aw-alert>
+}
+
+<section class="stats" aria-label="Resumo">
+  <aw-panel heading="Estado da API">
+    <aw-api-status-card [state]="store.apiState()" (recheck)="store.recheckApi()" />
+  </aw-panel>
+
+  <aw-panel heading="Spring Boot mais recente">
+    @if (store.boot(); as boot) {
+      <p class="stat-value">{{ boot.version }}</p>
+      <p class="stat-caption">
+        Linha {{ boot.line }} · suporte gratuito até {{ formatDate(boot.supportEnd) }}
+      </p>
+      <aw-badge [tone]="boot.status === 'supported' ? 'success' : 'warning'" [dot]="true">
+        {{ boot.status === 'supported' ? 'Linha com suporte' : 'Suporte gratuito encerrado' }}
+      </aw-badge>
+    }
+  </aw-panel>
+
+  <aw-panel heading="Projetos gerados">
+    <p class="stat-value">{{ store.generatedCount() }}</p>
+    <p class="stat-caption">neste navegador</p>
+  </aw-panel>
+
+  <aw-panel heading="Estilos de arquitetura">
+    <p class="stat-value">{{ store.catalog.architectureStyles.length }}</p>
+    <p class="stat-caption">
+      @for (style of store.catalog.architectureStyles; track style.id; let last = $last) {
+        {{ style.label }}{{ last ? '' : ' · ' }}
+      }
+    </p>
+  </aw-panel>
+</section>
+
+<div class="columns">
+  <aw-panel
+    heading="Início rápido"
+    description="Comece de um modelo pronto e ajuste o que quiser no formulário."
+  >
+    <div class="presets">
+      @for (preset of presets; track preset.id) {
+        <aw-preset-card [preset]="preset" [styleLabel]="styleLabelOf(preset.architectureStyle)" />
+      }
+    </div>
+  </aw-panel>
+
+  <aw-panel heading="Projetos recentes">
+    <aw-recent-projects [entries]="store.recent()" [styles]="store.catalog.architectureStyles" />
+  </aw-panel>
+</div>
+
+<aw-panel heading="Documentação" description="Tudo o que o Archwright gera e como ele funciona.">
+  <aw-doc-shortcuts [shortcuts]="shortcuts" />
+</aw-panel>

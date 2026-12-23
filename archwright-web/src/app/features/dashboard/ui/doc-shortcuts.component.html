@@ -1,0 +1,10 @@
+<ul>
+  @for (shortcut of shortcuts(); track shortcut.slug) {
+    <li>
+      <a [routerLink]="['/docs', shortcut.slug]">
+        <span class="title">{{ shortcut.title }}</span>
+        <span class="description">{{ shortcut.description }}</span>
+      </a>
+    </li>
+  }
+</ul>

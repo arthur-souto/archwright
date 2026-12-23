@@ -1,0 +1,8 @@
+<div class="value">
+  <aw-badge [tone]="view().tone" [dot]="true">{{ view().label }}</aw-badge>
+</div>
+<p class="caption">{{ view().text }}</p>
+<button awButton type="button" [disabled]="busy()" (click)="recheck.emit()">
+  <aw-icon name="arrow-clockwise" size="sm" />
+  Verificar de novo
+</button>
