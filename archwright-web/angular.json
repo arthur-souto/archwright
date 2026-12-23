@@ -68,6 +68,11 @@
                   "type": "anyComponentStyle",
                   "maximumWarning": "4kB",
                   "maximumError": "8kB"
+                },
+                {
+                  "type": "anyScript",
+                  "maximumWarning": "400kB",
+                  "maximumError": "450kB"
                 }
               ],
               "outputHashing": "all",
