@@ -7,13 +7,15 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --no-watch",
-    "lint": "npm run lint:ts && npm run lint:css && npm run lint:tokens",
+    "lint": "npm run lint:ts && npm run lint:css && npm run lint:tokens && npm run messages:check",
     "lint:ts": "eslint .",
     "lint:css": "stylelint \"src/**/*.css\"",
     "icons": "node scripts/build-icons.mjs",
     "e2e": "playwright test -c e2e/playwright.config.ts",
     "format": "prettier --check \"src/**/*.{ts,html,css}\"",
-    "lint:tokens": "node scripts/check-tokens.mjs"
+    "lint:tokens": "node scripts/check-tokens.mjs",
+    "messages": "node scripts/build-messages.mjs",
+    "messages:check": "node scripts/build-messages.mjs --check"
   },
   "private": true,
   "packageManager": "npm@10.9.8",
