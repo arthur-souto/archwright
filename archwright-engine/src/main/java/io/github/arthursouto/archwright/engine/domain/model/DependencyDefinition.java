@@ -8,7 +8,19 @@ public record DependencyDefinition(
         String description,
         String group,
         List<DependencyId> implies,
-        List<MavenCoordinate> annotationProcessors) {
+        List<MavenCoordinate> annotationProcessors,
+        boolean entrypoint,
+        boolean tracing) {
+
+    public DependencyDefinition(
+            DependencyId id,
+            String label,
+            String description,
+            String group,
+            List<DependencyId> implies,
+            List<MavenCoordinate> annotationProcessors) {
+        this(id, label, description, group, implies, annotationProcessors, false, false);
+    }
 
     public DependencyDefinition(DependencyId id, List<DependencyId> implies) {
         this(id, implies, List.of());

@@ -23,6 +23,22 @@
 {{/properties}}
     </properties>
 
+{{#hasBoms}}
+    <dependencyManagement>
+        <dependencies>
+{{#boms}}
+            <dependency>
+                <groupId>{{groupId}}</groupId>
+                <artifactId>{{artifactId}}</artifactId>
+                <version>{{version}}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+{{/boms}}
+        </dependencies>
+    </dependencyManagement>
+
+{{/hasBoms}}
     <dependencies>
 {{#dependencies}}
         <dependency>

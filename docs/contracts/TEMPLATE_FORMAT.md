@@ -102,6 +102,9 @@ Montado pela [etapa 3](../architecture/ARCHITECTURE.md#etapa-3--montar-contexto-
 | `testDependencies` | mesma estrutura, `scope` sempre preenchido (`test` por padrão) | inclui `archunit-junit5` só com fitness ligada |
 | `properties` | lista de `{name, value}`, ordenada por nome | só as versões fixadas (`pinnedVersions`) usadas por algum artefato ou *annotation processor* selecionado (como `lombok.version`), e `archunit.version` com fitness ligada |
 | `annotationProcessors`, `hasAnnotationProcessors` | lista de `{groupId, artifactId, version, versionProperty}` e a flag | ex.: Lombok; `version` já vem como `${lombok.version}` |
+| `boms`, `hasBoms` | mesma estrutura de `dependencies` (sem escopo) | BOMs a importar em `dependencyManagement` (`type pom`, `scope import`), só do perfil das dependências escolhidas; hoje só o Spring Cloud no Boot 2.7 com `logs-json` |
+| `logs.*` | `enabled`, `nativeJson`, `logbackXml`, `bannerOff`, `sleuth`, `otlpExportOff`, `entrypoint` | decisões da opção `logs-json` (BR-036), já resolvidas pelo engine; todas `false` sem a opção (`entrypoint` só depende das dependências escolhidas) |
+| `management.*` | `present`, `health`, `otlpOff` | bloco `management` único do `application.yaml` (YAML não aceita chave repetida): `health` com `actuator`, `otlpOff` com `logs-json` no Boot 4.x |
 | `modules`, `aggregates` | lista de `{name, packageName, packagePath, displayName}` | `packageName` e `packagePath` completos (`com.acme.app.pedidos`, `com/acme/app/pedidos`); `displayName` em PascalCase (`pedido_item` → `PedidoItem`). `modules` só no estilo modular e `aggregates` só no em camadas; a outra lista existe, vazia |
 | `persistence.namespace` | `jakarta` | `javax` no Boot 2.7 |
 | `database.name` | `pedido_api_db` | só com `dep.jpa` (sem `jpa` a variável `database` não existe); até 63 caracteres, o limite do PostgreSQL |
@@ -133,7 +136,7 @@ Só apresentação e diretório de templates. `modulesRequired` e `reservedModul
 - line: "4.1"
   javaMin: 17
   javaMaxTested: 25
-  legacy: false
+  freeSupportEnd: "2027-12-31"   # entre aspas; último dia do suporte gratuito (BR-024)
   persistenceNamespace: jakarta
   tests: PER_TECHNOLOGY
   pinnedVersions:
@@ -152,7 +155,11 @@ Só apresentação e diretório de templates. `modulesRequired` e `reservedModul
 ```
 Dependência do catálogo sem entrada em `artifacts` num perfil = não disponível naquela linha (`DEPENDENCY_NOT_AVAILABLE`).
 
+`boms` (opcional) lista, por dependência, BOMs a importar em `dependencyManagement` (`g`, `a` e `v` obrigatórios, `v` normalmente `${propriedade}` fixada em `pinnedVersions`). Só vale para dependência que tenha `artifacts` no mesmo perfil.
+
 ### `dependencies.yaml`
+Chaves opcionais: `implies`, `annotationProcessors`, `entrypoint: true` (recebe requisições e abre um span, como `web`; BR-037) e `tracing: true` (precisa de um `entrypoint` para ter `traceId` e `spanId`; sem ele, o aviso `TRACING_WITHOUT_ENTRYPOINT`).
+
 ```yaml
 - id: flyway
   label: Flyway

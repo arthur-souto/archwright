@@ -1,5 +1,6 @@
 package io.github.arthursouto.archwright.engine.application.usecase;
 
+import io.github.arthursouto.archwright.engine.domain.validation.TestClock;
 import io.github.arthursouto.archwright.engine.adapter.out.template.ClasspathTemplateRepository;
 import io.github.arthursouto.archwright.engine.adapter.out.template.MustacheTemplateRenderer;
 import io.github.arthursouto.archwright.engine.adapter.out.yaml.YamlResources;
@@ -49,7 +50,9 @@ class GoldenProjectTest {
     private final ProjectRenderer projectRenderer = new ProjectRenderer(repository, renderer);
 
     @ParameterizedTest(name = "{0}")
-    @ValueSource(strings = {"modular-basic", "modular-none", "legacy-boot2", "layered-basic", "no-fitness"})
+    @ValueSource(strings = {"modular-basic", "modular-none", "legacy-boot2", "layered-basic", "no-fitness",
+            "logs-boot27", "logs-boot33", "logs-boot35", "logs-boot35-actuator", "logs-boot42", "logs-boot42-actuator",
+            "logs-no-entrypoint"})
     @DisplayName("ENG-RND-01 #5 o projeto gerado é igual, byte a byte, ao projeto esperado")
     void generatesExactlyTheExpectedProject(String name) throws IOException {
         GeneratedProject project = generate(readRequest(name));
@@ -70,7 +73,7 @@ class GoldenProjectTest {
     }
 
     private GeneratedProject generate(ProjectDraft draft) {
-        SpecValidator validator = new SpecValidator(SpecBuilder.catalog(), ArchitectureStyles.standard(), Kits.standard());
+        SpecValidator validator = new SpecValidator(SpecBuilder.catalog(), ArchitectureStyles.standard(), Kits.standard(), TestClock.fixed());
         ValidationResult result = validator.validate(draft);
 
         if (!(result instanceof ValidationResult.Valid valid)) {

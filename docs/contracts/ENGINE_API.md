@@ -12,6 +12,7 @@
     ArchwrightEngine engine = ArchwrightEngine.builder()
             .cacheDirectory(Path.of("/tmp/aw-cache"))                // testes e instalações portáteis
             .offline(true)                                           // nunca acessa a rede (CI, testes)
+            .clock(Clock.fixed(...))                                 // BR-024 e frescor do cache; padrão: Clock.systemDefaultZone()
             .build();
 
     GenerateProjectUseCase generate = engine.generateProject();
@@ -98,6 +99,7 @@ Campos de texto nulos são tratados como vazios. Listas nulas, como vazias.
     public record BootVersions(List<BootVersionOption> versions, VersionOrigin origin, Instant fetchedAt) {}
     // fetchedAt: gravação do cache ou consulta remota; null quando origin == EMBEDDED
     public record BootVersionOption(String version, String line, boolean legacy, boolean latestOfLine) {}
+    // legacy: a data do relógio do engine é posterior ao freeSupportEnd da linha (BR-024)
     public enum VersionOrigin { REMOTE, CACHE, STALE_CACHE, EMBEDDED }
 
     public record JavaVersionOption(String version, boolean lts, boolean aboveTested, boolean isDefault) {}
@@ -150,6 +152,7 @@ Campos de texto nulos são tratados como vazios. Listas nulas, como vazias.
 | `LEGACY_BOOT_LINE` | `line` | Spring Boot `{line}` está fora do suporte gratuito. |
 | `JAVA_ABOVE_TESTED` | `java`, `maxTested` | Java `{java}` ainda não foi testado com esta versão do Spring Boot (testado até `{maxTested}`). |
 | `DEPENDENCY_ADDED` | `added`, `by` | `{added}` foi incluída porque `{by}` precisa dela. |
+| `TRACING_WITHOUT_ENTRYPOINT` | — | Os logs saem em JSON, mas `traceId` e `spanId` só aparecem dentro de um span, e nenhuma dependência escolhida abre um (BR-037). |
 | `VERSIONS_OFFLINE` | `origin` | Sem conexão: usando lista de versões salva (`{origin}`). |
 
 ## Exemplo de uso (desktop)

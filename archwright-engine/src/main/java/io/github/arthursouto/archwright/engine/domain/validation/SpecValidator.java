@@ -11,6 +11,7 @@ import io.github.arthursouto.archwright.engine.domain.model.ProjectIdentity;
 import io.github.arthursouto.archwright.engine.domain.model.ProjectSpec;
 import io.github.arthursouto.archwright.engine.domain.style.ArchitectureStyles;
 
+import java.time.Clock;
 import java.util.List;
 
 public final class SpecValidator {
@@ -23,10 +24,10 @@ public final class SpecValidator {
     private final DependencyValidator dependencyValidator;
     private final ExtraValidator extraValidator;
 
-    public SpecValidator(Catalog catalog, ArchitectureStyles styles, Kits kits) {
+    public SpecValidator(Catalog catalog, ArchitectureStyles styles, Kits kits, Clock clock) {
         this.identityValidator = new IdentityValidator();
         this.styleValidator = new StyleValidator(styles);
-        this.bootValidator = new BootValidator(catalog);
+        this.bootValidator = new BootValidator(catalog, clock);
         this.javaValidator = new JavaValidator();
         this.kitValidator = new KitValidator(kits);
         this.dependencyValidator = new DependencyValidator(catalog);

@@ -1,6 +1,10 @@
 spring:
   application:
     name: {{artifactId}}
+{{#logs.bannerOff}}
+  main:
+    banner-mode: "off"
+{{/logs.bannerOff}}
 {{#dep.web}}
 {{^boot.spring61}}
   mvc:
@@ -23,11 +27,26 @@ spring:
 
 server:
   port: ${SERVER_PORT:8080}
-{{#dep.actuator}}
+{{#management.present}}
 
 management:
+{{#management.health}}
   endpoints:
     web:
       exposure:
         include: health
-{{/dep.actuator}}
+{{/management.health}}
+{{#management.otlpOff}}
+  otlp:
+    metrics:
+      export:
+        enabled: false
+{{/management.otlpOff}}
+{{/management.present}}
+{{#logs.nativeJson}}
+
+logging:
+  structured:
+    format:
+      console: logstash
+{{/logs.nativeJson}}

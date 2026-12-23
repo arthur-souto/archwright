@@ -12,7 +12,7 @@ class JavaValidatorTest {
 
     private static final String JAVA_VERSION = "javaVersion";
 
-    private final BootValidator bootValidator = new BootValidator(TestCatalog.standard());
+    private final BootValidator bootValidator = new BootValidator(TestCatalog.standard(), TestClock.fixed());
     private final JavaValidator validator = new JavaValidator();
 
     @Test

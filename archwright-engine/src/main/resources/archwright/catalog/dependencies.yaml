@@ -2,6 +2,7 @@
   label: Spring Web
   description: API REST com Spring MVC e Tomcat.
   group: Web
+  entrypoint: true        # recebe requisições: abre um span a cada uma (BR-037)
 
 - id: validation
   label: Validation
@@ -34,6 +35,12 @@
   label: Actuator
   description: Health checks e métricas de operação.
   group: Operação
+
+- id: logs-json
+  label: Logs JSON + tracing
+  description: Logs em JSON com traceId e spanId em cada linha (Micrometer Tracing; Sleuth no Boot 2.7).
+  group: Operação
+  tracing: true           # sem nenhuma dependência com entrypoint, só gera aviso (BR-037)
 
 - id: lombok
   label: Lombok

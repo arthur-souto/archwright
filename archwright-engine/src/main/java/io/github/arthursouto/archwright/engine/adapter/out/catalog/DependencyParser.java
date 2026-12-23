@@ -30,7 +30,9 @@ final class DependencyParser {
                 orDefault(row.optionalText("description"), ""),
                 orDefault(row.optionalText("group"), ""),
                 implied(row),
-                annotationProcessors(row));
+                annotationProcessors(row),
+                row.flag("entrypoint"),
+                row.flag("tracing"));
     }
 
     private String orDefault(String value, String fallback) {

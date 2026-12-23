@@ -101,7 +101,7 @@ Problemas comuns de uso (pasta de destino inexistente, arquivo já existente, se
 
 ## Para desenvolvedores
 
-Precisa de JDK 25.
+Precisa de JDK 25. O `.sdkmanrc` na raiz fixa o `25.0.1-tem` (Temurin); com o [SDKMAN!](https://sdkman.io) instalado, rode `sdk env install` uma vez e `sdk env` ao entrar na pasta (ou ligue `sdkman_auto_env=true` em `~/.sdkman/etc/config`). Sem isso, o Maven falha com `release version 25 not supported` em JDKs mais antigos.
 
 **Rodar o app a partir do código:**
 

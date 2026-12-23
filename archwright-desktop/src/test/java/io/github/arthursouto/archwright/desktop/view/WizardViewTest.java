@@ -78,7 +78,7 @@ class WizardViewTest {
         historyNode = Preferences.userRoot().node("archwright-test-history-" + UUID.randomUUID());
         history = new ProjectHistory(historyNode, Clock.systemDefaultZone());
         destination = Files.createDirectory(workspace.resolve("out"));
-        engine = ArchwrightEngine.builder().cacheDirectory(workspace.resolve("cache")).offline(true).build();
+        engine = ArchwrightEngine.builder().cacheDirectory(workspace.resolve("cache")).offline(true).clock(java.time.Clock.fixed(java.time.Instant.parse("2026-12-23T12:00:00Z"), java.time.ZoneOffset.UTC)).build();
 
         open(engine.catalog(), engine.generateProject());
     }
@@ -663,7 +663,7 @@ class WizardViewTest {
         goToVersions();
         Fx.run(() -> {
             ComboBox<BootVersionOption> boot = comboBox(0);
-            boot.getSelectionModel().select(boot.getItems().stream().filter(BootVersionOption::legacy).findFirst().orElseThrow());
+            boot.getSelectionModel().select(boot.getItems().stream().filter(option -> option.legacy() && option.line().equals("2.7")).findFirst().orElseThrow());
         });
 
         assertThat(javaVersionsOffered()).contains("8");

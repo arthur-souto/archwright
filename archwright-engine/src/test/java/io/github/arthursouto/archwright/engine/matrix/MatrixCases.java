@@ -17,7 +17,7 @@ final class MatrixCases {
 
     private static final String LEGACY_JAVA = "8";
     private static final String LEGACY_JDK = "21";
-    private static final List<String> EXTRA_DEPENDENCIES = List.of("springdoc", "security");
+    private static final List<String> EXTRA_DEPENDENCIES = List.of("springdoc", "security", "logs-json");
     private static final List<String> EXTRAS = List.of("docker-compose", "github-actions");
 
     private final CatalogQuery catalog;

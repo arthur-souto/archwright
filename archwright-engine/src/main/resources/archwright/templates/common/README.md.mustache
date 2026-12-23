@@ -49,6 +49,35 @@ Para compilar e testar:
 ```shell
 ./mvnw verify
 ```
+{{#logs.enabled}}
+
+## Logs JSON e tracing
+
+Os logs saem no console em JSON, um objeto por linha, com `traceId` e `spanId` quando há um span ativo.
+
+{{#logs.nativeJson}}
+- O formato vem do suporte nativo do Spring Boot: `logging.structured.format.console: logstash` no `application.yaml`.
+{{/logs.nativeJson}}
+{{#logs.logbackXml}}
+- O formato vem do `src/main/resources/logback-spring.xml`, com o `LogstashEncoder` (`logstash-logback-encoder`).
+- O banner do Spring está desligado (`spring.main.banner-mode: "off"`), para toda a saída do console ser JSON. O Spring Boot 3.4 e o 4.x fazem o mesmo por conta própria quando o JSON nativo está ligado.
+{{/logs.logbackXml}}
+{{#logs.sleuth}}
+- O tracing usa o Spring Cloud Sleuth, com o BOM do Spring Cloud em `dependencyManagement`.
+{{/logs.sleuth}}
+{{^logs.sleuth}}
+- O tracing usa o Micrometer Tracing com a ponte OpenTelemetry.
+{{/logs.sleuth}}
+{{#logs.otlpExportOff}}
+- A exportação OTLP de métricas está desligada em `management.otlp.metrics.export.enabled`, para a aplicação não tentar conectar a um collector que não existe. Para enviar métricas, remova essa propriedade e configure o endpoint do collector.
+{{/logs.otlpExportOff}}
+{{#logs.entrypoint}}
+- Os IDs aparecem nos logs emitidos durante uma requisição HTTP.
+{{/logs.entrypoint}}
+{{^logs.entrypoint}}
+- Este projeto não tem nenhuma dependência que receba requisições (como `web`), então os IDs só aparecem nos logs emitidos dentro de um span.
+{{/logs.entrypoint}}
+{{/logs.enabled}}
 {{#fitness.enabled}}
 
 ## Fitness functions

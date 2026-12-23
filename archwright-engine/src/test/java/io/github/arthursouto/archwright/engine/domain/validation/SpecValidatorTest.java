@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class SpecValidatorTest {
 
     private final SpecValidator validator =
-            new SpecValidator(TestCatalog.standard(), ArchitectureStyles.standard(), Kits.standard());
+            new SpecValidator(TestCatalog.standard(), ArchitectureStyles.standard(), Kits.standard(), TestClock.fixed());
 
     @Test
     @DisplayName("ENG-VAL-01 #1 / ENG-VAL-03 #1 / ENG-VAL-04 #1 pedido completo vira ProjectSpec sem avisos")

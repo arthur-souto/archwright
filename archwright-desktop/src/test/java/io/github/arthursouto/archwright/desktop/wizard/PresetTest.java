@@ -41,7 +41,7 @@ class PresetTest {
 
     @Test
     void theBasicKitPresetsCarryTheSameDependenciesAsTheCatalogKit() {
-        ArchwrightEngine engine = ArchwrightEngine.builder().cacheDirectory(workspace).offline(true).build();
+        ArchwrightEngine engine = ArchwrightEngine.builder().cacheDirectory(workspace).offline(true).clock(java.time.Clock.fixed(java.time.Instant.parse("2026-12-23T12:00:00Z"), java.time.ZoneOffset.UTC)).build();
         KitOption basic = engine.catalog().kits().stream().filter(kit -> kit.id().equals("BASIC")).findFirst().orElseThrow();
 
         assertThat(Preset.all().getFirst().dependencies()).containsExactlyElementsOf(basic.dependencies());
@@ -50,7 +50,7 @@ class PresetTest {
 
     @Test
     void everyPresetPointsAtThingsTheEngineKnows() {
-        ArchwrightEngine engine = ArchwrightEngine.builder().cacheDirectory(workspace).offline(true).build();
+        ArchwrightEngine engine = ArchwrightEngine.builder().cacheDirectory(workspace).offline(true).clock(java.time.Clock.fixed(java.time.Instant.parse("2026-12-23T12:00:00Z"), java.time.ZoneOffset.UTC)).build();
         List<String> styles = engine.catalog().architectureStyles().stream().map(ArchitectureStyleOption::id).toList();
         List<String> kits = engine.catalog().kits().stream().map(KitOption::id).toList();
         List<String> dependencies = engine.catalog().dependencies("4.1.2").stream().map(DependencyOption::id).toList();

@@ -27,6 +27,7 @@ import java.util.stream.Collectors;
 public final class ContextBuilder {
 
     private static final DependencyId JPA = new DependencyId("jpa");
+    private static final DependencyId LOGS_JSON = new DependencyId("logs-json");
 
     private final ProfileResolver resolver;
     private final Catalog catalog;
@@ -59,12 +60,45 @@ public final class ContextBuilder {
         context.put("dep", dependencyFlags(spec));
         context.put("extra", extraFlags(spec));
         context.put("fitness", fitness(spec, new TemplateContext(context)));
+        Map<String, Object> logs = logs(spec);
+        context.put("logs", logs);
+        context.put("management", management(spec, logs));
 
         if (spec.dependencies().contains(JPA)) {
             context.put("database", Map.of("name", Names.databaseName(spec.identity().artifactId().value())));
         }
 
         return new TemplateContext(context);
+    }
+
+    /** BR-036: tudo que o template precisa saber sobre a opção de logs JSON + tracing, já decidido pela linha do Boot. */
+    private Map<String, Object> logs(ProjectSpec spec) {
+        BootVersion boot = spec.bootVersion();
+        boolean enabled = spec.dependencies().contains(LOGS_JSON);
+        boolean nativeJson = boot.major() >= 4 || boot.major() == 3 && boot.minor() >= 4;
+        boolean entrypoint = spec.dependencies().stream()
+                .map(catalog::dependency)
+                .flatMap(java.util.Optional::stream)
+                .anyMatch(DependencyDefinition::entrypoint);
+
+        Map<String, Object> logs = new LinkedHashMap<>();
+        logs.put("enabled", enabled);
+        logs.put("nativeJson", enabled && nativeJson);
+        logs.put("logbackXml", enabled && !nativeJson);
+        logs.put("bannerOff", enabled && !nativeJson);
+        logs.put("sleuth", enabled && boot.major() == 2);
+        logs.put("otlpExportOff", enabled && boot.major() >= 4);
+        logs.put("entrypoint", entrypoint);
+
+        return logs;
+    }
+
+    /** Bloco `management` do application.yaml: um só, com tudo que cada opção precisa (YAML não aceita chave repetida). */
+    private Map<String, Object> management(ProjectSpec spec, Map<String, Object> logs) {
+        boolean health = spec.dependencies().contains(new DependencyId("actuator"));
+        boolean otlpOff = (boolean) logs.get("otlpExportOff");
+
+        return Map.of("present", health || otlpOff, "health", health, "otlpOff", otlpOff);
     }
 
     private Map<String, Object> fitness(ProjectSpec spec, TemplateContext flags) {
