@@ -40,9 +40,9 @@
 
 .aw-check input {
   flex: none;
-  width: var(--aw-icon-size);
-  height: var(--aw-icon-size);
-  margin: var(--aw-space-1) 0 0;
+  width: var(--aw-check-size);
+  height: var(--aw-check-size);
+  margin: 0;
   accent-color: var(--aw-color-action);
 }
 
@@ -89,9 +89,9 @@
 
 .aw-choice input {
   flex: none;
-  width: var(--aw-icon-size);
-  height: var(--aw-icon-size);
-  margin: var(--aw-space-1) 0 0;
+  width: var(--aw-check-size);
+  height: var(--aw-check-size);
+  margin: 0;
   accent-color: var(--aw-color-action);
 }
 

@@ -32,6 +32,10 @@ export async function expectNoAccessibilityViolations(page: Page): Promise<void>
     document.getAnimations().every((animation) => animation.playState !== 'running'),
   );
 
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+  });
+
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();

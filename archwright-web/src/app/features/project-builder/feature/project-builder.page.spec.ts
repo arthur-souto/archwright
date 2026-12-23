@@ -45,24 +45,27 @@ describe('ProjectBuilderPage: regras de arquitetura', () => {
       'lombok',
     ]);
 
-    expect(details).not.toBeNull();
-    expect(details?.open).toBe(false);
-    expect(details?.querySelector('summary')?.textContent?.trim()).toBe(
+    if (details === null) {
+      throw new Error('A lista de regras não foi renderizada.');
+    }
+
+    expect(details.open).toBe(false);
+    expect(details.querySelector('summary')?.textContent.trim()).toBe(
       `Ver as ${String(expected)} regras`,
     );
-    expect(details?.querySelectorAll('li')).toHaveLength(expected);
+    expect(details.querySelectorAll('li')).toHaveLength(expected);
   });
 
   it('o total acompanha as dependências escolhidas', () => {
     const { root, detect } = render();
-    const before = root.querySelector('details.rules summary')?.textContent?.trim();
+    const before = root.querySelector('details.rules summary')?.textContent.trim();
     const jpa = Array.from(root.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')).find(
-      (input) => input.closest('label')?.textContent?.includes('JPA + PostgreSQL'),
+      (input) => input.closest('label')?.textContent.includes('JPA + PostgreSQL'),
     );
 
     jpa?.click();
     detect();
-    const after = root.querySelector('details.rules summary')?.textContent?.trim();
+    const after = root.querySelector('details.rules summary')?.textContent.trim();
 
     expect(after).not.toBe(before);
     expect(after).toBe(

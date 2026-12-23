@@ -182,8 +182,8 @@ test.describe('Regras no formulário', () => {
   test('recolhidas por padrão, com o total real, e abrem com o teclado', async ({ page }) => {
     await mockProjectApi(page);
     await openBuilder(page);
-    const summary = page.getByText(/^Ver as \d+ regras$/);
-    const total = Number(/\d+/.exec((await summary.textContent()) ?? '')?.[0]);
+    const summary = page.locator('details.rules > summary');
+    const total = Number(/\d+/.exec(((await summary.textContent()) ?? '').trim())?.[0]);
 
     expect(total).toBeGreaterThan(10);
     await expect(page.getByText('FF-LAY-01')).toBeHidden();
@@ -201,13 +201,14 @@ test.describe('Regras no formulário', () => {
   }) => {
     await mockProjectApi(page);
     await openBuilder(page);
-    const before = await page.getByText(/^Ver as \d+ regras$/).textContent();
+    const summary = page.locator('details.rules > summary');
+    const before = ((await summary.textContent()) ?? '').trim();
 
     await page.getByRole('radio', { name: /Nenhuma/ }).check();
-    await expect(page.getByText(/^Ver as \d+ regras$/)).not.toHaveText(before ?? '');
+    await expect(summary).not.toHaveText(before);
 
     await page.getByRole('checkbox', { name: /Gerar fitness functions/ }).uncheck();
-    await expect(page.getByText(/^Ver as \d+ regras$/)).toHaveCount(0);
+    await expect(summary).toHaveCount(0);
   });
 });
 
