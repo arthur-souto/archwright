@@ -61,4 +61,13 @@ test.describe('Build de produção com os cabeçalhos do vercel.json', () => {
     expect(index.headers()['cache-control']).toBeUndefined();
     expect((await request.get('/theme-init.js')).headers()['cache-control']).toBeUndefined();
   });
+
+  test('robots.txt é um arquivo de verdade, e não o index.html do fallback', async ({
+    request,
+  }) => {
+    const response = await request.get('/robots.txt');
+
+    expect(response.status()).toBe(200);
+    expect(await response.text()).toContain('User-agent: *');
+  });
 });

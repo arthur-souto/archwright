@@ -1,6 +1,7 @@
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
 import { extname, join, normalize } from 'node:path';
+import { brotliCompressSync, gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { match } from 'path-to-regexp';
 
@@ -9,6 +10,26 @@ const dist = join(root, 'dist/archwright-web/browser');
 const config = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'));
 const port = Number(process.argv[2] ?? 4310);
 const apiTarget = new URL(process.env['API_TARGET'] ?? 'http://localhost:8080');
+
+const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.svg', '.json']);
+const compressed = new Map();
+
+function encode(file, accepted) {
+  const encoding = accepted.includes('br') ? 'br' : accepted.includes('gzip') ? 'gzip' : null;
+
+  if (encoding === null || !COMPRESSIBLE.has(extname(file))) {
+    return null;
+  }
+
+  const key = `${encoding}:${file}`;
+
+  if (!compressed.has(key)) {
+    const raw = readFileSync(file);
+    compressed.set(key, encoding === 'br' ? brotliCompressSync(raw) : gzipSync(raw));
+  }
+
+  return { encoding, body: compressed.get(key) };
+}
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -78,11 +99,21 @@ createServer((request, response) => {
   }
 
   const served = file ?? join(dist, 'index.html');
-  response.writeHead(200, {
+  const headers = {
     'Content-Type': TYPES[extname(served)] ?? 'application/octet-stream',
+    Vary: 'Accept-Encoding',
     ...headersFor(path),
-  });
-  createReadStream(served).pipe(response);
+  };
+  const packed = encode(served, String(request.headers['accept-encoding'] ?? ''));
+
+  if (packed === null) {
+    response.writeHead(200, headers);
+    createReadStream(served).pipe(response);
+    return;
+  }
+
+  response.writeHead(200, { ...headers, 'Content-Encoding': packed.encoding });
+  response.end(packed.body);
 }).listen(port, () => {
   console.log(`dist em http://localhost:${String(port)}`);
 });
