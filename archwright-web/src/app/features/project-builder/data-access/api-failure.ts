@@ -39,8 +39,12 @@ export function failureFrom(status: number, retryAfter: string | null, body: unk
     return { kind: 'too-large' };
   }
 
-  if (status === 503) {
+  if (status === 503 && code === 'BUSY') {
     return { kind: 'busy', retryAfterSeconds: retryAfterSeconds(retryAfter) };
+  }
+
+  if (status === 502 || status === 503 || status === 504) {
+    return { kind: 'starting' };
   }
 
   return { kind: 'server' };

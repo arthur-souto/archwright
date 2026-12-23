@@ -374,12 +374,17 @@
     >
       <aside aria-label="Prévia do projeto">
         <aw-panel heading="Prévia">
-          <aw-preview-panel [state]="store.preview()" (retry)="store.retryPreview()" />
+          <aw-preview-panel
+            [state]="store.preview()"
+            [preparing]="store.preparing()"
+            (retry)="store.retryPreview()"
+          />
           @if (!layout.mobile()) {
             <aw-generate-bar
               awPanelFooter
               formId="project-form"
               [generating]="store.generating()"
+              [preparing]="store.preparing()"
               [errorCount]="visibleErrorCount()"
               [failureText]="generateFailureText()"
               [generated]="store.generated()"
@@ -398,6 +403,7 @@
     [floating]="true"
     formId="project-form"
     [generating]="store.generating()"
+    [preparing]="store.preparing()"
     [errorCount]="visibleErrorCount()"
     [failureText]="generateFailureText()"
     [generated]="store.generated()"

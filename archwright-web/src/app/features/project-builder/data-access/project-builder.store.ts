@@ -151,6 +151,7 @@ export class ProjectBuilderStore {
   );
 
   readonly preview = this.previewState.asReadonly();
+  readonly preparing = this.api.preparing;
   readonly generating = this.generatingState.asReadonly();
   readonly generated = this.generatedState.asReadonly();
   readonly generateFailure = this.generateFailureState.asReadonly();

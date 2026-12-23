@@ -91,3 +91,23 @@ describe('GenerateBarComponent', () => {
     );
   });
 });
+
+describe('GenerateBarComponent com o gerador iniciando', () => {
+  it('gerando sem preparo mostra a mensagem comum, e com preparo avisa do 1 minuto', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(GenerateBarComponent);
+    fixture.componentRef.setInput('formId', 'f');
+    fixture.componentRef.setInput('generating', true);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(root.textContent).toContain('Gerando o projeto...');
+    expect(root.textContent).not.toContain('Preparando o gerador');
+
+    fixture.componentRef.setInput('preparing', true);
+    fixture.detectChanges();
+
+    expect(root.textContent).toContain('Preparando o gerador... isso leva cerca de 1 minuto.');
+    expect(root.textContent).not.toContain('Gerando o projeto...');
+  });
+});

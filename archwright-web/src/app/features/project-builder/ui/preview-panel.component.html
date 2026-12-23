@@ -26,7 +26,7 @@
   @if (loading()) {
     <p class="updating">
       <aw-icon name="arrow-clockwise" size="sm" class="spin" />
-      Atualizando a prévia...
+      {{ preparing() ? 'Preparando o gerador...' : 'Atualizando a prévia...' }}
     </p>
   }
 </div>

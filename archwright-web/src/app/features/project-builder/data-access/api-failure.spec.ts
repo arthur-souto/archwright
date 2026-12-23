@@ -29,7 +29,23 @@ describe('failureFrom', () => {
     expect(failureFrom(413, null, { code: 'BODY_TOO_LARGE' })).toEqual({ kind: 'too-large' });
     expect(failureFrom(503, '7', { code: 'BUSY' })).toEqual({ kind: 'busy', retryAfterSeconds: 7 });
     expect(failureFrom(500, null, { code: 'INTERNAL_ERROR' })).toEqual({ kind: 'server' });
+    expect(failureFrom(400, null, null)).toEqual({ kind: 'server' });
     expect(failureFrom(400, null, 'texto')).toEqual({ kind: 'server' });
+  });
+});
+
+describe('failureFrom com a API iniciando', () => {
+  it('502, 504 e 503 sem BUSY indicam que o gerador está iniciando', () => {
+    expect(failureFrom(502, null, null)).toEqual({ kind: 'starting' });
+    expect(failureFrom(504, null, '<html>timeout</html>')).toEqual({ kind: 'starting' });
+    expect(failureFrom(503, '5', null)).toEqual({ kind: 'starting' });
+    expect(failureFrom(503, '5', { code: 'OUTRO' })).toEqual({ kind: 'starting' });
+  });
+
+  it('503 com BUSY continua sendo ocupado, e 500 não é início', () => {
+    expect(failureFrom(503, '2', { code: 'BUSY' })).toEqual({ kind: 'busy', retryAfterSeconds: 2 });
+    expect(failureFrom(500, null, null)).toEqual({ kind: 'server' });
+    expect(failureFrom(501, null, null)).toEqual({ kind: 'server' });
   });
 });
 

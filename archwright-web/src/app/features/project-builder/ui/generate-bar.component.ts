@@ -18,6 +18,7 @@ export type GenerateBarState = 'idle' | 'generating' | 'errors' | 'failed' | 'do
 export class GenerateBarComponent {
   readonly formId = input.required<string>();
   readonly generating = input(false);
+  readonly preparing = input(false);
   readonly errorCount = input(0);
   readonly failureText = input('');
   readonly generated = input<GeneratedSummary | null>(null);

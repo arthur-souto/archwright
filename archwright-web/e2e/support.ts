@@ -53,6 +53,7 @@ export interface ProjectApiMock {
   readonly previewBodies: unknown[];
   readonly generateBodies: unknown[];
   previewCalls(): number;
+  generateCalls(): number;
 }
 
 export interface ProjectApiOptions {
@@ -60,6 +61,7 @@ export interface ProjectApiOptions {
   readonly previewDelayMs?: number;
   readonly generateDelayMs?: number;
   readonly generateStatus?: number;
+  readonly generateStatuses?: readonly number[];
   readonly generateBody?: unknown;
 }
 
@@ -70,6 +72,7 @@ export async function mockProjectApi(
   const previewBodies: unknown[] = [];
   const generateBodies: unknown[] = [];
   let previewCalls = 0;
+  let generateCalls = 0;
 
   await page.route('**/api/projects/preview', async (route) => {
     const status = options.previewStatuses?.[previewCalls] ?? 200;
@@ -78,6 +81,15 @@ export async function mockProjectApi(
 
     if (options.previewDelayMs) {
       await new Promise((resolve) => setTimeout(resolve, options.previewDelayMs));
+    }
+
+    if (status === 502 || status === 504 || status === 5030) {
+      await route.fulfill({
+        status: status === 5030 ? 503 : status,
+        contentType: 'text/html',
+        body: '<html><body>Service starting</body></html>',
+      });
+      return;
     }
 
     if (status === 503) {
@@ -104,7 +116,17 @@ export async function mockProjectApi(
       await new Promise((resolve) => setTimeout(resolve, options.generateDelayMs));
     }
 
-    const status = options.generateStatus ?? 200;
+    const status = options.generateStatuses?.[generateCalls] ?? options.generateStatus ?? 200;
+    generateCalls += 1;
+
+    if (status === 502 || status === 504) {
+      await route.fulfill({
+        status,
+        contentType: 'text/html',
+        body: '<html><body>Service starting</body></html>',
+      });
+      return;
+    }
 
     if (status !== 200) {
       await route.fulfill({
@@ -125,7 +147,12 @@ export async function mockProjectApi(
     });
   });
 
-  return { previewBodies, generateBodies, previewCalls: () => previewCalls };
+  return {
+    previewBodies,
+    generateBodies,
+    previewCalls: () => previewCalls,
+    generateCalls: () => generateCalls,
+  };
 }
 
 export async function fillRequired(page: Page): Promise<void> {

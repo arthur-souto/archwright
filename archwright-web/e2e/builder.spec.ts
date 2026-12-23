@@ -178,6 +178,91 @@ test.describe('Barra de geração', () => {
   });
 });
 
+test.describe('API iniciando', () => {
+  test('na prévia, 504 e 502 mostram "Preparando o gerador..." e depois entregam o resultado', async ({
+    page,
+  }) => {
+    await page.clock.install();
+    const api = await mockProjectApi(page, { previewStatuses: [504, 502, 200] });
+    await openBuilder(page);
+    await fillRequired(page);
+    await showPreview(page);
+    await page.clock.runFor(500);
+
+    await expect(page.getByText('Preparando o gerador...')).toBeVisible();
+    await expect(page.getByText('Não foi possível atualizar a prévia')).toHaveCount(0);
+
+    await page.clock.runFor(5000);
+    await page.clock.runFor(5000);
+
+    await expect(page.getByText(/Prévia: \d+ arquivos/)).toBeVisible();
+    await expect(page.getByText('Preparando o gerador...')).toHaveCount(0);
+    expect(api.previewCalls()).toBeGreaterThanOrEqual(3);
+  });
+
+  test('503 sem BUSY também é tratado como início, e não como erro', async ({ page }) => {
+    await page.clock.install();
+    await mockProjectApi(page, { previewStatuses: [5030, 200] });
+    await openBuilder(page);
+    await fillRequired(page);
+    await showPreview(page);
+    await page.clock.runFor(500);
+
+    await expect(page.getByText('Preparando o gerador...')).toBeVisible();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+
+    await page.clock.runFor(5000);
+    await expect(page.getByText(/Prévia: \d+ arquivos/)).toBeVisible();
+  });
+
+  test('ao gerar, a barra avisa que o gerador está preparando e baixa o ZIP quando ele responde', async ({
+    page,
+  }) => {
+    await page.clock.install();
+    const api = await mockProjectApi(page, { generateStatuses: [504, 200] });
+    await openBuilder(page);
+    await fillRequired(page);
+    await page.clock.runFor(1000);
+    const download = page.waitForEvent('download');
+
+    await page.getByRole('button', { name: 'Gerar projeto' }).click();
+    await page.clock.runFor(500);
+
+    await expect(
+      page.getByText(/Preparando o gerador\.\.\. isso leva cerca de 1 minuto/),
+    ).toBeVisible();
+    await expect(page.getByText('Não foi possível gerar.')).toHaveCount(0);
+
+    await page.clock.runFor(5000);
+
+    expect((await download).suggestedFilename()).toBe('pedido-api.zip');
+    await expect(page.getByText('Projeto gerado', { exact: true })).toBeVisible();
+    expect(api.generateCalls()).toBe(2);
+  });
+
+  test('depois de 2 minutos sem resposta, mostra o erro e permite tentar de novo', async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await mockProjectApi(page, { generateStatus: 504 });
+    await openBuilder(page);
+    await fillRequired(page);
+    await page.clock.runFor(1000);
+
+    await page.getByRole('button', { name: 'Gerar projeto' }).click();
+    await page.clock.runFor(500);
+    await expect(page.getByText(/Preparando o gerador/)).toBeVisible();
+
+    for (let second = 0; second < 25; second++) {
+      await page.clock.runFor(5000);
+    }
+
+    await expect(page.getByText('Não foi possível gerar.')).toBeVisible();
+    await expect(page.getByText(/não ficou pronto em 2 minutos/)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Tentar de novo' })).toBeVisible();
+  });
+});
+
 test.describe('Textos do site', () => {
   test('a descrição da página fala da prévia conforme o layout', async ({ page, isMobile }) => {
     await mockProjectApi(page);

@@ -38,6 +38,7 @@ export class PreviewPanelComponent {
   private readonly messages = inject(Messages);
 
   readonly state = input.required<PreviewState>();
+  readonly preparing = input(false);
   readonly retry = output();
 
   protected readonly selectedTab = signal('estrutura');

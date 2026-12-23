@@ -61,6 +61,8 @@ export type ApiFailure =
   | { readonly kind: 'invalid-json' }
   | { readonly kind: 'too-large' }
   | { readonly kind: 'busy'; readonly retryAfterSeconds: number }
+  | { readonly kind: 'starting' }
+  | { readonly kind: 'unavailable' }
   | { readonly kind: 'server' }
   | { readonly kind: 'network' };
 

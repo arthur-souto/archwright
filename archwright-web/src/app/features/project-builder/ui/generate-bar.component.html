@@ -1,7 +1,13 @@
 <div class="status" role="status" aria-live="polite">
   @switch (state()) {
     @case ('generating') {
-      <span class="text">Gerando o projeto...</span>
+      <span class="text">
+        @if (preparing()) {
+          Preparando o gerador... isso leva cerca de 1 minuto.
+        } @else {
+          Gerando o projeto...
+        }
+      </span>
     }
     @case ('failed') {
       <span class="text danger">

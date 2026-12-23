@@ -4,7 +4,12 @@ import { TestBed } from '@angular/core/testing';
 import type { Observable } from 'rxjs';
 import type { ProjectRequest } from '../domain/api.model';
 import { ApiError } from './api-failure';
-import { MAX_BUSY_RETRIES, ProjectApi } from './project-api.service';
+import {
+  MAX_BUSY_RETRIES,
+  ProjectApi,
+  STARTING_BUDGET_MS,
+  STARTING_RETRY_MS,
+} from './project-api.service';
 
 const REQUEST: ProjectRequest = {
   artifactId: 'pedido-api',
@@ -194,17 +199,147 @@ describe('ProjectApi', () => {
     });
   });
 
-  it('a geração também tenta de novo no 503', () => {
+  it('a geração também tenta de novo no 503 ocupado', async () => {
     const result = capture(api.generate(REQUEST));
 
-    http.expectOne('/api/projects/generate').flush(new Blob(['{}']), {
+    http.expectOne('/api/projects/generate').flush(new Blob([JSON.stringify({ code: 'BUSY' })]), {
       status: 503,
       statusText: 'Busy',
       headers: { 'Retry-After': '1' },
     });
-    vi.advanceTimersByTime(1000);
+    await vi.advanceTimersByTimeAsync(1000);
     http.expectOne('/api/projects/generate').flush(new Blob(['zip']));
 
     expect(result.values).toHaveLength(1);
+  });
+
+  describe('API iniciando', () => {
+    const STARTING_CASES: readonly [number, string][] = [
+      [502, 'Bad Gateway'],
+      [503, 'Service Unavailable'],
+      [504, 'Gateway Timeout'],
+    ];
+
+    for (const [status, statusText] of STARTING_CASES) {
+      it(`${String(status)} sem BUSY marca o gerador como em preparo e tenta de novo`, () => {
+        const result = capture(api.preview(REQUEST));
+        expect(api.preparing()).toBe(false);
+
+        http.expectOne('/api/projects/preview').flush('<html></html>', { status, statusText });
+        expect(api.preparing()).toBe(true);
+        http.expectNone('/api/projects/preview');
+
+        vi.advanceTimersByTime(STARTING_RETRY_MS - 1);
+        http.expectNone('/api/projects/preview');
+        vi.advanceTimersByTime(1);
+        http.expectOne('/api/projects/preview').flush(PREVIEW);
+
+        expect(result.values).toEqual([PREVIEW]);
+        expect(result.error()).toBeNull();
+        expect(api.preparing()).toBe(false);
+      });
+    }
+
+    it('continua tentando por 2 minutos e então desiste com "unavailable"', () => {
+      const result = capture(api.preview(REQUEST));
+      let attempts = 0;
+
+      for (;;) {
+        const pending = http.match('/api/projects/preview');
+
+        if (pending.length === 0) {
+          break;
+        }
+
+        attempts += 1;
+        pending[0]?.flush('', { status: 504, statusText: 'Gateway Timeout' });
+        vi.advanceTimersByTime(STARTING_RETRY_MS);
+      }
+
+      expect(attempts).toBe(STARTING_BUDGET_MS / STARTING_RETRY_MS + 1);
+      expect(result.values).toEqual([]);
+      expect(result.error()?.failure).toEqual({ kind: 'unavailable' });
+      expect(api.preparing()).toBe(false);
+    });
+
+    it('o prazo conta desde o início do pedido, inclusive o tempo que a requisição levou', () => {
+      const result = capture(api.preview(REQUEST));
+
+      vi.advanceTimersByTime(STARTING_BUDGET_MS - 1000);
+      http.expectOne('/api/projects/preview').flush('', { status: 504, statusText: 'Timeout' });
+      vi.advanceTimersByTime(STARTING_RETRY_MS);
+
+      http.expectNone('/api/projects/preview');
+      expect(result.error()?.failure).toEqual({ kind: 'unavailable' });
+    });
+
+    it('a geração lê o erro em blob, espera o gerador e entrega o ZIP', async () => {
+      const result = capture(api.generate(REQUEST));
+
+      http
+        .expectOne('/api/projects/generate')
+        .flush(new Blob(['<html></html>']), { status: 502, statusText: 'Bad Gateway' });
+      await vi.advanceTimersByTimeAsync(0);
+      expect(api.preparing()).toBe(true);
+
+      await vi.advanceTimersByTimeAsync(STARTING_RETRY_MS);
+      http.expectOne('/api/projects/generate').flush(new Blob(['zip']));
+
+      expect(result.values).toHaveLength(1);
+      expect(api.preparing()).toBe(false);
+    });
+
+    it('cancelar o pedido (como a troca de prévia) limpa o estado de preparo', () => {
+      const subscription = api.preview(REQUEST).subscribe();
+
+      http.expectOne('/api/projects/preview').flush('', { status: 504, statusText: 'Timeout' });
+      expect(api.preparing()).toBe(true);
+
+      subscription.unsubscribe();
+
+      expect(api.preparing()).toBe(false);
+    });
+
+    it('dois pedidos em preparo mantêm o estado até o último terminar', () => {
+      const first = api.preview(REQUEST).subscribe();
+      const second = api.preview({ ...REQUEST, artifactId: 'outro' }).subscribe();
+
+      for (const pending of http.match('/api/projects/preview')) {
+        pending.flush('', { status: 504, statusText: 'Timeout' });
+      }
+
+      expect(api.preparing()).toBe(true);
+      first.unsubscribe();
+      expect(api.preparing()).toBe(true);
+      second.unsubscribe();
+      expect(api.preparing()).toBe(false);
+    });
+
+    it('500 não é início: falha na hora, sem tentar de novo', () => {
+      const result = capture(api.preview(REQUEST));
+
+      http.expectOne('/api/projects/preview').flush('', { status: 500, statusText: 'Erro' });
+
+      http.expectNone('/api/projects/preview');
+      expect(result.error()?.failure).toEqual({ kind: 'server' });
+      expect(api.preparing()).toBe(false);
+    });
+
+    it('o 503 ocupado e o gerador iniciando não gastam o mesmo contador', () => {
+      const result = capture(api.preview(REQUEST));
+
+      http
+        .expectOne('/api/projects/preview')
+        .flush(
+          { code: 'BUSY' },
+          { status: 503, statusText: 'Busy', headers: { 'Retry-After': '1' } },
+        );
+      vi.advanceTimersByTime(1000);
+      http.expectOne('/api/projects/preview').flush('', { status: 504, statusText: 'Timeout' });
+      vi.advanceTimersByTime(STARTING_RETRY_MS);
+      http.expectOne('/api/projects/preview').flush(PREVIEW);
+
+      expect(result.values).toEqual([PREVIEW]);
+    });
   });
 });
