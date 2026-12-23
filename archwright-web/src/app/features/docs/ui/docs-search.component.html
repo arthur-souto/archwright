@@ -1,0 +1,34 @@
+<aw-field label="Buscar na documentação" [controlId]="idPrefix() + '-search'">
+  <input
+    class="aw-input"
+    type="search"
+    autocomplete="off"
+    placeholder="Ex.: banner, traceId, ArchUnit"
+    [id]="idPrefix() + '-search'"
+    [value]="query()"
+    (input)="update($event)"
+    (keydown.escape)="clear()"
+  />
+</aw-field>
+<p class="status" role="status">{{ searching() ? summary() : '' }}</p>
+@if (searching() && hits().length > 0) {
+  <ul class="results" [attr.aria-label]="'Resultados da busca'">
+    @for (hit of hits(); track $index) {
+      <li>
+        <a
+          [routerLink]="['/docs', hit.slug]"
+          [fragment]="hit.anchor ?? undefined"
+          (click)="clear()"
+        >
+          <span class="where">
+            {{ hit.pageTitle }}
+            @if (hit.heading) {
+              <span class="section">{{ hit.heading }}</span>
+            }
+          </span>
+          <span class="snippet">{{ hit.snippet }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+}

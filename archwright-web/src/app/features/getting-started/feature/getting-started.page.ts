@@ -1,12 +1,15 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { EmptyStateComponent } from '@shared/ui/empty-state/empty-state.component';
+import { RouterLink } from '@angular/router';
+import { AlertComponent } from '@shared/ui/alert/alert.component';
+import { ButtonComponent } from '@shared/ui/button/button.component';
+import { CodeBlockComponent } from '@shared/ui/code-block/code-block.component';
 import { PageHeaderComponent } from '@shared/ui/page-header/page-header.component';
-import { PanelComponent } from '@shared/ui/panel/panel.component';
 
 @Component({
   selector: 'aw-getting-started-page',
-  imports: [EmptyStateComponent, PageHeaderComponent, PanelComponent],
+  imports: [AlertComponent, ButtonComponent, CodeBlockComponent, PageHeaderComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './getting-started.page.html',
+  styleUrl: './getting-started.page.css',
 })
 export class GettingStartedPage {}

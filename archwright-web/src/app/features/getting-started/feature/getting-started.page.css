@@ -1,0 +1,111 @@
+.layout {
+  display: grid;
+  margin-top: var(--aw-space-6);
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  gap: var(--aw-space-8);
+  align-items: start;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aw-space-8);
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+}
+
+.steps > li {
+  position: relative;
+  min-width: 0;
+  padding-left: calc(var(--aw-control-height-lg) + var(--aw-space-4));
+  counter-increment: step;
+}
+
+.steps > li::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: var(--aw-control-height-lg);
+  height: var(--aw-control-height-lg);
+  border-radius: var(--aw-radius-full);
+  background: var(--aw-color-action);
+  color: var(--aw-color-text-on-action);
+  font-weight: var(--aw-font-weight-semibold);
+  content: counter(step);
+}
+
+h2 {
+  display: flex;
+  align-items: center;
+  min-height: var(--aw-control-height-lg);
+  margin: 0 0 var(--aw-space-2);
+  font-size: var(--aw-font-size-xl);
+}
+
+p {
+  max-width: 44rem;
+  margin: 0 0 var(--aw-space-3);
+  line-height: var(--aw-line-height-normal);
+}
+
+aw-code-block,
+aw-alert {
+  display: block;
+  margin: 0 0 var(--aw-space-3);
+}
+
+code {
+  padding: 0.1rem var(--aw-space-1);
+  border-radius: var(--aw-radius-sm);
+  background: var(--aw-color-bg-inset);
+  font-family: var(--aw-font-family-mono);
+  font-size: var(--aw-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+a:not([awButton]) {
+  color: var(--aw-color-text-link);
+}
+
+.help {
+  position: sticky;
+  top: calc(var(--aw-topbar-height) + var(--aw-space-4));
+  padding: var(--aw-space-4);
+  border: var(--aw-border-width-thin) solid var(--aw-color-border-default);
+  border-radius: var(--aw-radius-lg);
+  background: var(--aw-color-bg-surface);
+}
+
+.help h2 {
+  min-height: 0;
+  font-size: var(--aw-font-size-lg);
+}
+
+dl {
+  margin: 0 0 var(--aw-space-3);
+}
+
+dt {
+  margin-top: var(--aw-space-3);
+  font-weight: var(--aw-font-weight-semibold);
+}
+
+dd {
+  margin: var(--aw-space-1) 0 0;
+  color: var(--aw-color-text-muted);
+  font-size: var(--aw-font-size-sm);
+}
+
+@media (width <= 64rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .help {
+    position: static;
+  }
+}

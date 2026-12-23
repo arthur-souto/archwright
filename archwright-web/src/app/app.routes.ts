@@ -1,4 +1,9 @@
-import type { Routes } from '@angular/router';
+import type { ActivatedRouteSnapshot, Routes } from '@angular/router';
+async function docTitle(route: ActivatedRouteSnapshot): Promise<string> {
+  const { findDocPage } = await import('@features/docs/domain/docs-content');
+
+  return findDocPage(route.paramMap.get('pagina'))?.title ?? 'Página não encontrada';
+}
 
 export const routes: Routes = [
   {
@@ -35,10 +40,23 @@ export const routes: Routes = [
   },
   {
     path: 'docs',
-    title: 'Documentação',
     data: { crumb: 'Documentação' },
-    loadComponent: () =>
-      import('@features/docs/feature/docs.page').then((module) => module.DocsPage),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        title: 'Documentação',
+        loadComponent: () =>
+          import('@features/docs/feature/docs.page').then((module) => module.DocsPage),
+      },
+      {
+        path: ':pagina',
+        title: docTitle,
+        resolve: { crumb: docTitle },
+        loadComponent: () =>
+          import('@features/docs/feature/doc.page').then((module) => module.DocPage),
+      },
+    ],
   },
   {
     path: 'sobre',

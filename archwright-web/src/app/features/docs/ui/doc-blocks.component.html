@@ -1,0 +1,161 @@
+@for (block of blocks(); track $index) {
+  @switch (block.kind) {
+    @case ('heading') {
+      <h2 [id]="block.id">
+        {{ block.text }}
+        <a
+          class="anchor"
+          [routerLink]="[]"
+          [fragment]="block.id"
+          [attr.aria-label]="'Link para a seção ' + block.text"
+          >#</a
+        >
+      </h2>
+    }
+    @case ('paragraph') {
+      <p><aw-doc-inline [text]="block.text" /></p>
+    }
+    @case ('list') {
+      @if (block.ordered) {
+        <ol>
+          @for (item of block.items; track $index) {
+            <li><aw-doc-inline [text]="item" /></li>
+          }
+        </ol>
+      } @else {
+        <ul>
+          @for (item of block.items; track $index) {
+            <li><aw-doc-inline [text]="item" /></li>
+          }
+        </ul>
+      }
+    }
+    @case ('code') {
+      <aw-code-block [code]="block.code" [label]="block.label" />
+    }
+    @case ('note') {
+      <aw-alert [tone]="block.tone"><aw-doc-inline [text]="block.text" /></aw-alert>
+    }
+    @case ('table') {
+      <div class="table-scroll" tabindex="0" role="region" [attr.aria-label]="block.caption">
+        <table>
+          <caption class="aw-sr-only">
+            {{
+              block.caption
+            }}
+          </caption>
+          <thead>
+            <tr>
+              @for (cell of block.head; track $index) {
+                <th scope="col">{{ cell }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of block.rows; track $index) {
+              <tr>
+                @for (cell of row; track $index) {
+                  <td><aw-doc-inline [text]="cell" /></td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    @case ('rules') {
+      <div
+        class="table-scroll"
+        tabindex="0"
+        role="region"
+        aria-label="Regras de arquitetura geradas"
+      >
+        <table>
+          <caption class="aw-sr-only">
+            Regras de arquitetura geradas
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Id</th>
+              <th scope="col">Regra</th>
+              <th scope="col">Entra quando</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (rule of rules(); track rule.id) {
+              <tr>
+                <td>
+                  <code>{{ rule.id }}</code>
+                </td>
+                <td>{{ rule.description }}</td>
+                <td>{{ rule.when }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    @case ('dependencies') {
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Dependências do catálogo">
+        <table>
+          <caption class="aw-sr-only">
+            Dependências do catálogo
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Dependência</th>
+              <th scope="col">O que faz</th>
+              <th scope="col">Inclui</th>
+              <th scope="col">Linhas do Spring Boot</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (dependency of dependencies(); track dependency.id) {
+              <tr>
+                <td>
+                  <strong>{{ dependency.label }}</strong>
+                  <span class="muted">{{ dependency.group }}</span>
+                </td>
+                <td>{{ dependency.description }}</td>
+                <td>{{ dependency.implies || '-' }}</td>
+                <td>{{ dependency.lines }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    @case ('bootLines') {
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Linhas do Spring Boot">
+        <table>
+          <caption class="aw-sr-only">
+            Linhas do Spring Boot
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Linha</th>
+              <th scope="col">Versão mais nova</th>
+              <th scope="col">Java</th>
+              <th scope="col">Suporte gratuito até</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of bootLines(); track line.line) {
+              <tr>
+                <td>{{ line.line }}</td>
+                <td>{{ line.latest }}</td>
+                <td>{{ line.java }}</td>
+                <td>
+                  {{ line.supportEnd }}
+                  @if (line.ended) {
+                    <aw-badge tone="warning">fora de suporte</aw-badge>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+}

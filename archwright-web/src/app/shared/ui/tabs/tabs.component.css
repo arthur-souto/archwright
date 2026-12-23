@@ -8,10 +8,10 @@
   overflow-x: auto;
   border-bottom: var(--aw-border-width-thin) solid var(--aw-color-border-default);
   background:
-    linear-gradient(to right, var(--aw-tabs-bg) 30%, transparent) left
-      center / 2rem 100% no-repeat local,
-    linear-gradient(to left, var(--aw-tabs-bg) 30%, transparent) right
-      center / 2rem 100% no-repeat local,
+    linear-gradient(to right, var(--aw-tabs-bg) 30%, transparent) left center / 2rem 100% no-repeat
+      local,
+    linear-gradient(to left, var(--aw-tabs-bg) 30%, transparent) right center / 2rem 100% no-repeat
+      local,
     linear-gradient(to right, var(--aw-color-border-default), transparent) left center / 0.75rem
       100% no-repeat scroll,
     linear-gradient(to left, var(--aw-color-border-default), transparent) right center / 0.75rem

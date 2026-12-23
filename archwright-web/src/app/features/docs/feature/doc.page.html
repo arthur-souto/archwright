@@ -1,0 +1,79 @@
+@if (page(); as current) {
+  <aw-page-header [heading]="current.title" [description]="current.summary" />
+
+  <div class="layout">
+    <aside class="menu" aria-label="Menu da documentação">
+      <details class="mobile-toggle">
+        <summary>Páginas da documentação</summary>
+        <ul>
+          @for (item of pages; track item.slug) {
+            <li>
+              <a
+                [routerLink]="['/docs', item.slug]"
+                routerLinkActive="active"
+                ariaCurrentWhenActive="page"
+                >{{ item.title }}</a
+              >
+            </li>
+          }
+        </ul>
+      </details>
+      <nav class="desktop-menu" aria-label="Páginas da documentação">
+        <ul>
+          @for (item of pages; track item.slug) {
+            <li>
+              <a
+                [routerLink]="['/docs', item.slug]"
+                routerLinkActive="active"
+                ariaCurrentWhenActive="page"
+                >{{ item.title }}</a
+              >
+            </li>
+          }
+        </ul>
+      </nav>
+      <aw-docs-search idPrefix="docs-page" />
+    </aside>
+
+    <article class="content">
+      <aw-doc-blocks [blocks]="current.blocks" />
+
+      <nav class="neighbors" aria-label="Navegação entre páginas">
+        @if (neighbors().previous; as previous) {
+          <a class="previous" [routerLink]="['/docs', previous.slug]">
+            <span class="hint">Anterior</span>
+            <span>{{ previous.title }}</span>
+          </a>
+        }
+        @if (neighbors().next; as next) {
+          <a class="next" [routerLink]="['/docs', next.slug]">
+            <span class="hint">Próxima</span>
+            <span>{{ next.title }}</span>
+          </a>
+        }
+      </nav>
+    </article>
+
+    @if (headings().length > 0) {
+      <nav class="toc" aria-label="Nesta página">
+        <h2>Nesta página</h2>
+        <ul>
+          @for (heading of headings(); track heading.id) {
+            <li>
+              <a [routerLink]="[]" [fragment]="heading.id">{{ heading.text }}</a>
+            </li>
+          }
+        </ul>
+      </nav>
+    }
+  </div>
+} @else {
+  <aw-page-header heading="Página não encontrada" />
+  <aw-empty-state
+    icon="search"
+    heading="Essa página da documentação não existe"
+    description="Veja a lista de páginas disponíveis."
+  >
+    <a routerLink="/docs">Ir para a documentação</a>
+  </aw-empty-state>
+}

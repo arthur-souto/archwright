@@ -1,8 +1,101 @@
 <aw-page-header heading="Começar" description="Do projeto gerado ao primeiro ./mvnw verify." />
-<aw-panel>
-  <aw-empty-state
-    icon="rocket"
-    heading="Em construção"
-    description="O passo a passo chega em uma fase posterior."
-  />
-</aw-panel>
+
+<div class="layout">
+  <ol class="steps">
+    <li id="gerar">
+      <h2>Gere o projeto</h2>
+      <p>
+        Em <a routerLink="/projetos/novo">Novo projeto</a>, preencha os dados, escolha as versões e
+        as dependências e clique em <strong>Gerar projeto</strong>. O navegador baixa um ZIP com o
+        nome do seu artifact, como <code>pedido-api.zip</code>.
+      </p>
+      <a awButton variant="primary" routerLink="/projetos/novo">Criar um projeto</a>
+    </li>
+
+    <li id="descompactar">
+      <h2>Descompacte e entre na pasta</h2>
+      <p>No macOS e no Linux, pelo terminal:</p>
+      <aw-code-block label="Descompactar o ZIP" code="unzip pedido-api.zip && cd pedido-api" />
+      <p>
+        No Windows, clique com o botão direito no ZIP e escolha <strong>Extrair tudo</strong>, e
+        abra o terminal dentro da pasta extraída.
+      </p>
+    </li>
+
+    <li id="jdk">
+      <h2>Tenha o JDK da versão escolhida</h2>
+      <p>
+        O projeto compila com o Java que você escolheu no formulário. Confira o que você tem
+        instalado:
+      </p>
+      <aw-code-block label="Ver a versão do Java" code="java -version" />
+      <p>
+        Você não precisa instalar o Maven: o projeto traz o Maven Wrapper (<code>mvnw</code> e
+        <code>mvnw.cmd</code>).
+      </p>
+    </li>
+
+    <li id="verificar">
+      <h2>Compile e rode os testes</h2>
+      <aw-code-block label="Compilar e testar" code="./mvnw verify" />
+      <p>
+        No Windows, use <code>mvnw.cmd verify</code>. O comando compila, roda os testes e as fitness
+        functions. Na primeira vez o Maven Wrapper baixa o Maven, então precisa de internet.
+      </p>
+      <aw-alert tone="info">
+        Se o build quebrar com o id de uma regra, como <code>FF-ADP-03</code>, é uma fitness
+        function avisando que a arquitetura foi violada. Veja
+        <a routerLink="/docs/fitness-functions">Fitness functions</a>.
+      </aw-alert>
+    </li>
+
+    <li id="rodar">
+      <h2>Suba a aplicação</h2>
+      <aw-code-block label="Rodar a aplicação" code="./mvnw spring-boot:run" />
+      <p>
+        Se você marcou o extra <strong>Docker Compose</strong>, suba o PostgreSQL local antes. Copie
+        o <code>.env.example</code> para <code>.env</code> e ajuste, se precisar:
+      </p>
+      <aw-code-block label="Subir o PostgreSQL local" code="docker compose up -d" />
+    </li>
+
+    <li id="ide">
+      <h2>Abra na sua IDE</h2>
+      <p>
+        Abra a pasta como um projeto Maven (IntelliJ IDEA, VS Code, Eclipse). O
+        <code>README.md</code> do projeto gerado explica a estrutura de pacotes, as regras de
+        arquitetura ativas e, se você ligou o banner ou os logs JSON, como usá-los. Cada pacote tem
+        um <code>package-info.java</code> dizendo para que ele serve.
+      </p>
+    </li>
+  </ol>
+
+  <aside class="help" aria-labelledby="help-title">
+    <h2 id="help-title">Se algo falhar</h2>
+    <dl>
+      <dt>Erro de versão de release, como <code>release version 25 not supported</code></dt>
+      <dd>
+        O JDK instalado é mais antigo que o Java escolhido. Instale o JDK da versão do projeto.
+      </dd>
+      <dt><code>Permission denied</code> ao rodar <code>./mvnw</code></dt>
+      <dd>
+        Algum programa de extração tirou a permissão de execução. Rode <code>chmod +x mvnw</code>.
+      </dd>
+      <dt>O Maven não baixa na primeira vez</dt>
+      <dd>
+        O Maven Wrapper precisa de internet na primeira execução. Confira a conexão ou o proxy.
+      </dd>
+      <dt>A aplicação não conecta no banco</dt>
+      <dd>
+        O <code>application.yaml</code> lê a conexão de variáveis de ambiente. Suba o PostgreSQL e
+        confira o <code>.env.example</code>.
+      </dd>
+      <dt>Não vejo o banner no console</dt>
+      <dd>
+        Com logs JSON ele fica desligado. Veja
+        <a routerLink="/docs/banner" fragment="com-logs-json">como exibi-lo</a>.
+      </dd>
+    </dl>
+    <p>Mais respostas em <a routerLink="/docs/perguntas-frequentes">Perguntas frequentes</a>.</p>
+  </aside>
+</div>

@@ -1,11 +1,20 @@
 <aw-page-header
   heading="Documentação"
-  description="Tudo o que o Archwright gera e como ele funciona."
+  description="O que o Archwright gera, como configurar cada opção e como usar a API."
 />
-<aw-panel>
-  <aw-empty-state
-    icon="book"
-    heading="Em construção"
-    description="A documentação chega em uma fase posterior."
-  />
-</aw-panel>
+
+<div class="search">
+  <aw-docs-search idPrefix="docs-index" />
+</div>
+
+<ul class="cards" aria-label="Páginas da documentação">
+  @for (page of pages; track page.slug) {
+    <li>
+      <a [routerLink]="['/docs', page.slug]">
+        <aw-icon [name]="page.icon" />
+        <span class="title">{{ page.title }}</span>
+        <span class="summary">{{ page.summary }}</span>
+      </a>
+    </li>
+  }
+</ul>
