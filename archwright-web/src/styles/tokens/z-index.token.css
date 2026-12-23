@@ -1,0 +1,9 @@
+:root {
+  --aw-z-base: 0;
+  --aw-z-sticky: 10;
+  --aw-z-nav: 20;
+  --aw-z-dropdown: 30;
+  --aw-z-overlay: 40;
+  --aw-z-dialog: 50;
+  --aw-z-toast: 60;
+}

@@ -1,0 +1,24 @@
+:root {
+  --aw-font-family-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --aw-font-family-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --aw-font-size-xs: 0.75rem;
+  --aw-font-size-sm: 0.8125rem;
+  --aw-font-size-md: 0.875rem;
+  --aw-font-size-lg: 1rem;
+  --aw-font-size-xl: 1.125rem;
+  --aw-font-size-2xl: 1.375rem;
+  --aw-font-size-3xl: 1.75rem;
+
+  --aw-font-weight-regular: 400;
+  --aw-font-weight-medium: 500;
+  --aw-font-weight-semibold: 600;
+  --aw-font-weight-bold: 700;
+
+  --aw-line-height-tight: 1.25;
+  --aw-line-height-snug: 1.4;
+  --aw-line-height-normal: 1.5;
+
+  --aw-letter-spacing-tight: -0.01em;
+  --aw-letter-spacing-wide: 0.04em;
+}

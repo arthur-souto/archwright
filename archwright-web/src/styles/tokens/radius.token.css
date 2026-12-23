@@ -1,0 +1,7 @@
+:root {
+  --aw-radius-none: 0;
+  --aw-radius-sm: 2px;
+  --aw-radius-md: 3px;
+  --aw-radius-lg: 4px;
+  --aw-radius-full: 9999px;
+}

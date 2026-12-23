@@ -1,0 +1,20 @@
+:root {
+  --aw-duration-fast: 120ms;
+  --aw-duration-base: 160ms;
+  --aw-duration-slow: 240ms;
+
+  --aw-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --aw-ease-enter: cubic-bezier(0, 0, 0, 1);
+  --aw-ease-exit: cubic-bezier(0.3, 0, 1, 1);
+
+  --aw-motion-distance: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --aw-duration-fast: 0.01ms;
+    --aw-duration-base: 0.01ms;
+    --aw-duration-slow: 0.01ms;
+    --aw-motion-distance: 0;
+  }
+}

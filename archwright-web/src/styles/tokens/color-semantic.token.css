@@ -1,0 +1,108 @@
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  --aw-color-bg-page: var(--aw-graphite-25);
+  --aw-color-bg-surface: var(--aw-graphite-0);
+  --aw-color-bg-subtle: var(--aw-graphite-25);
+  --aw-color-bg-inset: var(--aw-graphite-50);
+  --aw-color-bg-hover: var(--aw-graphite-50);
+  --aw-color-bg-active: var(--aw-graphite-100);
+  --aw-color-bg-selected: var(--aw-amber-50);
+  --aw-color-bg-overlay: var(--aw-black-alpha-32);
+
+  --aw-color-border-default: var(--aw-graphite-200);
+  --aw-color-border-muted: var(--aw-graphite-100);
+  --aw-color-border-strong: var(--aw-graphite-500);
+
+  --aw-color-text-default: var(--aw-graphite-800);
+  --aw-color-text-muted: var(--aw-graphite-600);
+  --aw-color-text-subtle: var(--aw-graphite-500);
+  --aw-color-text-on-action: var(--aw-graphite-0);
+  --aw-color-text-accent: var(--aw-amber-700);
+  --aw-color-text-link: var(--aw-amber-700);
+
+  --aw-color-action: var(--aw-amber-600);
+  --aw-color-action-hover: var(--aw-amber-700);
+  --aw-color-action-active: var(--aw-amber-800);
+  --aw-color-action-subtle: var(--aw-amber-100);
+  --aw-color-action-border: var(--aw-amber-300);
+  --aw-color-focus: var(--aw-amber-600);
+
+  --aw-color-topbar-bg: var(--aw-graphite-800);
+  --aw-color-topbar-text: var(--aw-graphite-fg-light);
+  --aw-color-topbar-text-muted: var(--aw-graphite-300);
+  --aw-color-topbar-hover: var(--aw-white-alpha-8);
+  --aw-color-topbar-accent: var(--aw-amber-400);
+
+  --aw-color-success-text: var(--aw-green-700);
+  --aw-color-success-bg: var(--aw-green-100);
+  --aw-color-success-border: var(--aw-green-300);
+  --aw-color-warning-text: var(--aw-yellow-700);
+  --aw-color-warning-bg: var(--aw-yellow-100);
+  --aw-color-warning-border: var(--aw-yellow-300);
+  --aw-color-danger-text: var(--aw-red-700);
+  --aw-color-danger-bg: var(--aw-red-100);
+  --aw-color-danger-border: var(--aw-red-300);
+  --aw-color-info-text: var(--aw-blue-700);
+  --aw-color-info-bg: var(--aw-blue-100);
+  --aw-color-info-border: var(--aw-blue-300);
+
+  --aw-color-code-bg: var(--aw-graphite-50);
+  --aw-color-skeleton-base: var(--aw-graphite-100);
+  --aw-color-skeleton-shine: var(--aw-graphite-50);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --aw-color-bg-page: var(--aw-graphite-950);
+  --aw-color-bg-surface: var(--aw-graphite-850);
+  --aw-color-bg-subtle: var(--aw-graphite-900);
+  --aw-color-bg-inset: var(--aw-graphite-950);
+  --aw-color-bg-hover: var(--aw-graphite-750);
+  --aw-color-bg-active: var(--aw-graphite-700);
+  --aw-color-bg-selected: var(--aw-graphite-750);
+  --aw-color-bg-overlay: var(--aw-black-alpha-56);
+
+  --aw-color-border-default: var(--aw-graphite-700);
+  --aw-color-border-muted: var(--aw-graphite-750);
+  --aw-color-border-strong: var(--aw-graphite-400);
+
+  --aw-color-text-default: var(--aw-graphite-fg-light);
+  --aw-color-text-muted: var(--aw-graphite-400);
+  --aw-color-text-subtle: var(--aw-graphite-400);
+  --aw-color-text-on-action: var(--aw-graphite-900);
+  --aw-color-text-accent: var(--aw-amber-400);
+  --aw-color-text-link: var(--aw-amber-400);
+
+  --aw-color-action: var(--aw-amber-400);
+  --aw-color-action-hover: var(--aw-amber-300);
+  --aw-color-action-active: var(--aw-amber-200);
+  --aw-color-action-subtle: var(--aw-graphite-750);
+  --aw-color-action-border: var(--aw-amber-700);
+  --aw-color-focus: var(--aw-amber-400);
+
+  --aw-color-topbar-bg: var(--aw-graphite-950);
+  --aw-color-topbar-text: var(--aw-graphite-fg-light);
+  --aw-color-topbar-text-muted: var(--aw-graphite-400);
+  --aw-color-topbar-hover: var(--aw-white-alpha-8);
+  --aw-color-topbar-accent: var(--aw-amber-400);
+
+  --aw-color-success-text: var(--aw-green-300);
+  --aw-color-success-bg: var(--aw-green-900);
+  --aw-color-success-border: var(--aw-green-700);
+  --aw-color-warning-text: var(--aw-yellow-300);
+  --aw-color-warning-bg: var(--aw-yellow-900);
+  --aw-color-warning-border: var(--aw-yellow-700);
+  --aw-color-danger-text: var(--aw-red-300);
+  --aw-color-danger-bg: var(--aw-red-900);
+  --aw-color-danger-border: var(--aw-red-700);
+  --aw-color-info-text: var(--aw-blue-300);
+  --aw-color-info-bg: var(--aw-blue-900);
+  --aw-color-info-border: var(--aw-blue-700);
+
+  --aw-color-code-bg: var(--aw-graphite-950);
+  --aw-color-skeleton-base: var(--aw-graphite-750);
+  --aw-color-skeleton-shine: var(--aw-graphite-700);
+}

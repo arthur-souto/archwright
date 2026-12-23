@@ -1,0 +1,13 @@
+:root {
+  --aw-topbar-height: 3rem;
+  --aw-sidenav-width: 15rem;
+  --aw-sidenav-width-collapsed: 3.5rem;
+  --aw-content-max-width: 80rem;
+  --aw-content-narrow-width: 48rem;
+  --aw-side-panel-width: 22.5rem;
+  --aw-control-height: 2rem;
+  --aw-control-height-lg: 2.5rem;
+  --aw-icon-size: 1.25rem;
+  --aw-icon-size-sm: 1rem;
+  --aw-touch-target: 2.75rem;
+}
