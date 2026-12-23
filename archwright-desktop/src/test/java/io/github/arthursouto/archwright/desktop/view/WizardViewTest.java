@@ -774,8 +774,8 @@ class WizardViewTest {
     }
 
     @Test
-    void theBannerFieldStartsWithTheDefaultTextAndShowsItsError() {
-        assertThat(Fx.call(() -> field("Ex.: arthur-souto").getText())).isEqualTo("arthur-souto");
+    void theBannerFieldStartsEmptyAndShowsItsError() {
+        assertThat(Fx.call(() -> field("Ex.: arthur-souto").getText())).isEmpty();
         assertThat(labels()).contains("Texto do banner");
 
         type("Ex.: arthur-souto", "açaí");
@@ -799,11 +799,23 @@ class WizardViewTest {
     }
 
     @Test
+    void aTypedBannerIsRememberedAfterAGeneration() {
+        type("Ex.: arthur-souto", "meu-servico");
+
+        generateZip();
+
+        ProjectForm restored = new ProjectForm();
+        preferences.restoreInto(restored);
+        assertThat(restored.bannerText().get()).isEqualTo("meu-servico");
+    }
+
+    @Test
     void erasingTheBannerIsRememberedAfterAGenerationAndNotBefore() {
+        node.put("bannerText", "meu-servico");
         type("Ex.: arthur-souto", "");
         ProjectForm beforeGenerating = new ProjectForm();
         preferences.restoreInto(beforeGenerating);
-        assertThat(beforeGenerating.bannerText().get()).isEqualTo("arthur-souto");
+        assertThat(beforeGenerating.bannerText().get()).isEqualTo("meu-servico");
 
         generateZip();
 

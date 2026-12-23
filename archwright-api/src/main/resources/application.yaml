@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: archwright-api
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  tomcat:
+    threads:
+      max: 16
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+archwright:
+  api:
+    max-body-bytes: 32768
