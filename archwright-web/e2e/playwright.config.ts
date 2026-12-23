@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4300;
+const DIST_PORT = 4310;
 
 export default defineConfig({
   testDir: '.',
@@ -19,15 +20,38 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop',
+      testIgnore: /dist\.spec\.ts/,
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
     },
-    { name: 'mobile', use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } } },
+    {
+      name: 'mobile',
+      testIgnore: /dist\.spec\.ts/,
+      use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } },
+    },
+    {
+      name: 'dist',
+      testMatch: /dist\.spec\.ts/,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1440, height: 900 },
+        baseURL: `http://localhost:${String(DIST_PORT)}`,
+      },
+    },
   ],
-  webServer: {
-    command: `npx ng serve --port ${String(PORT)} --configuration development`,
-    url: `http://localhost:${String(PORT)}`,
-    reuseExistingServer: !process.env['CI'],
-    timeout: 120_000,
-    cwd: '..',
-  },
+  webServer: [
+    {
+      command: `npx ng serve --port ${String(PORT)} --configuration development`,
+      url: `http://localhost:${String(PORT)}`,
+      reuseExistingServer: !process.env['CI'],
+      timeout: 120_000,
+      cwd: '..',
+    },
+    {
+      command: `node scripts/serve-dist.mjs ${String(DIST_PORT)}`,
+      url: `http://localhost:${String(DIST_PORT)}`,
+      reuseExistingServer: !process.env['CI'],
+      timeout: 30_000,
+      cwd: '..',
+    },
+  ],
 });

@@ -1,6 +1,7 @@
 import { type Page, expect, test } from '@playwright/test';
 import { VALIDATION_BODY, historyEntry } from './fixtures';
 import {
+  advanceClockUntil,
   expectNoAccessibilityViolations,
   fillRequired,
   mockApi,
@@ -187,13 +188,12 @@ test.describe('API iniciando', () => {
     await openBuilder(page);
     await fillRequired(page);
     await showPreview(page);
-    await page.clock.runFor(500);
+    await advanceClockUntil(page, () => page.getByText('Preparando o gerador...').isVisible());
 
     await expect(page.getByText('Preparando o gerador...')).toBeVisible();
     await expect(page.getByText('Não foi possível atualizar a prévia')).toHaveCount(0);
 
-    await page.clock.runFor(5000);
-    await page.clock.runFor(5000);
+    await advanceClockUntil(page, () => page.getByText(/Prévia: \d+ arquivos/).isVisible());
 
     await expect(page.getByText(/Prévia: \d+ arquivos/)).toBeVisible();
     await expect(page.getByText('Preparando o gerador...')).toHaveCount(0);
@@ -206,12 +206,12 @@ test.describe('API iniciando', () => {
     await openBuilder(page);
     await fillRequired(page);
     await showPreview(page);
-    await page.clock.runFor(500);
+    await advanceClockUntil(page, () => page.getByText('Preparando o gerador...').isVisible());
 
     await expect(page.getByText('Preparando o gerador...')).toBeVisible();
     await expect(page.getByRole('alert')).toHaveCount(0);
 
-    await page.clock.runFor(5000);
+    await advanceClockUntil(page, () => page.getByText(/Prévia: \d+ arquivos/).isVisible());
     await expect(page.getByText(/Prévia: \d+ arquivos/)).toBeVisible();
   });
 
@@ -233,7 +233,9 @@ test.describe('API iniciando', () => {
     ).toBeVisible();
     await expect(page.getByText('Não foi possível gerar.')).toHaveCount(0);
 
-    await page.clock.runFor(5000);
+    await advanceClockUntil(page, () =>
+      page.getByText('Projeto gerado', { exact: true }).isVisible(),
+    );
 
     expect((await download).suggestedFilename()).toBe('pedido-api.zip');
     await expect(page.getByText('Projeto gerado', { exact: true })).toBeVisible();
@@ -250,12 +252,10 @@ test.describe('API iniciando', () => {
     await page.clock.runFor(1000);
 
     await page.getByRole('button', { name: 'Gerar projeto' }).click();
-    await page.clock.runFor(500);
+    await advanceClockUntil(page, () => page.getByText(/Preparando o gerador/).isVisible());
     await expect(page.getByText(/Preparando o gerador/)).toBeVisible();
 
-    for (let second = 0; second < 25; second++) {
-      await page.clock.runFor(5000);
-    }
+    await advanceClockUntil(page, () => page.getByText('Não foi possível gerar.').isVisible());
 
     await expect(page.getByText('Não foi possível gerar.')).toBeVisible();
     await expect(page.getByText(/não ficou pronto em 2 minutos/)).toBeVisible();

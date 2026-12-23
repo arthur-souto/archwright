@@ -176,3 +176,20 @@ export async function showForm(page: Page): Promise<void> {
     await tab.click();
   }
 }
+
+export async function advanceClockUntil(
+  page: Page,
+  isDone: () => Promise<boolean>,
+  maxSeconds = 200,
+): Promise<void> {
+  for (let second = 0; second < maxSeconds; second++) {
+    if (await isDone()) {
+      return;
+    }
+
+    await page.clock.runFor(1000);
+    await page.waitForTimeout(20);
+  }
+
+  throw new Error('A condição não apareceu mesmo avançando o relógio.');
+}
