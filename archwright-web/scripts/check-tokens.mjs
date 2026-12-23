@@ -51,7 +51,7 @@ function walk(dir) {
   });
 }
 
-const primitives = /var\((--aw-(?:amber|graphite|green|red|blue|yellow|black|white)-[a-z0-9-]+)\)/g;
+const primitives = /var\((--aw-(?:graphite|green|red|blue|yellow|black|white)-[a-z0-9-]+)\)/g;
 
 for (const file of walk(srcDir).filter((path) => /\.(css|html|ts)$/.test(path))) {
   const content = readFileSync(file, 'utf8');

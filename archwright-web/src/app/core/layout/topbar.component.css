@@ -8,6 +8,7 @@
   height: var(--aw-topbar-height);
   padding: 0 var(--aw-space-3);
   background: var(--aw-color-topbar-bg);
+  border-bottom: var(--aw-border-width-thin) solid var(--aw-color-border-default);
   color: var(--aw-color-topbar-text);
 }
 

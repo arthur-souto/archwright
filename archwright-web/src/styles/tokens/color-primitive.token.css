@@ -1,31 +1,21 @@
 :root {
-  --aw-amber-50: #fff8ec;
-  --aw-amber-100: #feefd6;
-  --aw-amber-200: #fcdcaa;
-  --aw-amber-300: #f9c478;
-  --aw-amber-400: #f6b544;
-  --aw-amber-500: #e8962c;
-  --aw-amber-600: #b45f0a;
-  --aw-amber-700: #96500a;
-  --aw-amber-800: #7a410a;
-  --aw-amber-900: #5e330a;
 
   --aw-graphite-0: #ffffff;
-  --aw-graphite-25: #faf8f5;
-  --aw-graphite-50: #f4f1ec;
-  --aw-graphite-100: #e9e5de;
-  --aw-graphite-200: #ddd8d0;
-  --aw-graphite-300: #bdb3a8;
-  --aw-graphite-400: #a49c92;
-  --aw-graphite-500: #70675d;
-  --aw-graphite-600: #6b635a;
-  --aw-graphite-700: #3a342f;
-  --aw-graphite-750: #2d2824;
-  --aw-graphite-800: #2b2622;
-  --aw-graphite-850: #221e1b;
-  --aw-graphite-900: #1a1715;
-  --aw-graphite-950: #141210;
-  --aw-graphite-fg-light: #ece7e1;
+  --aw-graphite-25: #fafafa;
+  --aw-graphite-50: #f3f4f6;
+  --aw-graphite-100: #e9ebed;
+  --aw-graphite-200: #d5d8dc;
+  --aw-graphite-300: #b6bec9;
+  --aw-graphite-400: #9aa5b4;
+  --aw-graphite-500: #5c6676;
+  --aw-graphite-600: #4f5968;
+  --aw-graphite-700: #2f3742;
+  --aw-graphite-750: #262d37;
+  --aw-graphite-800: #161d26;
+  --aw-graphite-850: #1b222c;
+  --aw-graphite-900: #141a22;
+  --aw-graphite-950: #0f141a;
+  --aw-graphite-fg-light: #e9ebed;
 
   --aw-green-100: #dff3e4;
   --aw-green-300: #6cc486;
@@ -39,6 +29,8 @@
 
   --aw-blue-100: #dfeafb;
   --aw-blue-300: #7fa8ec;
+  --aw-blue-400: #7db2ff;
+  --aw-blue-600: #0b5bd3;
   --aw-blue-700: #1d4f9f;
   --aw-blue-900: #0f2b57;
 
