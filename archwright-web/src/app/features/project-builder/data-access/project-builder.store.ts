@@ -202,6 +202,17 @@ export class ProjectBuilderStore {
       });
   }
 
+  focusFirstError(): void {
+    const field = firstInvalidField(
+      Object.keys(this.fieldErrors()).map((name) => ({ code: '', field: name, params: {} })),
+    );
+
+    if (field !== null) {
+      this.nonce += 1;
+      this.focusState.set({ field, nonce: this.nonce });
+    }
+  }
+
   retryPreview(): void {
     this.refresh.next();
   }

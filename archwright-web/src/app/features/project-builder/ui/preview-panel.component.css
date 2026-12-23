@@ -34,7 +34,7 @@
 }
 
 .tabpanel {
-  max-height: 34rem;
+  max-height: min(34rem, calc(100vh - 22rem));
   overflow: auto;
 }
 

@@ -329,6 +329,36 @@ describe('ProjectBuilderStore', () => {
     expect(TestBed.inject(ProjectHistory).entries()).toEqual([]);
   });
 
+  it('focusFirstError pede foco no primeiro campo com erro, na ordem do formulário', async () => {
+    store.generate();
+    http.expectOne('/api/projects/generate').flush(
+      new Blob([
+        JSON.stringify({
+          code: 'VALIDATION_FAILED',
+          violations: [
+            { code: 'INVALID_GROUP_ID', field: 'groupId', params: {} },
+            { code: 'UNKNOWN_KIT', field: 'kit', params: {} },
+          ],
+        }),
+      ]),
+      { status: 400, statusText: 'Bad Request' },
+    );
+    await vi.advanceTimersByTimeAsync(0);
+    const first = store.focusRequest();
+
+    store.focusFirstError();
+
+    expect(first?.field).toBe('groupId');
+    expect(store.focusRequest()?.field).toBe('groupId');
+    expect(store.focusRequest()?.nonce).toBeGreaterThan(first?.nonce ?? 0);
+  });
+
+  it('focusFirstError sem erros não faz nada', () => {
+    store.focusFirstError();
+
+    expect(store.focusRequest()).toBeNull();
+  });
+
   it('editar o formulário limpa os erros vindos da geração', async () => {
     store.generate();
     http.expectOne('/api/projects/generate').flush(

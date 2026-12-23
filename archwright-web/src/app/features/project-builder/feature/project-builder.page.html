@@ -20,7 +20,13 @@
       [attr.id]="layout.mobile() ? 'view-panel-formulario' : null"
       [attr.aria-labelledby]="layout.mobile() ? 'view-formulario' : null"
     >
-      <form class="form" [formGroup]="store.form" (ngSubmit)="store.generate()" novalidate>
+      <form
+        id="project-form"
+        class="form"
+        [formGroup]="store.form"
+        (ngSubmit)="store.generate()"
+        novalidate
+      >
         <aw-panel heading="Projeto" description="Nome, organização e o estilo de arquitetura.">
           <div class="section">
             <aw-field
@@ -355,61 +361,6 @@
             }
           </div>
         </aw-panel>
-
-        <aw-panel heading="Gerar" description="Baixe o projeto em um ZIP que já compila.">
-          <div class="section">
-            @if (store.submitted() && errorSummary() > 0) {
-              <aw-alert tone="danger" heading="Há campos com erro">
-                Corrija os {{ errorSummary() }} campos destacados e gere de novo.
-              </aw-alert>
-            }
-
-            @if (generateFailureText(); as text) {
-              <aw-alert tone="danger" heading="Não foi possível gerar o projeto">
-                {{ text }}
-                <button awButton awAlertActions type="button" (click)="store.generate()">
-                  <aw-icon name="arrow-clockwise" size="sm" />
-                  Tentar de novo
-                </button>
-              </aw-alert>
-            }
-
-            @if (store.generated(); as generated) {
-              <aw-alert tone="success" heading="Projeto gerado">
-                <p class="summary">
-                  {{ generated.filename }}
-                  @if (generated.fileCount !== null) {
-                    · {{ generated.fileCount }} arquivos
-                  }
-                  · {{ generatedBytes() }}
-                </p>
-                <ol class="steps">
-                  <li>Descompacte o ZIP.</li>
-                  <li>
-                    Abra a pasta <code>{{ generated.artifactId }}</code> na sua IDE.
-                  </li>
-                  <li>Rode <code>./mvnw verify</code> para compilar e executar as regras.</li>
-                </ol>
-                <a awButton awAlertActions routerLink="/comecar">Ver o passo a passo</a>
-              </aw-alert>
-            }
-
-            <div class="actions">
-              <button
-                awButton
-                variant="primary"
-                size="lg"
-                type="submit"
-                [disabled]="store.generating()"
-                [attr.aria-busy]="store.generating()"
-              >
-                <aw-icon [name]="store.generating() ? 'arrow-clockwise' : 'arrow-download'" />
-                {{ store.generating() ? 'Gerando o projeto...' : 'Gerar projeto' }}
-              </button>
-              <a awButton routerLink="/">Cancelar</a>
-            </div>
-          </div>
-        </aw-panel>
       </form>
     </div>
   }
@@ -424,8 +375,33 @@
       <aside aria-label="Prévia do projeto">
         <aw-panel heading="Prévia">
           <aw-preview-panel [state]="store.preview()" (retry)="store.retryPreview()" />
+          @if (!layout.mobile()) {
+            <aw-generate-bar
+              awPanelFooter
+              formId="project-form"
+              [generating]="store.generating()"
+              [errorCount]="visibleErrorCount()"
+              [failureText]="generateFailureText()"
+              [generated]="store.generated()"
+              (retry)="store.generate()"
+              (goToError)="store.focusFirstError()"
+            />
+          }
         </aw-panel>
       </aside>
     </div>
   }
 </div>
+
+@if (layout.mobile()) {
+  <aw-generate-bar
+    [floating]="true"
+    formId="project-form"
+    [generating]="store.generating()"
+    [errorCount]="visibleErrorCount()"
+    [failureText]="generateFailureText()"
+    [generated]="store.generated()"
+    (retry)="store.generate()"
+    (goToError)="store.focusFirstError()"
+  />
+}

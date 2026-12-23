@@ -32,3 +32,11 @@ p {
 .body {
   padding: var(--aw-space-4);
 }
+
+footer {
+  border-top: var(--aw-border-width-thin) solid var(--aw-color-border-muted);
+}
+
+footer:empty {
+  display: none;
+}

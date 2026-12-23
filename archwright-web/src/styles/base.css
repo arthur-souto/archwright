@@ -66,3 +66,7 @@ code:not(pre code) {
 .aw-dialog-backdrop {
   background: var(--aw-color-bg-overlay);
 }
+
+html:has(.aw-fixed-action-bar) {
+  scroll-padding-bottom: calc(var(--aw-action-bar-height) + var(--aw-space-4));
+}

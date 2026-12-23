@@ -9,22 +9,18 @@ import {
   untracked,
 } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { PRESETS } from '@core/catalog/presets';
 import { LayoutService } from '@core/layout/layout.service';
 import { Messages } from '@core/messages/messages.service';
 import { ProjectHistory } from '@core/storage/project-history.service';
 import { Clock } from '@core/time/clock';
 import { supportStatus } from '@core/catalog/catalog.model';
-import { AlertComponent } from '@shared/ui/alert/alert.component';
-import { ButtonComponent } from '@shared/ui/button/button.component';
 import { FieldComponent } from '@shared/ui/field/field.component';
-import { IconComponent } from '@shared/ui/icon/icon.component';
 import { PageHeaderComponent } from '@shared/ui/page-header/page-header.component';
 import { PanelComponent } from '@shared/ui/panel/panel.component';
 import { type TabItem, TabsComponent } from '@shared/ui/tabs/tabs.component';
 import { ProjectBuilderStore } from '../data-access/project-builder.store';
-import { failureText, formatBytes } from '../domain/failure-text';
+import { failureText } from '../domain/failure-text';
 import {
   extraEnabled,
   groupDependencies,
@@ -34,6 +30,7 @@ import {
   missingRequirement,
   rulesFor,
 } from '../domain/dependency-rules';
+import { GenerateBarComponent } from '../ui/generate-bar.component';
 import { PreviewPanelComponent } from '../ui/preview-panel.component';
 
 const VIEW_TABS: readonly TabItem[] = [
@@ -44,15 +41,12 @@ const VIEW_TABS: readonly TabItem[] = [
 @Component({
   selector: 'aw-project-builder-page',
   imports: [
-    AlertComponent,
-    ButtonComponent,
     FieldComponent,
-    IconComponent,
+    GenerateBarComponent,
     PageHeaderComponent,
     PanelComponent,
     PreviewPanelComponent,
     ReactiveFormsModule,
-    RouterLink,
     TabsComponent,
   ],
   providers: [ProjectBuilderStore],
@@ -117,15 +111,12 @@ export class ProjectBuilderPage {
     ),
   );
   protected readonly selectedStyle = computed(() => this.store.style());
-  protected readonly generatedBytes = computed(() => {
-    const generated = this.store.generated();
-
-    return generated === null ? '' : formatBytes(generated.bytes);
-  });
   protected readonly generateFailureText = computed(() =>
     failureText(this.store.generateFailure()),
   );
-  protected readonly errorSummary = computed(() => this.store.invalidFieldCount());
+  protected readonly visibleErrorCount = computed(() =>
+    this.store.submitted() ? this.store.invalidFieldCount() : 0,
+  );
 
   constructor() {
     effect(() => {

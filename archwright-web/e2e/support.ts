@@ -50,6 +50,7 @@ export interface ProjectApiMock {
 export interface ProjectApiOptions {
   readonly previewStatuses?: readonly number[];
   readonly previewDelayMs?: number;
+  readonly generateDelayMs?: number;
   readonly generateStatus?: number;
   readonly generateBody?: unknown;
 }
@@ -90,6 +91,11 @@ export async function mockProjectApi(
 
   await page.route('**/api/projects/generate', async (route) => {
     generateBodies.push(route.request().postDataJSON());
+
+    if (options.generateDelayMs) {
+      await new Promise((resolve) => setTimeout(resolve, options.generateDelayMs));
+    }
+
     const status = options.generateStatus ?? 200;
 
     if (status !== 200) {

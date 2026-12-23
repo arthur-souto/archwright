@@ -35,7 +35,7 @@ test.describe('Gerar projeto', () => {
 
     expect((await download).suggestedFilename()).toBe('pedido-api.zip');
     await expect(page.getByText('Projeto gerado', { exact: true })).toBeVisible();
-    await expect(page.getByText('Rode ./mvnw verify')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Próximos passos' })).toBeVisible();
     expect(api.generateBodies).toHaveLength(1);
     expect(api.generateBodies[0]).toMatchObject({
       artifactId: 'pedido-api',
@@ -101,6 +101,83 @@ test.describe('Gerar projeto', () => {
   });
 });
 
+test.describe('Barra de geração', () => {
+  test('no computador, o botão fica no painel fixo e continua visível ao rolar', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'só no computador');
+    await mockProjectApi(page);
+    await openBuilder(page);
+    const button = page.getByRole('button', { name: 'Gerar projeto' });
+
+    await expect(button).toBeInViewport();
+    await page.getByLabel('Texto do banner').scrollIntoViewIfNeeded();
+    await page.mouse.wheel(0, 3000);
+    await expect(button).toBeInViewport();
+    await expect(page.getByRole('complementary', { name: 'Prévia do projeto' })).toContainText(
+      'Gerar projeto',
+    );
+  });
+
+  test('no celular, a barra fica fixa embaixo nas duas abas e não cobre o campo focado', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, 'só no celular');
+    await mockProjectApi(page);
+    await openBuilder(page);
+    const button = page.getByRole('button', { name: 'Gerar projeto' });
+
+    await expect(button).toBeInViewport();
+    await page.mouse.wheel(0, 6000);
+    await expect(button).toBeInViewport();
+
+    const last = page.getByRole('checkbox', { name: /Gerar fitness functions/ });
+    await last.focus();
+    const field = await last.boundingBox();
+    const bar = await page.locator('aw-generate-bar.floating').boundingBox();
+    expect(field && bar && field.y + field.height <= bar.y).toBe(true);
+
+    await showPreview(page);
+    await expect(button).toBeInViewport();
+  });
+
+  test('mostra o estado de geração e bloqueia o botão enquanto gera', async ({ page }) => {
+    await mockProjectApi(page, { generateDelayMs: 1200 });
+    await openBuilder(page);
+    await fillRequired(page);
+
+    await page.getByRole('button', { name: 'Gerar projeto' }).click();
+
+    await expect(page.getByText('Gerando o projeto...')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Gerando...' })).toBeDisabled();
+    await expect(page.getByText('Projeto gerado', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Gerar projeto' })).toBeEnabled();
+  });
+
+  test('"Ir ao primeiro erro" leva o foco ao campo', async ({ page }) => {
+    await mockProjectApi(page, { generateStatus: 400, generateBody: VALIDATION_BODY });
+    await openBuilder(page);
+    await page.getByRole('button', { name: 'Gerar projeto' }).click();
+    await expect(page.getByLabel('Artifact')).toBeFocused();
+
+    await page.getByLabel('Group').focus();
+    await page.getByRole('button', { name: 'Ir ao primeiro erro' }).click();
+
+    await expect(page.getByLabel('Artifact')).toBeFocused();
+  });
+
+  test('não tem mais a seção Gerar no fim do formulário', async ({ page }) => {
+    await mockProjectApi(page);
+    await openBuilder(page);
+
+    await expect(
+      page.getByRole('main').getByRole('heading', { name: 'Gerar', exact: true }),
+    ).toHaveCount(0);
+  });
+});
+
 test.describe('Erros', () => {
   test('VALIDATION_FAILED marca cada campo e leva o foco ao primeiro erro', async ({ page }) => {
     await mockProjectApi(page, { generateStatus: 400, generateBody: VALIDATION_BODY });
@@ -114,7 +191,7 @@ test.describe('Erros', () => {
     await expect(page.getByLabel('Group')).toHaveAttribute('aria-invalid', 'true');
     await expect(page.getByText('Use letras minúsculas, números, - ou .')).toBeVisible();
     await expect(page.getByText('Use segmentos em minúsculas separados por ponto')).toBeVisible();
-    await expect(page.getByText('Corrija os 2 campos destacados')).toBeVisible();
+    await expect(page.getByText('2 campos com erro')).toBeVisible();
     await expectNoAccessibilityViolations(page);
 
     await artifact.fill('pedido-api');
@@ -138,7 +215,7 @@ test.describe('Erros', () => {
 
     await page.getByRole('button', { name: 'Gerar projeto' }).click();
 
-    await expect(page.getByText('Não foi possível gerar o projeto')).toBeVisible();
+    await expect(page.getByText('Não foi possível gerar.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Tentar de novo' })).toBeVisible();
     await expect(page.getByLabel('Artifact')).toHaveValue('pedido-api');
   });
