@@ -1,11 +1,64 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
-    <!-- Logs em JSON, um objeto por linha. O LogstashEncoder inclui o MDC, onde ficam traceId e spanId. -->
-    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
-        <encoder class="net.logstash.logback.encoder.LogstashEncoder"/>
-    </appender>
+    <!--
+        Logs em JSON, um objeto por linha, com o LogstashEncoder (logstash-logback-encoder).
+        O MDC, onde ficam traceId e spanId, entra no JSON. O campo "service" é o spring.application.name.
+        Perfil "dev": só os logs do JsonLog (marcador OBJETO) saem indentados; os demais continuam em uma linha.
+        Sem o perfil "dev", tudo sai em uma linha.
+    -->
+    <springProperty name="service" source="spring.application.name"/>
 
-    <root level="INFO">
-        <appender-ref ref="CONSOLE"/>
-    </root>
+    <springProfile name="dev">
+        <appender name="OBJETO" class="ch.qos.logback.core.ConsoleAppender">
+            <filter class="ch.qos.logback.core.filter.EvaluatorFilter">
+                <evaluator class="ch.qos.logback.classic.boolex.OnMarkerEvaluator">
+                    <marker>OBJETO</marker>
+                </evaluator>
+                <onMatch>ACCEPT</onMatch>
+                <onMismatch>DENY</onMismatch>
+            </filter>
+            <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+                <customFields>{"service":"${service}"}</customFields>
+                <includeTags>false</includeTags>
+{{#logs.prettyDecoratorV9}}
+                <decorator class="net.logstash.logback.decorate.PrettyPrintingDecorator"/>
+{{/logs.prettyDecoratorV9}}
+{{^logs.prettyDecoratorV9}}
+                <jsonGeneratorDecorator class="net.logstash.logback.decorate.PrettyPrintingJsonGeneratorDecorator"/>
+{{/logs.prettyDecoratorV9}}
+            </encoder>
+        </appender>
+
+        <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+            <filter class="ch.qos.logback.core.filter.EvaluatorFilter">
+                <evaluator class="ch.qos.logback.classic.boolex.OnMarkerEvaluator">
+                    <marker>OBJETO</marker>
+                </evaluator>
+                <onMatch>DENY</onMatch>
+                <onMismatch>ACCEPT</onMismatch>
+            </filter>
+            <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+                <customFields>{"service":"${service}"}</customFields>
+                <includeTags>false</includeTags>
+            </encoder>
+        </appender>
+
+        <root level="INFO">
+            <appender-ref ref="OBJETO"/>
+            <appender-ref ref="CONSOLE"/>
+        </root>
+    </springProfile>
+
+    <springProfile name="!dev">
+        <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+                <customFields>{"service":"${service}"}</customFields>
+                <includeTags>false</includeTags>
+            </encoder>
+        </appender>
+
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+        </root>
+    </springProfile>
 </configuration>

@@ -96,6 +96,7 @@ archwright-engine/src/main/resources/archwright/
 | AW-FF-06 | Sem ciclos entre pacotes. |
 | AW-FF-07 | `application.port.in` é autocontido: não depende de `domain`, `port.out` nem `usecase`. É o que permite ao desktop usar só `port.in` e `config` (AW-FF-05). |
 | AW-FF-08 | No desktop, `wizard`, `i18n`, `preferences` e `history` não dependem de `view`: o modelo e as mensagens não conhecem as telas. |
+| AW-FF-09 | Nenhuma classe do engine depende de `org.springframework..`, `ch.qos.logback..` nem `net.logstash..` (o engine só gera código para elas), e só `adapter.out.version` usa `java.net` (a rede fica isolada na consulta ao Maven Central). |
 
 Ficam em `archwright-engine/src/test/java/.../architecture/EngineArchitectureTest.java` e `archwright-desktop/src/test/java/.../architecture/DesktopArchitectureTest.java`.
 

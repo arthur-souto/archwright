@@ -44,6 +44,8 @@ Ordem pensada para que cada passo seja testável sozinho, do domínio para as bo
     - teste de saída "só Kafka" (sem `web`: sem o aviso `TRACING_WITHOUT_ENTRYPOINT`) por linha;
     - conferir na documentação de cada linha o que faz `traceId` e `spanId` aparecerem no log do consumidor, inclusive com o Sleuth no 2.7 (instrumentação do `spring-kafka` pelo Sleuth), e validar rodando um consumidor de verdade;
     - atualizar BR-037, a mensagem do aviso e a documentação, que hoje só citam `web`.
+18. [x] **Banner** (BR-006, BR-056, BR-057): campo "Texto do banner" (padrão `arthur-souto`, último valor guardado, vazio é uma escolha), `banner.txt` em ASCII art com fonte embutida (sem biblioteca), aviso `BANNER_HIDDEN_BY_JSON_LOGS`, preview e README por linha. Aceite verificado rodando o app gerado em 2.7, 3.0, 3.3, 3.4, 3.5, 4.0 e 4.2.
+19. [x] **Logs JSON com encoder em todas as linhas e `JsonLog`** (BR-036, BR-039): `logstash-logback-encoder` (7.3, 7.4, 8.1, 9.0 conforme a linha) no lugar do JSON nativo do 3.4+/4.x, campo `service`, perfil `dev` com indentação só para o `JsonLog`, banner desligado em todas as linhas. Verificado rodando o app gerado nas 10 linhas, com e sem web.
 
 **Pronto quando:** todos os testes `ENG-*` passam; golden dos dois estilos estável; a matriz de compilação gera e roda `./mvnw verify` com sucesso em todas as combinações (linha do Boot × estilo × kit) com fitness functions ligadas (BR-044).
 

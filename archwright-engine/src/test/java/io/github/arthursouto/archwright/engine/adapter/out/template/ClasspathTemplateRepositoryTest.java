@@ -68,10 +68,10 @@ class ClasspathTemplateRepositoryTest {
     }
 
     @Test
-    void modularManifestHasThirteenFixedPackagesAndNineteenPerModule() {
+    void modularManifestHasFourteenFixedPackagesAndNineteenPerModule() {
         Manifest manifest = repository.manifest("hexagonal-modular");
 
-        assertThat(manifest.packages()).filteredOn(entry -> entry.repeat() == Repeat.NONE).hasSize(13);
+        assertThat(manifest.packages()).filteredOn(entry -> entry.repeat() == Repeat.NONE).hasSize(14);
         assertThat(manifest.packages()).filteredOn(entry -> entry.repeat() == Repeat.MODULES).hasSize(19);
         assertThat(manifest.packages().getFirst().name()).isEmpty();
     }

@@ -5,7 +5,7 @@ import java.util.Set;
 
 public enum WizardStep {
 
-    PROJECT("artifactId", "groupId", "basePackage", "description", "architectureStyle", "modules"),
+    PROJECT("artifactId", "groupId", "basePackage", "description", "bannerText", "architectureStyle", "modules"),
     VERSIONS("bootVersion", "javaVersion"),
     DEPENDENCIES("kit", "dependencies", "extras"),
     EXPORT("destination");

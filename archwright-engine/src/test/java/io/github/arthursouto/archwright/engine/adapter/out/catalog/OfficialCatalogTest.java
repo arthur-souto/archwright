@@ -175,14 +175,16 @@ class OfficialCatalogTest {
     @DisplayName("BR-036 logs-json: encoder compatível com o Logback e o Jackson gerenciados por cada linha")
     void pinsALogstashEncoderCompatibleWithEachLine() {
         // 7.3 aceita Logback 1.2 (Boot 2.7); 7.4 exige Logback 1.3+ (Boot 3.0 a 3.2, Logback 1.4);
-        // 8.x exige Logback 1.5+ e Jackson 2.17+ (Boot 3.3). Boot 3.4+ e 4.x usam o JSON nativo, sem encoder.
+        // 8.x exige Logback 1.5+ e Jackson 2.17+ (Boot 3.3 a 3.5). 9.x usa Jackson 3 e Java 17+ (Boot 4.x).
         assertThat(profile("2.7").pinnedVersions()).containsEntry("logstash-encoder.version", "7.3");
         assertThat(profile("3.0").pinnedVersions()).containsEntry("logstash-encoder.version", "7.4");
         assertThat(profile("3.1").pinnedVersions()).containsEntry("logstash-encoder.version", "7.4");
         assertThat(profile("3.2").pinnedVersions()).containsEntry("logstash-encoder.version", "7.4");
         assertThat(profile("3.3").pinnedVersions()).containsEntry("logstash-encoder.version", "8.1");
-        for (String line : List.of("3.4", "3.5", "4.0", "4.1", "4.2")) {
-            assertThat(profile(line).pinnedVersions()).doesNotContainKey("logstash-encoder.version");
+        assertThat(profile("3.4").pinnedVersions()).containsEntry("logstash-encoder.version", "8.1");
+        assertThat(profile("3.5").pinnedVersions()).containsEntry("logstash-encoder.version", "8.1");
+        for (String line : List.of("4.0", "4.1", "4.2")) {
+            assertThat(profile(line).pinnedVersions()).containsEntry("logstash-encoder.version", "9.0");
         }
     }
 

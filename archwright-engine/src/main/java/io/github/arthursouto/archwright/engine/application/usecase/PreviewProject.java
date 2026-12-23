@@ -11,6 +11,7 @@ import io.github.arthursouto.archwright.engine.domain.model.GeneratedFile;
 import io.github.arthursouto.archwright.engine.domain.model.PlannedFile;
 import io.github.arthursouto.archwright.engine.domain.model.ProjectSpec;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +20,7 @@ import java.util.stream.Collectors;
 public final class PreviewProject implements PreviewProjectQuery {
 
     private static final String DESCRIPTION = "description";
+    private static final String BANNER_FILE = "src/main/resources/banner.txt";
     private static final byte LINE_FEED = '\n';
 
     private final ProjectPlanning planning;
@@ -47,7 +49,9 @@ public final class PreviewProject implements PreviewProjectQuery {
                 files,
                 dependencies(ready.spec()),
                 fitnessRules(ready),
-                ready.warnings());
+                ready.warnings(),
+                banner(ready),
+                ready.context().flag("banner.hiddenByJsonLogs"));
     }
 
     private List<PreviewFile> files(ProjectPlanning.Outcome.Ready ready) {
@@ -59,6 +63,20 @@ public final class PreviewProject implements PreviewProjectQuery {
                 .map(file -> new PreviewFile(file.path(), lines(file), descriptions.get(file.path())))
                 .sorted(Comparator.comparing(PreviewFile::path))
                 .toList();
+    }
+
+    /** O banner.txt gerado, com o placeholder do Spring já trocado pela versão do Boot, como apareceria no console. */
+    private String banner(ProjectPlanning.Outcome.Ready ready) {
+        if (!ready.context().flag("banner.enabled")) {
+            return "";
+        }
+
+        return renderer.render(ready.plan(), ready.context()).files().stream()
+                .filter(file -> file.path().equals(BANNER_FILE))
+                .findFirst()
+                .map(file -> new String(file.content(), StandardCharsets.UTF_8)
+                        .replace("${spring-boot.version}", ready.spec().bootVersion().toString()))
+                .orElse("");
     }
 
     private int lines(GeneratedFile file) {
