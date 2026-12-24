@@ -171,6 +171,10 @@ export const DOC_PAGES_PT_BR: readonly DocPageContent[] = [
         tone: 'info',
         text: 'Sem a dependência `jpa`, os pacotes de persistência (`persistence`, `entity` e `jpa`) não são gerados.',
       },
+      {
+        kind: 'paragraph',
+        text: 'Cada pacote vem com um `package-info.java` que o descreve. Se não quiser esses arquivos, veja [Posso apagar os arquivos package-info.java?](/docs/perguntas-frequentes#apagar-package-info).',
+      },
     ],
   },
   {
@@ -566,6 +570,28 @@ pedido-api :: Spring Boot 4.2.1`,
       {
         kind: 'paragraph',
         text: 'O resultado é o mesmo: o site e o desktop usam o mesmo motor e geram o mesmo ZIP para o mesmo pedido. O desktop roda inteiro no seu computador, sem depender de servidor, e também exporta direto para uma pasta.',
+      },
+      {
+        kind: 'heading',
+        id: 'apagar-package-info',
+        text: 'Posso apagar os arquivos package-info.java?',
+      },
+      {
+        kind: 'paragraph',
+        text: 'Sim. Eles só descrevem cada pacote e mantêm as pastas no projeto. A compilação, os testes e as fitness functions continuam passando sem eles.',
+      },
+      { kind: 'paragraph', text: 'Para apagar todos, rode na raiz do projeto:' },
+      { kind: 'paragraph', text: 'macOS e Linux:' },
+      { kind: 'code', label: 'macOS e Linux', code: 'find . -name package-info.java -delete' },
+      { kind: 'paragraph', text: 'Windows (PowerShell):' },
+      {
+        kind: 'code',
+        label: 'Windows (PowerShell)',
+        code: 'Get-ChildItem -Recurse -Filter package-info.java | Remove-Item',
+      },
+      {
+        kind: 'paragraph',
+        text: 'Se você escreveu documentação ou anotações em algum deles, guarde antes. As pastas que só tinham esse arquivo ficam vazias, e o Git não versiona pastas vazias: elas entram no repositório quando você criar a primeira classe.',
       },
     ],
   },
