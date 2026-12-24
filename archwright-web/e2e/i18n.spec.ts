@@ -46,22 +46,21 @@ test.describe('Idioma', () => {
     );
   });
 
-  test('as telas principais não têm violações de acessibilidade em inglês', async ({ page }) => {
-    await mockApi(page, { locale: 'en' });
-
-    for (const path of [
-      '/projetos/novo',
-      '/historico',
-      '/comecar',
-      '/docs',
-      '/docs/banner',
-      '/sobre',
-    ]) {
+  for (const path of [
+    '/projetos/novo',
+    '/historico',
+    '/comecar',
+    '/docs',
+    '/docs/banner',
+    '/sobre',
+  ]) {
+    test(`${path} não tem violações de acessibilidade em inglês`, async ({ page }) => {
+      await mockApi(page, { locale: 'en' });
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await expectNoAccessibilityViolations(page);
-    }
-  });
+    });
+  }
 
   test('o formulário e a prévia aparecem em inglês', async ({ page }) => {
     await mockApi(page, { locale: 'en' });
