@@ -6,8 +6,9 @@
   display: flex;
   gap: 0;
   overflow-x: auto;
-  border-bottom: var(--aw-border-width-thin) solid var(--aw-color-border-default);
   background:
+    linear-gradient(var(--aw-color-border-default), var(--aw-color-border-default)) left bottom /
+      100% var(--aw-border-width-thin) no-repeat scroll,
     linear-gradient(to right, var(--aw-tabs-bg) 30%, transparent) left center / 2rem 100% no-repeat
       local,
     linear-gradient(to left, var(--aw-tabs-bg) 30%, transparent) right center / 2rem 100% no-repeat
@@ -48,7 +49,7 @@ button[aria-selected='true'] {
 button[aria-selected='true']::after {
   position: absolute;
   right: var(--aw-space-2);
-  bottom: calc(var(--aw-border-width-thin) * -1);
+  bottom: 0;
   left: var(--aw-space-2);
   height: var(--aw-border-width-thick);
   background: var(--aw-color-action);
