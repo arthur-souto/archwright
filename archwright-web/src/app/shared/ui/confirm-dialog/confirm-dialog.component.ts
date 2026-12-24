@@ -1,6 +1,7 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { A11yModule } from '@angular/cdk/a11y';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { ButtonComponent } from '@shared/ui/button/button.component';
 
 export interface ConfirmData {
@@ -12,7 +13,7 @@ export interface ConfirmData {
 
 @Component({
   selector: 'aw-confirm-dialog',
-  imports: [A11yModule, ButtonComponent],
+  imports: [A11yModule, ButtonComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './confirm-dialog.component.html',
   styleUrl: './confirm-dialog.component.css',

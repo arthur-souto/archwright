@@ -9,7 +9,7 @@
         variant="subtle"
         [iconOnly]="true"
         type="button"
-        aria-label="Fechar aviso"
+        [attr.aria-label]="'common.closeNotice' | t"
         (click)="service.dismiss(toast.id)"
       >
         <aw-icon name="dismiss" size="sm" />

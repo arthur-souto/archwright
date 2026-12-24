@@ -61,7 +61,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "400kB",
+                  "maximumWarning": "420kB",
                   "maximumError": "480kB"
                 },
                 {
@@ -112,7 +112,9 @@
         },
         "test": {
           "builder": "@angular/build:unit-test",
-          "options": {}
+          "options": {
+            "setupFiles": ["src/test-setup.ts"]
+          }
         }
       }
     }

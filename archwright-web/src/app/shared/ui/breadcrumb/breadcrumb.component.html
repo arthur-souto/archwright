@@ -1,5 +1,5 @@
 @if (items().length > 0) {
-  <nav aria-label="Trilha de navegação">
+  <nav [attr.aria-label]="'shell.breadcrumb' | t">
     <ol>
       @for (item of items(); track item.label) {
         <li>

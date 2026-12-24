@@ -1,22 +1,16 @@
-import type { ActivatedRouteSnapshot, Routes } from '@angular/router';
-async function docTitle(route: ActivatedRouteSnapshot): Promise<string> {
-  const { findDocPage } = await import('@features/docs/domain/docs-content');
-
-  return findDocPage(route.paramMap.get('pagina'))?.title ?? 'Página não encontrada';
-}
+import type { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    title: 'Painel',
+    data: { titleKey: 'nav.dashboard' },
     loadComponent: () =>
       import('@features/dashboard/feature/dashboard.page').then((module) => module.DashboardPage),
   },
   {
     path: 'projetos/novo',
-    title: 'Novo projeto',
-    data: { crumb: 'Novo projeto' },
+    data: { titleKey: 'nav.newProject', crumb: 'nav.newProject' },
     loadComponent: () =>
       import('@features/project-builder/feature/project-builder.page').then(
         (module) => module.ProjectBuilderPage,
@@ -24,15 +18,13 @@ export const routes: Routes = [
   },
   {
     path: 'historico',
-    title: 'Histórico',
-    data: { crumb: 'Histórico' },
+    data: { titleKey: 'nav.history', crumb: 'nav.history' },
     loadComponent: () =>
       import('@features/history/feature/history.page').then((module) => module.HistoryPage),
   },
   {
     path: 'comecar',
-    title: 'Começar',
-    data: { crumb: 'Começar' },
+    data: { titleKey: 'nav.start', crumb: 'nav.start' },
     loadComponent: () =>
       import('@features/getting-started/feature/getting-started.page').then(
         (module) => module.GettingStartedPage,
@@ -40,19 +32,18 @@ export const routes: Routes = [
   },
   {
     path: 'docs',
-    data: { crumb: 'Documentação' },
+    data: { crumb: 'nav.docs' },
     children: [
       {
         path: '',
         pathMatch: 'full',
-        title: 'Documentação',
+        data: { titleKey: 'nav.docs' },
         loadComponent: () =>
           import('@features/docs/feature/docs.page').then((module) => module.DocsPage),
       },
       {
         path: ':pagina',
-        title: docTitle,
-        resolve: { crumb: docTitle },
+        data: { docPage: true },
         loadComponent: () =>
           import('@features/docs/feature/doc.page').then((module) => module.DocPage),
       },
@@ -60,15 +51,13 @@ export const routes: Routes = [
   },
   {
     path: 'sobre',
-    title: 'Sobre',
-    data: { crumb: 'Sobre' },
+    data: { titleKey: 'nav.about', crumb: 'nav.about' },
     loadComponent: () =>
       import('@features/about/feature/about.page').then((module) => module.AboutPage),
   },
   {
     path: '**',
-    title: 'Página não encontrada',
-    data: { crumb: 'Página não encontrada' },
+    data: { titleKey: 'notFound.title', crumb: 'notFound.title' },
     loadComponent: () =>
       import('@core/layout/not-found.page').then((module) => module.NotFoundPage),
   },

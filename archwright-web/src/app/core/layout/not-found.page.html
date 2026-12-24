@@ -1,8 +1,8 @@
-<aw-page-header heading="Página não encontrada" />
+<aw-page-header [heading]="'notFound.title' | t" />
 <aw-empty-state
   icon="search"
-  heading="Não encontramos esta página"
-  description="O endereço pode ter mudado ou estar digitado errado."
+  [heading]="'notFound.heading' | t"
+  [description]="'notFound.description' | t"
 >
-  <a awButton variant="primary" routerLink="/">Voltar ao painel</a>
+  <a awButton variant="primary" routerLink="/">{{ 'notFound.back' | t }}</a>
 </aw-empty-state>

@@ -4,14 +4,14 @@
   [iconOnly]="true"
   type="button"
   class="on-dark"
-  aria-label="Alternar o menu de navegação"
+  [attr.aria-label]="'shell.menuToggle' | t"
   [attr.aria-expanded]="layout.mobile() ? layout.mobileOpen() : !layout.collapsed()"
   aria-controls="menu-principal"
   (click)="layout.toggleNav()"
 >
   <aw-icon [name]="layout.mobile() ? 'navigation' : 'panel-left'" />
 </button>
-<a class="brand" routerLink="/" aria-label="Archwright, ir para o painel">
+<a class="brand" routerLink="/" [attr.aria-label]="'shell.brandHome' | t">
   <img src="brand/giraffe-96.png" alt="" width="28" height="28" />
   <span class="name">Archwright</span>
 </a>
@@ -20,6 +20,7 @@
   <aw-icon [name]="apiIcon()" />
   <span class="aw-sr-only">{{ apiLabel() }}</span>
 </span>
+<aw-language-switch />
 <button
   awButton
   variant="subtle"

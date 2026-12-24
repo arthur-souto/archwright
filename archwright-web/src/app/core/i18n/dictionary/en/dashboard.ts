@@ -1,0 +1,48 @@
+export const DASHBOARD = {
+  'dashboard.description':
+    'Generate Spring Boot projects with the architecture already in place and with fitness functions that keep it standing.',
+  'dashboard.historyUnavailable.title': 'History is not available',
+  'dashboard.historyUnavailable.body':
+    'The browser did not allow storing data on this site. You can still generate projects, but they will not show up in the history.',
+  'dashboard.summary': 'Summary',
+  'dashboard.apiState': 'API status',
+  'dashboard.bootLatest': 'Latest Spring Boot',
+  'dashboard.bootLine': 'Line {line} · free support until {date}',
+  'dashboard.bootSupported': 'Supported line',
+  'dashboard.bootEnded': 'Free support ended',
+  'dashboard.generated': 'Projects generated',
+  'dashboard.generatedCaption': 'in this browser',
+  'dashboard.styles': 'Architecture styles',
+  'dashboard.quickStart': 'Quick start',
+  'dashboard.quickStartDescription':
+    'Start from a ready-made template and adjust whatever you like in the form.',
+  'dashboard.recent': 'Recent projects',
+  'dashboard.docs': 'Documentation',
+  'dashboard.docsDescription': 'Everything Archwright generates and how it works.',
+  'apiCard.checking.label': 'Checking',
+  'apiCard.checking.text': 'Checking whether the generator responds.',
+  'apiCard.starting.label': 'Getting the generator ready...',
+  'apiCard.starting.text': 'The free-plan server is waking up and can take about a minute.',
+  'apiCard.online.label': 'Connected',
+  'apiCard.online.text': 'The generator is ready to preview and generate projects.',
+  'apiCard.offline.label': 'Unavailable',
+  'apiCard.offline.text': 'Could not reach the API. Try again in a moment.',
+  'apiCard.recheck': 'Check again',
+  'recent.empty.title': 'No project generated yet',
+  'recent.empty.description': 'The projects you generate in this browser show up here.',
+  'recent.seeAll': 'See all',
+  'recent.springBoot': 'Spring Boot {version}',
+  'preset.use': 'Use this template',
+  'preset.useNamed': 'Use this template: {title}',
+  'preset.dependencies.one': '{count} dependency',
+  'preset.dependencies.other': '{count} dependencies',
+  'preset.modular-basic.title': 'Modular monolith',
+  'preset.modular-basic.description':
+    'Modular hexagonal with the Basic kit: Web, Validation, Actuator, JPA with PostgreSQL, Flyway and Lombok.',
+  'preset.layered-basic.title': 'Layered API',
+  'preset.layered-basic.description':
+    'Layered hexagonal with the Basic kit, for an API with a single domain.',
+  'preset.api-minimal.title': 'Minimal API, no database',
+  'preset.api-minimal.description':
+    'Layered hexagonal with Web, Validation and Actuator, without JPA or a database.',
+} as const;

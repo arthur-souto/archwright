@@ -1,7 +1,7 @@
-<nav id="menu-principal" aria-label="Navegação principal">
+<nav id="menu-principal" [attr.aria-label]="'nav.label' | t">
   @for (group of groups; track group.label) {
     <section>
-      <h2 class="group" [class.aw-sr-only]="collapsed()">{{ group.label }}</h2>
+      <h2 class="group" [class.aw-sr-only]="collapsed()">{{ group.label | t }}</h2>
       <ul>
         @for (item of group.items; track item.link) {
           <li>
@@ -10,12 +10,12 @@
               routerLinkActive="active"
               ariaCurrentWhenActive="page"
               [routerLinkActiveOptions]="{ exact: item.exact }"
-              [attr.title]="collapsed() ? item.label : null"
-              [attr.aria-label]="collapsed() ? item.label : null"
+              [attr.title]="collapsed() ? (item.label | t) : null"
+              [attr.aria-label]="collapsed() ? (item.label | t) : null"
             >
               <aw-icon [name]="item.icon" />
               @if (!collapsed()) {
-                <span>{{ item.label }}</span>
+                <span>{{ item.label | t }}</span>
               }
             </a>
           </li>

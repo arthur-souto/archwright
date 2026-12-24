@@ -101,7 +101,10 @@ module.exports = tseslint.config(
         {
           patterns: [
             crossRelative,
-            { group: ['@core/*', '@features/*'], message: 'shared não importa core nem features.' },
+            {
+              group: ['@core/*', '!@core/i18n', '!@core/i18n/*', '@features/*'],
+              message: 'shared não importa core (só o @core/i18n) nem features.',
+            },
           ],
         },
       ],
