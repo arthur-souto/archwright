@@ -1,7 +1,7 @@
 # Arquitetura do Archwright
 
 ## Decisão
-Um build Maven com três módulos: **`archwright-engine`**, uma biblioteca Java pura que valida, planeja, renderiza e exporta projetos, **`archwright-desktop`**, o app JavaFX que só coleta escolhas e chama o engine, e **`archwright-api`**, a API web que expõe o engine por HTTP para o client web ([ADR-0001](../adr/0001-motor-independente-e-hexagonal.md), [ADR-0002](../adr/0002-desktop-javafx-atlantafx.md), [ADR-0005](../adr/0005-client-web-angular-vercel-api-render.md)). O engine segue a mesma arquitetura hexagonal que gera e roda as mesmas fitness functions.
+Um build Maven com três módulos Java e um módulo Node: **`archwright-engine`**, uma biblioteca Java pura que valida, planeja, renderiza e exporta projetos, **`archwright-desktop`**, o app JavaFX que só coleta escolhas e chama o engine, **`archwright-api`**, a API web que expõe o engine por HTTP, e **`archwright-web`**, o client web em Angular, que só fala com a API ([ADR-0001](../adr/0001-motor-independente-e-hexagonal.md), [ADR-0002](../adr/0002-desktop-javafx-atlantafx.md), [ADR-0005](../adr/0005-client-web-angular-vercel-api-render.md)). O engine segue a mesma arquitetura hexagonal que gera e roda as mesmas fitness functions.
 
 ## Visão geral
 
@@ -38,8 +38,9 @@ Como ler:
 | `archwright-engine` | domínio, casos de uso, catálogos, templates, exportadores | JDK, SnakeYAML, JMustache, Apache Commons Compress |
 | `archwright-desktop` | telas JavaFX + AtlantaFX, empacotamento `jpackage` | `archwright-engine` (somente `application.port.in` e `config`) |
 | `archwright-api` | API HTTP (Spring Boot 4.2), contrato OpenAPI, imagem Docker | `archwright-engine` (somente `application.port.in` e `config`), Spring Boot, SpringDoc |
+| `archwright-web` | client web em Angular 22, publicado na Vercel | só a API, por HTTP (`/api/*` e `/health`); não está no build Maven e não usa JDK |
 
-Os três módulos usam **Java 25** e são compilados com `--release 25`. Só o `archwright-api` usa Spring Boot: a versão do Boot e o JUnit 6 que ele traz ficam restritos ao módulo e não afetam o engine nem o desktop ([DEPLOY_API](../operations/DEPLOY_API.md#junit-6-só-na-api)). Os projetos gerados podem usar qualquer Java suportado (BR-021); a versão do Archwright não limita a do projeto gerado.
+Os três módulos Java usam **Java 25** e são compilados com `--release 25`. Só o `archwright-api` usa Spring Boot: a versão do Boot e o JUnit 6 que ele traz ficam restritos ao módulo e não afetam o engine nem o desktop ([DEPLOY_API](../operations/DEPLOY_API.md#junit-6-só-na-api)). Os projetos gerados podem usar qualquer Java suportado (BR-021); a versão do Archwright não limita a do projeto gerado.
 
 ## Pacotes do engine
 
@@ -129,6 +130,43 @@ io.github.arthursouto.archwright.api
 | AW-FF-17 | `application` não conhece `Path`, arquivos nem fluxos de E/S (`java.nio.file`, `java.io`): o caso de uso da geração devolve só o nome e os bytes do ZIP, e a pasta temporária fica em `adapter.out.engine`. |
 
 Ficam em `archwright-api/src/test/java/.../architecture/ApiArchitectureTest.java`. A numeração continua a do engine (AW-FF-01 a 09).
+
+## Client web (`archwright-web`)
+
+Aplicação Angular (*standalone*, sem zone.js, `OnPush`, sinais), em `archwright-web/`, fora do build Maven: usa Node 22 e `npm`. Não tem regra de negócio. Ela monta o pedido, mostra o que a API devolve e baixa o ZIP. Quem valida, resolve versões e gera é o engine, por trás da API ([ADR-0005](../adr/0005-client-web-angular-vercel-api-render.md), [contrato HTTP](../contracts/WEB_API.md), [deploy](../operations/DEPLOY_WEB.md)).
+
+```text
+archwright-web/src/app
+├── core/       # catálogo (JSON gerado do engine), mensagens (gerado do desktop), HTTP, armazenamento seguro, tema, relógio, layout
+├── shared/ui/  # componentes sem regra de negócio (botão, aba, painel, campo, árvore, bloco de código...)
+└── features/   # dashboard, project-builder, history, getting-started, docs, about
+    └── <feature>/{domain,data-access,ui,feature}/   # só as camadas de que a feature precisa
+```
+
+| Camada | Conteúdo | Pode importar |
+|---|---|---|
+| `domain` | tipos, validação, cálculos e regras de apresentação, em TypeScript puro | só `domain` |
+| `data-access` | serviços HTTP, estado (*store* com sinais) e persistência local | `domain`, `@core` |
+| `ui` | componentes de apresentação, só com `input()` e `output()` | `domain`, `@shared`, `@core` |
+| `feature` | páginas e rotas, que ligam estado e componentes | todas as anteriores |
+
+Regras (ESLint, em `archwright-web/eslint.config.js`):
+
+| Regra | Efeito |
+|---|---|
+| Uma feature não importa outra | o que é comum sobe para `core` ou `shared` |
+| `shared` não importa `core` nem `features`; `core` não importa `features` | dependências sempre para baixo |
+| O `domain` não importa Angular nem RxJS | o domínio roda em qualquer lugar e testa sem `TestBed` |
+| Sem imports relativos que sobem 3 pastas | usa os aliases `@core`, `@shared` e `@features` |
+| Sem `subscribe` aninhado, sem `console`, dependências por `inject()` em `private readonly` | estilo único |
+| Stylelint e `scripts/check-tokens.mjs` | só tokens `--aw-*`; os temas definem os mesmos tokens |
+
+Dois arquivos são gerados e conferidos por teste, para o site nunca divergir do engine nem do desktop:
+
+- `core/catalog/catalog.generated.json`, gerado pelo engine (`WebCatalogTest` falha se o arquivo commitado estiver desatualizado; `-Dweb.catalog.output=<arquivo>` regera);
+- `core/messages/messages.generated.json`, gerado por `npm run messages` a partir das mensagens do desktop, com as trocas de `scripts/messages.web.properties`; `npm run lint` falha se estiver desatualizado.
+
+O Painel mostra o estado da API (`/health`) e a versão mais nova do Boot, e o histórico dos projetos gerados fica só no navegador (`localStorage`, em `core/storage`). A API é chamada pelo mesmo domínio (o `rewrite` da Vercel, sem CORS), e a espera de até 2 minutos pela API que acorda fica em `project-api.service.ts`. Tokens, temas e componentes estão em [DESIGN_SYSTEM](../design/DESIGN_SYSTEM.md).
 
 ## Como ler as especificações
 Cada etapa abaixo segue o [modelo de especificação](../implementation/SPEC_TEMPLATE.md): status, regras de origem, contrato e critérios de aceite em tabela *Dado / Quando / Então*. Cada linha da tabela vira ao menos um teste, que cita o id (`ENG-VAL-01 #3`) no nome ou num comentário. Prefixos em uso:

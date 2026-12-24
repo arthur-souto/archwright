@@ -1,0 +1,14 @@
+<h3>{{ preset().title }}</h3>
+<p>{{ preset().description }}</p>
+<div class="tags">
+  <aw-badge tone="accent">{{ styleLabel() }}</aw-badge>
+  <aw-badge>{{ dependencyCount() }} dependências</aw-badge>
+</div>
+<a
+  awButton
+  routerLink="/projetos/novo"
+  [queryParams]="queryParams()"
+  [attr.aria-label]="'Usar este modelo: ' + preset().title"
+>
+  Usar este modelo
+</a>

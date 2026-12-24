@@ -1,0 +1,61 @@
+<div class="status" role="status" aria-live="polite">
+  @switch (state()) {
+    @case ('generating') {
+      <span class="text">
+        @if (preparing()) {
+          Preparando o gerador... isso leva cerca de 1 minuto.
+        } @else {
+          Gerando o projeto...
+        }
+      </span>
+    }
+    @case ('failed') {
+      <span class="text danger">
+        <strong>Não foi possível gerar.</strong>
+        {{ failureText() }}
+      </span>
+    }
+    @case ('errors') {
+      <span class="text danger">
+        <strong>{{ errorLabel() }}</strong>
+        <button class="link" type="button" (click)="goToError.emit()">Ir ao primeiro erro</button>
+      </span>
+    }
+    @case ('done') {
+      <span class="text success">
+        <aw-icon name="checkmark-circle" size="sm" />
+        <span>
+          <strong>Projeto gerado</strong>
+          · {{ generated()?.filename }}
+          @if (generated()?.fileCount !== null) {
+            · {{ generated()?.fileCount }} arquivos
+          }
+          · {{ size() }}
+          <a class="link" routerLink="/comecar">Próximos passos</a>
+        </span>
+      </span>
+    }
+    @default {
+      <span class="text muted">O projeto é baixado em um ZIP que já compila.</span>
+    }
+  }
+</div>
+@if (state() === 'failed') {
+  <button awButton type="button" (click)="retry.emit()">
+    <aw-icon name="arrow-clockwise" size="sm" />
+    Tentar de novo
+  </button>
+}
+<button
+  awButton
+  variant="primary"
+  size="lg"
+  type="submit"
+  class="generate"
+  [attr.form]="formId()"
+  [disabled]="generating()"
+  [attr.aria-busy]="generating()"
+>
+  <aw-icon [name]="generating() ? 'arrow-clockwise' : 'arrow-download'" />
+  {{ generating() ? 'Gerando...' : 'Gerar projeto' }}
+</button>

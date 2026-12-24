@@ -1,0 +1,15 @@
+@if (items().length > 0) {
+  <nav aria-label="Trilha de navegação">
+    <ol>
+      @for (item of items(); track item.label) {
+        <li>
+          @if (item.link; as link) {
+            <a [routerLink]="link">{{ item.label }}</a>
+          } @else {
+            <span aria-current="page">{{ item.label }}</span>
+          }
+        </li>
+      }
+    </ol>
+  </nav>
+}

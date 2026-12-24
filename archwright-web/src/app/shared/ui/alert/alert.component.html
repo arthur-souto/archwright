@@ -1,0 +1,8 @@
+<aw-icon [name]="icon()" />
+<div class="body">
+  @if (heading(); as title) {
+    <p class="title">{{ title }}</p>
+  }
+  <div class="content"><ng-content /></div>
+  <div class="actions"><ng-content select="[awAlertActions]" /></div>
+</div>

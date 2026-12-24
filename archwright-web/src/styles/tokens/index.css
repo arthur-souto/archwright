@@ -1,0 +1,10 @@
+@import './color-primitive.token.css';
+@import './color-semantic.token.css';
+@import './typography.token.css';
+@import './spacing.token.css';
+@import './radius.token.css';
+@import './border.token.css';
+@import './shadow.token.css';
+@import './motion.token.css';
+@import './layout.token.css';
+@import './z-index.token.css';

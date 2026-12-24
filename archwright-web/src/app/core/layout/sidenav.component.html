@@ -1,0 +1,26 @@
+<nav id="menu-principal" aria-label="Navegação principal">
+  @for (group of groups; track group.label) {
+    <section>
+      <h2 class="group" [class.aw-sr-only]="collapsed()">{{ group.label }}</h2>
+      <ul>
+        @for (item of group.items; track item.link) {
+          <li>
+            <a
+              [routerLink]="item.link"
+              routerLinkActive="active"
+              ariaCurrentWhenActive="page"
+              [routerLinkActiveOptions]="{ exact: item.exact }"
+              [attr.title]="collapsed() ? item.label : null"
+              [attr.aria-label]="collapsed() ? item.label : null"
+            >
+              <aw-icon [name]="item.icon" />
+              @if (!collapsed()) {
+                <span>{{ item.label }}</span>
+              }
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</nav>

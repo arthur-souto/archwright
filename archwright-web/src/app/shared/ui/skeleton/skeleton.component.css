@@ -1,0 +1,28 @@
+:host {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--aw-radius-sm);
+  background: var(--aw-color-skeleton-base);
+}
+
+:host::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--aw-color-skeleton-shine), transparent);
+  content: '';
+  transform: translateX(-100%);
+  animation: shimmer calc(var(--aw-duration-slow) * 6) var(--aw-ease-standard) infinite;
+}
+
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host::after {
+    animation: none;
+  }
+}

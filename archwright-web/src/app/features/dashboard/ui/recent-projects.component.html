@@ -1,0 +1,27 @@
+@if (entries().length === 0) {
+  <aw-empty-state
+    icon="folder"
+    heading="Nenhum projeto gerado ainda"
+    description="Os projetos que você gerar neste navegador aparecem aqui."
+  >
+    <a awButton variant="primary" routerLink="/projetos/novo">Novo projeto</a>
+  </aw-empty-state>
+} @else {
+  <ul>
+    @for (entry of entries(); track entry.id) {
+      <li>
+        <div class="main">
+          <span class="name">{{ entry.choices.artifactId }}</span>
+          <span class="meta">
+            {{ label(entry.choices.architectureStyle) }} · Spring Boot
+            {{ entry.choices.bootVersion }}
+          </span>
+        </div>
+        <time [attr.datetime]="entry.createdAt">{{
+          entry.createdAt | date: 'dd/MM/yyyy HH:mm'
+        }}</time>
+      </li>
+    }
+  </ul>
+  <a awButton variant="subtle" routerLink="/historico">Ver todos</a>
+}

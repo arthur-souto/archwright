@@ -1,0 +1,22 @@
+<section
+  role="alertdialog"
+  aria-modal="true"
+  aria-labelledby="confirm-title"
+  aria-describedby="confirm-message"
+  cdkTrapFocus
+  [cdkTrapFocusAutoCapture]="true"
+>
+  <h2 id="confirm-title">{{ data.title }}</h2>
+  <p id="confirm-message">{{ data.message }}</p>
+  <div class="actions">
+    <button awButton type="button" (click)="close(false)">Cancelar</button>
+    <button
+      awButton
+      type="button"
+      [variant]="data.danger ? 'danger' : 'primary'"
+      (click)="close(true)"
+    >
+      {{ data.confirmLabel }}
+    </button>
+  </div>
+</section>

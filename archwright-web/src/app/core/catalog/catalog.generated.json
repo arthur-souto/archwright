@@ -1,0 +1,1223 @@
+{
+  "architectureStyles": [
+    {
+      "id": "HEXAGONAL_MODULAR",
+      "label": "Hexagonal modular",
+      "description": "Monólito modular. Cada módulo tem domain, application e adapter próprios, com shared kernel e bootstrap.",
+      "modulesLabel": "Módulos",
+      "modulesRequired": true
+    },
+    {
+      "id": "HEXAGONAL_LAYERED",
+      "label": "Hexagonal em camadas",
+      "description": "Uma hexagonal só, em três camadas, domain, application e infrastructure.",
+      "modulesLabel": "Agregados",
+      "modulesRequired": false
+    }
+  ],
+  "boot": {
+    "versions": [
+      {
+        "version": "4.2.1",
+        "line": "4.2"
+      },
+      {
+        "version": "4.2.0",
+        "line": "4.2"
+      },
+      {
+        "version": "4.1.4",
+        "line": "4.1"
+      },
+      {
+        "version": "4.1.3",
+        "line": "4.1"
+      },
+      {
+        "version": "4.1.2",
+        "line": "4.1"
+      },
+      {
+        "version": "4.1.1",
+        "line": "4.1"
+      },
+      {
+        "version": "4.1.0",
+        "line": "4.1"
+      },
+      {
+        "version": "4.0.11",
+        "line": "4.0"
+      },
+      {
+        "version": "4.0.10",
+        "line": "4.0"
+      },
+      {
+        "version": "4.0.9",
+        "line": "4.0"
+      },
+      {
+        "version": "4.0.8",
+        "line": "4.0"
+      },
+      {
+        "version": "4.0.7",
+        "line": "4.0"
+      },
+      {
+        "version": "4.0.6",
+        "line": "4.0"
+      },
+      {
+        "version": "4.0.5",
+        "line": "4.0"
+      },
+      {
+        "version": "4.0.4",
+        "line": "4.0"
+      },
+      {
+        "version": "4.0.3",
+        "line": "4.0"
+      },
+      {
+        "version": "4.0.2",
+        "line": "4.0"
+      },
+      {
+        "version": "4.0.1",
+        "line": "4.0"
+      },
+      {
+        "version": "4.0.0",
+        "line": "4.0"
+      },
+      {
+        "version": "3.5.16",
+        "line": "3.5"
+      },
+      {
+        "version": "3.5.15",
+        "line": "3.5"
+      },
+      {
+        "version": "3.5.14",
+        "line": "3.5"
+      },
+      {
+        "version": "3.5.13",
+        "line": "3.5"
+      },
+      {
+        "version": "3.5.12",
+        "line": "3.5"
+      },
+      {
+        "version": "3.5.11",
+        "line": "3.5"
+      },
+      {
+        "version": "3.5.10",
+        "line": "3.5"
+      },
+      {
+        "version": "3.5.9",
+        "line": "3.5"
+      },
+      {
+        "version": "3.5.8",
+        "line": "3.5"
+      },
+      {
+        "version": "3.5.7",
+        "line": "3.5"
+      },
+      {
+        "version": "3.5.6",
+        "line": "3.5"
+      },
+      {
+        "version": "3.5.5",
+        "line": "3.5"
+      },
+      {
+        "version": "3.5.4",
+        "line": "3.5"
+      },
+      {
+        "version": "3.5.3",
+        "line": "3.5"
+      },
+      {
+        "version": "3.5.2",
+        "line": "3.5"
+      },
+      {
+        "version": "3.5.1",
+        "line": "3.5"
+      },
+      {
+        "version": "3.5.0",
+        "line": "3.5"
+      },
+      {
+        "version": "3.4.13",
+        "line": "3.4"
+      },
+      {
+        "version": "3.4.12",
+        "line": "3.4"
+      },
+      {
+        "version": "3.4.11",
+        "line": "3.4"
+      },
+      {
+        "version": "3.4.10",
+        "line": "3.4"
+      },
+      {
+        "version": "3.4.9",
+        "line": "3.4"
+      },
+      {
+        "version": "3.4.8",
+        "line": "3.4"
+      },
+      {
+        "version": "3.4.7",
+        "line": "3.4"
+      },
+      {
+        "version": "3.4.6",
+        "line": "3.4"
+      },
+      {
+        "version": "3.4.5",
+        "line": "3.4"
+      },
+      {
+        "version": "3.4.4",
+        "line": "3.4"
+      },
+      {
+        "version": "3.4.3",
+        "line": "3.4"
+      },
+      {
+        "version": "3.4.2",
+        "line": "3.4"
+      },
+      {
+        "version": "3.4.1",
+        "line": "3.4"
+      },
+      {
+        "version": "3.4.0",
+        "line": "3.4"
+      },
+      {
+        "version": "3.3.13",
+        "line": "3.3"
+      },
+      {
+        "version": "3.3.12",
+        "line": "3.3"
+      },
+      {
+        "version": "3.3.11",
+        "line": "3.3"
+      },
+      {
+        "version": "3.3.10",
+        "line": "3.3"
+      },
+      {
+        "version": "3.3.9",
+        "line": "3.3"
+      },
+      {
+        "version": "3.3.8",
+        "line": "3.3"
+      },
+      {
+        "version": "3.3.7",
+        "line": "3.3"
+      },
+      {
+        "version": "3.3.6",
+        "line": "3.3"
+      },
+      {
+        "version": "3.3.5",
+        "line": "3.3"
+      },
+      {
+        "version": "3.3.4",
+        "line": "3.3"
+      },
+      {
+        "version": "3.3.3",
+        "line": "3.3"
+      },
+      {
+        "version": "3.3.2",
+        "line": "3.3"
+      },
+      {
+        "version": "3.3.1",
+        "line": "3.3"
+      },
+      {
+        "version": "3.3.0",
+        "line": "3.3"
+      },
+      {
+        "version": "3.2.12",
+        "line": "3.2"
+      },
+      {
+        "version": "3.2.11",
+        "line": "3.2"
+      },
+      {
+        "version": "3.2.10",
+        "line": "3.2"
+      },
+      {
+        "version": "3.2.9",
+        "line": "3.2"
+      },
+      {
+        "version": "3.2.8",
+        "line": "3.2"
+      },
+      {
+        "version": "3.2.7",
+        "line": "3.2"
+      },
+      {
+        "version": "3.2.6",
+        "line": "3.2"
+      },
+      {
+        "version": "3.2.5",
+        "line": "3.2"
+      },
+      {
+        "version": "3.2.4",
+        "line": "3.2"
+      },
+      {
+        "version": "3.2.3",
+        "line": "3.2"
+      },
+      {
+        "version": "3.2.2",
+        "line": "3.2"
+      },
+      {
+        "version": "3.2.1",
+        "line": "3.2"
+      },
+      {
+        "version": "3.2.0",
+        "line": "3.2"
+      },
+      {
+        "version": "3.1.12",
+        "line": "3.1"
+      },
+      {
+        "version": "3.1.11",
+        "line": "3.1"
+      },
+      {
+        "version": "3.1.10",
+        "line": "3.1"
+      },
+      {
+        "version": "3.1.9",
+        "line": "3.1"
+      },
+      {
+        "version": "3.1.8",
+        "line": "3.1"
+      },
+      {
+        "version": "3.1.7",
+        "line": "3.1"
+      },
+      {
+        "version": "3.1.6",
+        "line": "3.1"
+      },
+      {
+        "version": "3.1.5",
+        "line": "3.1"
+      },
+      {
+        "version": "3.1.4",
+        "line": "3.1"
+      },
+      {
+        "version": "3.1.3",
+        "line": "3.1"
+      },
+      {
+        "version": "3.1.2",
+        "line": "3.1"
+      },
+      {
+        "version": "3.1.1",
+        "line": "3.1"
+      },
+      {
+        "version": "3.1.0",
+        "line": "3.1"
+      },
+      {
+        "version": "3.0.13",
+        "line": "3.0"
+      },
+      {
+        "version": "3.0.12",
+        "line": "3.0"
+      },
+      {
+        "version": "3.0.11",
+        "line": "3.0"
+      },
+      {
+        "version": "3.0.10",
+        "line": "3.0"
+      },
+      {
+        "version": "3.0.9",
+        "line": "3.0"
+      },
+      {
+        "version": "3.0.8",
+        "line": "3.0"
+      },
+      {
+        "version": "3.0.7",
+        "line": "3.0"
+      },
+      {
+        "version": "3.0.6",
+        "line": "3.0"
+      },
+      {
+        "version": "3.0.5",
+        "line": "3.0"
+      },
+      {
+        "version": "3.0.4",
+        "line": "3.0"
+      },
+      {
+        "version": "3.0.3",
+        "line": "3.0"
+      },
+      {
+        "version": "3.0.2",
+        "line": "3.0"
+      },
+      {
+        "version": "3.0.1",
+        "line": "3.0"
+      },
+      {
+        "version": "3.0.0",
+        "line": "3.0"
+      },
+      {
+        "version": "2.7.18",
+        "line": "2.7"
+      },
+      {
+        "version": "2.7.17",
+        "line": "2.7"
+      },
+      {
+        "version": "2.7.16",
+        "line": "2.7"
+      },
+      {
+        "version": "2.7.15",
+        "line": "2.7"
+      },
+      {
+        "version": "2.7.14",
+        "line": "2.7"
+      },
+      {
+        "version": "2.7.13",
+        "line": "2.7"
+      },
+      {
+        "version": "2.7.12",
+        "line": "2.7"
+      },
+      {
+        "version": "2.7.11",
+        "line": "2.7"
+      },
+      {
+        "version": "2.7.10",
+        "line": "2.7"
+      },
+      {
+        "version": "2.7.9",
+        "line": "2.7"
+      },
+      {
+        "version": "2.7.8",
+        "line": "2.7"
+      },
+      {
+        "version": "2.7.7",
+        "line": "2.7"
+      },
+      {
+        "version": "2.7.6",
+        "line": "2.7"
+      },
+      {
+        "version": "2.7.5",
+        "line": "2.7"
+      },
+      {
+        "version": "2.7.4",
+        "line": "2.7"
+      },
+      {
+        "version": "2.7.3",
+        "line": "2.7"
+      },
+      {
+        "version": "2.7.2",
+        "line": "2.7"
+      },
+      {
+        "version": "2.7.1",
+        "line": "2.7"
+      },
+      {
+        "version": "2.7.0",
+        "line": "2.7"
+      }
+    ],
+    "lines": [
+      {
+        "line": "4.2",
+        "latestVersion": "4.2.1",
+        "freeSupportEnd": "2027-12-31",
+        "java": [
+          {
+            "version": "17",
+            "lts": true,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "21",
+            "lts": true,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "22",
+            "lts": false,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "23",
+            "lts": false,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "24",
+            "lts": false,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "25",
+            "lts": true,
+            "aboveTested": false,
+            "isDefault": true
+          }
+        ]
+      },
+      {
+        "line": "4.1",
+        "latestVersion": "4.1.4",
+        "freeSupportEnd": "2027-07-31",
+        "java": [
+          {
+            "version": "17",
+            "lts": true,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "21",
+            "lts": true,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "22",
+            "lts": false,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "23",
+            "lts": false,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "24",
+            "lts": false,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "25",
+            "lts": true,
+            "aboveTested": false,
+            "isDefault": true
+          }
+        ]
+      },
+      {
+        "line": "4.0",
+        "latestVersion": "4.0.11",
+        "freeSupportEnd": "2026-12-31",
+        "java": [
+          {
+            "version": "17",
+            "lts": true,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "21",
+            "lts": true,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "22",
+            "lts": false,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "23",
+            "lts": false,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "24",
+            "lts": false,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "25",
+            "lts": true,
+            "aboveTested": false,
+            "isDefault": true
+          }
+        ]
+      },
+      {
+        "line": "3.5",
+        "latestVersion": "3.5.16",
+        "freeSupportEnd": "2026-06-30",
+        "java": [
+          {
+            "version": "17",
+            "lts": true,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "21",
+            "lts": true,
+            "aboveTested": false,
+            "isDefault": true
+          },
+          {
+            "version": "22",
+            "lts": false,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "23",
+            "lts": false,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "24",
+            "lts": false,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "25",
+            "lts": true,
+            "aboveTested": true,
+            "isDefault": false
+          }
+        ]
+      },
+      {
+        "line": "3.4",
+        "latestVersion": "3.4.13",
+        "freeSupportEnd": "2025-12-31",
+        "java": [
+          {
+            "version": "17",
+            "lts": true,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "21",
+            "lts": true,
+            "aboveTested": false,
+            "isDefault": true
+          },
+          {
+            "version": "22",
+            "lts": false,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "23",
+            "lts": false,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "24",
+            "lts": false,
+            "aboveTested": true,
+            "isDefault": false
+          },
+          {
+            "version": "25",
+            "lts": true,
+            "aboveTested": true,
+            "isDefault": false
+          }
+        ]
+      },
+      {
+        "line": "3.3",
+        "latestVersion": "3.3.13",
+        "freeSupportEnd": "2025-06-30",
+        "java": [
+          {
+            "version": "17",
+            "lts": true,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "21",
+            "lts": true,
+            "aboveTested": false,
+            "isDefault": true
+          },
+          {
+            "version": "22",
+            "lts": false,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "23",
+            "lts": false,
+            "aboveTested": true,
+            "isDefault": false
+          },
+          {
+            "version": "24",
+            "lts": false,
+            "aboveTested": true,
+            "isDefault": false
+          },
+          {
+            "version": "25",
+            "lts": true,
+            "aboveTested": true,
+            "isDefault": false
+          }
+        ]
+      },
+      {
+        "line": "3.2",
+        "latestVersion": "3.2.12",
+        "freeSupportEnd": "2024-12-31",
+        "java": [
+          {
+            "version": "17",
+            "lts": true,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "21",
+            "lts": true,
+            "aboveTested": false,
+            "isDefault": true
+          },
+          {
+            "version": "22",
+            "lts": false,
+            "aboveTested": true,
+            "isDefault": false
+          },
+          {
+            "version": "23",
+            "lts": false,
+            "aboveTested": true,
+            "isDefault": false
+          },
+          {
+            "version": "24",
+            "lts": false,
+            "aboveTested": true,
+            "isDefault": false
+          },
+          {
+            "version": "25",
+            "lts": true,
+            "aboveTested": true,
+            "isDefault": false
+          }
+        ]
+      },
+      {
+        "line": "3.1",
+        "latestVersion": "3.1.12",
+        "freeSupportEnd": "2024-06-30",
+        "java": [
+          {
+            "version": "17",
+            "lts": true,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "21",
+            "lts": true,
+            "aboveTested": false,
+            "isDefault": true
+          },
+          {
+            "version": "22",
+            "lts": false,
+            "aboveTested": true,
+            "isDefault": false
+          },
+          {
+            "version": "23",
+            "lts": false,
+            "aboveTested": true,
+            "isDefault": false
+          },
+          {
+            "version": "24",
+            "lts": false,
+            "aboveTested": true,
+            "isDefault": false
+          },
+          {
+            "version": "25",
+            "lts": true,
+            "aboveTested": true,
+            "isDefault": false
+          }
+        ]
+      },
+      {
+        "line": "3.0",
+        "latestVersion": "3.0.13",
+        "freeSupportEnd": "2023-12-31",
+        "java": [
+          {
+            "version": "17",
+            "lts": true,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "21",
+            "lts": true,
+            "aboveTested": false,
+            "isDefault": true
+          },
+          {
+            "version": "22",
+            "lts": false,
+            "aboveTested": true,
+            "isDefault": false
+          },
+          {
+            "version": "23",
+            "lts": false,
+            "aboveTested": true,
+            "isDefault": false
+          },
+          {
+            "version": "24",
+            "lts": false,
+            "aboveTested": true,
+            "isDefault": false
+          },
+          {
+            "version": "25",
+            "lts": true,
+            "aboveTested": true,
+            "isDefault": false
+          }
+        ]
+      },
+      {
+        "line": "2.7",
+        "latestVersion": "2.7.18",
+        "freeSupportEnd": "2023-06-30",
+        "java": [
+          {
+            "version": "8",
+            "lts": true,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "11",
+            "lts": true,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "17",
+            "lts": true,
+            "aboveTested": false,
+            "isDefault": false
+          },
+          {
+            "version": "21",
+            "lts": true,
+            "aboveTested": false,
+            "isDefault": true
+          },
+          {
+            "version": "22",
+            "lts": false,
+            "aboveTested": true,
+            "isDefault": false
+          },
+          {
+            "version": "23",
+            "lts": false,
+            "aboveTested": true,
+            "isDefault": false
+          },
+          {
+            "version": "24",
+            "lts": false,
+            "aboveTested": true,
+            "isDefault": false
+          },
+          {
+            "version": "25",
+            "lts": true,
+            "aboveTested": true,
+            "isDefault": false
+          }
+        ]
+      }
+    ]
+  },
+  "kits": [
+    {
+      "id": "BASIC",
+      "label": "Básico",
+      "dependencies": ["web", "validation", "actuator", "jpa", "flyway", "lombok"]
+    },
+    {
+      "id": "NONE",
+      "label": "Nenhuma",
+      "dependencies": []
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "web",
+      "label": "Spring Web",
+      "description": "API REST com Spring MVC e Tomcat.",
+      "group": "Web",
+      "implies": [],
+      "lines": ["4.2", "4.1", "4.0", "3.5", "3.4", "3.3", "3.2", "3.1", "3.0", "2.7"]
+    },
+    {
+      "id": "validation",
+      "label": "Validation",
+      "description": "Bean Validation com Hibernate Validator.",
+      "group": "Web",
+      "implies": [],
+      "lines": ["4.2", "4.1", "4.0", "3.5", "3.4", "3.3", "3.2", "3.1", "3.0", "2.7"]
+    },
+    {
+      "id": "springdoc",
+      "label": "SpringDoc OpenAPI",
+      "description": "Documentação OpenAPI e Swagger UI.",
+      "group": "Web",
+      "implies": ["web"],
+      "lines": ["4.2", "4.1", "4.0", "3.5", "3.4", "3.3", "3.2", "3.1", "3.0", "2.7"]
+    },
+    {
+      "id": "security",
+      "label": "Spring Security",
+      "description": "Autenticação e autorização.",
+      "group": "Segurança",
+      "implies": [],
+      "lines": ["4.2", "4.1", "4.0", "3.5", "3.4", "3.3", "3.2", "3.1", "3.0", "2.7"]
+    },
+    {
+      "id": "jpa",
+      "label": "JPA + PostgreSQL",
+      "description": "Spring Data JPA com o driver do PostgreSQL.",
+      "group": "Dados",
+      "implies": [],
+      "lines": ["4.2", "4.1", "4.0", "3.5", "3.4", "3.3", "3.2", "3.1", "3.0", "2.7"]
+    },
+    {
+      "id": "flyway",
+      "label": "Flyway",
+      "description": "Migrations versionadas do banco.",
+      "group": "Dados",
+      "implies": ["jpa"],
+      "lines": ["4.2", "4.1", "4.0", "3.5", "3.4", "3.3", "3.2", "3.1", "3.0", "2.7"]
+    },
+    {
+      "id": "actuator",
+      "label": "Actuator",
+      "description": "Health checks e métricas de operação.",
+      "group": "Operação",
+      "implies": [],
+      "lines": ["4.2", "4.1", "4.0", "3.5", "3.4", "3.3", "3.2", "3.1", "3.0", "2.7"]
+    },
+    {
+      "id": "logs-json",
+      "label": "Logs JSON + tracing",
+      "description": "Logs em JSON com traceId e spanId em cada linha (Micrometer Tracing; Sleuth no Boot 2.7).",
+      "group": "Operação",
+      "implies": [],
+      "lines": ["4.2", "4.1", "4.0", "3.5", "3.4", "3.3", "3.2", "3.1", "3.0", "2.7"]
+    },
+    {
+      "id": "lombok",
+      "label": "Lombok",
+      "description": "Reduz código repetitivo com anotações.",
+      "group": "Desenvolvimento",
+      "implies": [],
+      "lines": ["4.2", "4.1", "4.0", "3.5", "3.4", "3.3", "3.2", "3.1", "3.0", "2.7"]
+    }
+  ],
+  "extras": [
+    {
+      "id": "docker-compose",
+      "label": "docker-compose.yml com PostgreSQL",
+      "requires": ["jpa"]
+    },
+    {
+      "id": "github-actions",
+      "label": "GitHub Actions (CI)",
+      "requires": []
+    }
+  ],
+  "fitnessRules": {
+    "HEXAGONAL_MODULAR": {
+      "base": [
+        {
+          "id": "FF-LAY-01",
+          "testClass": "HexagonalLayersTest",
+          "description": "Dependências só no sentido adapter/infrastructure → application → domain."
+        },
+        {
+          "id": "FF-LAY-02",
+          "testClass": "HexagonalLayersTest",
+          "description": "Sem ciclos entre pacotes de primeiro nível."
+        },
+        {
+          "id": "FF-DOM-01",
+          "testClass": "DomainPurityTest",
+          "description": "O domínio não depende de Spring, JPA, Hibernate, Lombok nem Jackson."
+        },
+        {
+          "id": "FF-PRT-01",
+          "testClass": "PortsTest",
+          "description": "Tipos diretamente em port.in e port.out são interfaces."
+        },
+        {
+          "id": "FF-PRT-02",
+          "testClass": "PortsTest",
+          "description": "Só casos de uso implementam portas de entrada."
+        },
+        {
+          "id": "FF-MOD-01",
+          "testClass": "ModuleBoundariesTest",
+          "description": "Um módulo só usa application.port.in e domain de outro módulo."
+        },
+        {
+          "id": "FF-MOD-02",
+          "testClass": "ModuleBoundariesTest",
+          "description": "O shared kernel não depende de nenhum módulo."
+        },
+        {
+          "id": "FF-MOD-03",
+          "testClass": "ModuleBoundariesTest",
+          "description": "Sem ciclos entre módulos."
+        },
+        {
+          "id": "FF-COD-01",
+          "testClass": "CodingRulesTest",
+          "description": "Sem @Autowired em campo; injeção por construtor."
+        },
+        {
+          "id": "FF-COD-02",
+          "testClass": "CodingRulesTest",
+          "description": "Domínio e aplicação não têm @Service, @Component nem @Repository."
+        },
+        {
+          "id": "FF-COD-03",
+          "testClass": "CodingRulesTest",
+          "description": "Sem uso de System.out nem System.err."
+        }
+      ],
+      "byDependency": {
+        "web": [
+          {
+            "id": "FF-ADP-01",
+            "testClass": "AdaptersTest",
+            "description": "Adapters de entrada não dependem de adapters de saída."
+          },
+          {
+            "id": "FF-ADP-02",
+            "testClass": "AdaptersTest",
+            "description": "Controllers só em adapter.in."
+          },
+          {
+            "id": "FF-ADP-03",
+            "testClass": "AdaptersTest",
+            "description": "Controllers falam com port.in, não com casos de uso nem repositórios."
+          }
+        ],
+        "jpa": [
+          {
+            "id": "FF-PER-01",
+            "testClass": "PersistenceTest",
+            "description": "@Entity só no pacote de entidades de persistência."
+          },
+          {
+            "id": "FF-PER-02",
+            "testClass": "PersistenceTest",
+            "description": "Repositórios Spring Data só no pacote jpa de persistência."
+          }
+        ]
+      }
+    },
+    "HEXAGONAL_LAYERED": {
+      "base": [
+        {
+          "id": "FF-LAY-01",
+          "testClass": "HexagonalLayersTest",
+          "description": "Dependências só no sentido adapter/infrastructure → application → domain."
+        },
+        {
+          "id": "FF-LAY-02",
+          "testClass": "HexagonalLayersTest",
+          "description": "Sem ciclos entre pacotes de primeiro nível."
+        },
+        {
+          "id": "FF-DOM-01",
+          "testClass": "DomainPurityTest",
+          "description": "O domínio não depende de Spring, JPA, Hibernate, Lombok nem Jackson."
+        },
+        {
+          "id": "FF-PRT-01",
+          "testClass": "PortsTest",
+          "description": "Tipos diretamente em port.in e port.out são interfaces."
+        },
+        {
+          "id": "FF-PRT-02",
+          "testClass": "PortsTest",
+          "description": "Só casos de uso implementam portas de entrada."
+        },
+        {
+          "id": "FF-COD-01",
+          "testClass": "CodingRulesTest",
+          "description": "Sem @Autowired em campo; injeção por construtor."
+        },
+        {
+          "id": "FF-COD-02",
+          "testClass": "CodingRulesTest",
+          "description": "Domínio e aplicação não têm @Service, @Component nem @Repository."
+        },
+        {
+          "id": "FF-COD-03",
+          "testClass": "CodingRulesTest",
+          "description": "Sem uso de System.out nem System.err."
+        }
+      ],
+      "byDependency": {
+        "web": [
+          {
+            "id": "FF-ADP-01",
+            "testClass": "AdaptersTest",
+            "description": "Adapters de entrada não dependem de adapters de saída."
+          },
+          {
+            "id": "FF-ADP-02",
+            "testClass": "AdaptersTest",
+            "description": "Controllers só em adapter.in."
+          },
+          {
+            "id": "FF-ADP-03",
+            "testClass": "AdaptersTest",
+            "description": "Controllers falam com port.in, não com casos de uso nem repositórios."
+          }
+        ],
+        "jpa": [
+          {
+            "id": "FF-PER-01",
+            "testClass": "PersistenceTest",
+            "description": "@Entity só no pacote de entidades de persistência."
+          },
+          {
+            "id": "FF-PER-02",
+            "testClass": "PersistenceTest",
+            "description": "Repositórios Spring Data só no pacote jpa de persistência."
+          }
+        ]
+      }
+    }
+  }
+}

@@ -61,6 +61,22 @@ Localmente: `./mvnw -pl archwright-engine test -Dtest=CompilationMatrixTest -Dma
 
 Achado da primeira rodada: no Boot 2.7 e 3.0 (maven-compiler-plugin 3.10.1) o javac não gera `package-info.class`, então um projeto recém-gerado tinha as três camadas vazias e o `FF-LAY-01` falhava. Corrigido com `withOptionalLayers(true)` no template.
 
+## Site (`archwright-web`)
+
+Os comandos rodam em `archwright-web/`, com Node 22. O workflow [`web.yml`](../../.github/workflows/web.yml) roda os quatro primeiros em todo PR que mexa no site, sem segredos.
+
+| Nível | Comando | O que cobre |
+|---|---|---|
+| Lint | `npm run lint` | ESLint (camadas e estilo), Stylelint e `check-tokens` (só tokens `--aw-*`, temas iguais), `messages:check` (mensagens geradas em dia com o desktop) e `check-vercel` (o `vercel.json` é válido, os `rewrites` e os padrões de cache valem) |
+| Unitários | `npm test` | Vitest: domínio (validação, pedido, filtros, busca, inline), estado (*store* do construtor, histórico, tema), serviço HTTP (erros, 503 `BUSY`, API iniciando, tempo limite) e componentes. O conteúdo da documentação tem teste de integridade: todo link interno e toda âncora existem |
+| Build | `npm run build` | build de produção com limites de tamanho: inicial 400 kB (aviso) e 480 kB (erro), cada script 400 e 450 kB, cada estilo de componente 4 e 8 kB |
+| E2E | `npm run e2e` | Playwright com a API simulada, em dois perfis (`desktop` 1440×900 e `mobile` 390×844): gerar projeto, erros por campo, 503, API lenta e iniciando, histórico, tema, teclado, os textos do site, o rastreador de links de todas as páginas, e o `axe` em todas as telas nos dois temas |
+| E2E do build | incluído em `npm run e2e` | perfil `dist`: serve o build de produção com `scripts/serve-dist.mjs`, que aplica os cabeçalhos e os `rewrites` do `vercel.json`, e confere que o CSP não é violado, que a rota profunda abre, o cache e o `robots.txt`. **Exige um `npm run build` de produção antes**: um `ng build --configuration development` troca a pasta `dist` e derruba esse perfil |
+| Geração real | `REAL_API=1 npm run e2e` | dois testes que falam com a `archwright-api` local em `localhost:8080` (sem a variável, são pulados de propósito): gerar e baixar o ZIP pela interface |
+| Desempenho | Lighthouse sobre o build | meta de 90 ou mais nas quatro categorias. Medido localmente com `node scripts/serve-dist.mjs 4310` (com compressão como na Vercel) e `npx lighthouse http://localhost:4310`, em celular e em computador |
+
+Conferido nesta fase, com a API local: o ZIP gerado pela interface foi descompactado e passou no `./mvnw -B verify` com JDK 25. Convenções: a API é sempre simulada nos testes comuns, e o relógio do navegador é controlado (`page.clock`) nos testes de espera.
+
 ## Roteiro manual do desktop
 
 A lógica das telas é coberta por `AppShellTest` (13 casos: início, modelos, histórico, links, tema) e `WizardViewTest` (47 casos: detalhe do pacote, kit, artifacts, extras e regras, árvore de pacotes ao vivo, descrições dos campos, validação ao digitar, bloqueio do Avançar, navegação, versões e falha na busca, kits, extras, estilos, fitness functions, geração de ZIP e pasta nos dois estilos, falha de destino, queda inesperada, sobrescrita confirmada e recusada, seletor de pastas, "Abrir pasta", preferências e tema). Isso foi repetido 5 vezes seguidas sem falha. Sobra ao roteiro manual o que só o sistema operacional mostra, e cada rodada termina rodando `./mvnw verify` no projeto gerado.

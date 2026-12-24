@@ -1,0 +1,73 @@
+{
+  "extends": [
+    "stylelint-config-standard"
+  ],
+  "rules": {
+    "selector-class-pattern": null,
+    "custom-property-pattern": null,
+    "import-notation": "string",
+    "declaration-empty-line-before": null,
+    "color-function-notation": "modern",
+    "alpha-value-notation": "percentage",
+    "declaration-property-value-disallowed-list": {
+      "/^(color|background|background-color|border|border-.+|outline|outline-color|fill|stroke|caret-color|accent-color|text-decoration-color)$/": [
+        "/#[0-9a-fA-F]{3,8}\\b/",
+        "/\\b(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color|color-mix)\\(/",
+        "/\\b(red|green|blue|black|white|gray|grey|orange|yellow|purple|pink|brown|cyan|magenta)\\b/i"
+      ],
+      "/^(transition|transition-duration|transition-delay|animation|animation-duration|animation-delay)$/": [
+        "/(^|[\\s,])-?\\d*\\.?\\d+m?s\\b/"
+      ],
+      "/^--/": [
+        "/#[0-9a-fA-F]{3,8}\\b/",
+        "/\\b(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color-mix)\\(/"
+      ]
+    },
+    "declaration-property-value-allowed-list": {
+      "/^border-(top-|bottom-|start-|end-)?(left-|right-|start-|end-)?radius$/": [
+        "/^var\\(--aw-radius-[a-z]+\\)( var\\(--aw-radius-[a-z]+\\))*$/",
+        "0",
+        "inherit"
+      ],
+      "font-size": [
+        "/^var\\(--aw-font-size-[a-z0-9]+\\)$/",
+        "inherit"
+      ],
+      "box-shadow": [
+        "/^var\\(--aw-shadow-[a-z]+\\)$/",
+        "none"
+      ],
+      "z-index": [
+        "/^var\\(--aw-z-[a-z]+\\)$/",
+        "auto",
+        "0",
+        "-1",
+        "/^calc\\(var\\(--aw-z-[a-z]+\\) [+-] \\d+\\)$/"
+      ]
+    },
+    "custom-property-empty-line-before": null,
+    "value-keyword-case": [
+      "lower",
+      {
+        "ignoreProperties": [
+          "font-family",
+          "--aw-font-family-sans",
+          "--aw-font-family-mono"
+        ]
+      }
+    ],
+    "color-hex-length": null,
+    "property-no-vendor-prefix": null
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/styles/tokens/*.token.css"
+      ],
+      "rules": {
+        "declaration-property-value-disallowed-list": null,
+        "declaration-property-value-allowed-list": null
+      }
+    }
+  ]
+}

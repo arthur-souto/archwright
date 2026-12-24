@@ -1,0 +1,7 @@
+dist
+.angular
+node_modules
+src/app/shared/ui/icon/icons.generated.ts
+src/app/core/catalog/catalog.generated.json
+playwright-report
+test-results

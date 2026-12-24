@@ -85,6 +85,22 @@ O módulo `archwright-api` expõe o motor por HTTP para o client web (pré-visua
 - [Deploy da API](docs/operations/DEPLOY_API.md): rodar localmente, com Docker e no Render, perfis, JVM, Swagger e como voltar para uma versão anterior.
 - [Decisão](docs/adr/0005-client-web-angular-vercel-api-render.md): Angular na Vercel e a API no Render.
 
+## Site (client web)
+
+O módulo `archwright-web` é o client web em Angular: monta o projeto num formulário, mostra a prévia (estrutura, arquivos, dependências, regras, avisos e banner) e baixa o ZIP pela API. Tem temas claro e escuro, histórico local e a documentação do Archwright dentro do site. Não tem regra de negócio: tudo é decidido pelo engine.
+
+```bash
+cd archwright-web
+npm ci
+npm start
+```
+
+Precisa de Node 22; o site abre em `http://localhost:4200` e fala com a API local em `localhost:8080`.
+
+- [Deploy do site](docs/operations/DEPLOY_WEB.md): rodar, publicar na Vercel, cabeçalhos e CSP, e o que só dá para confirmar depois do deploy.
+- [Design system](docs/design/DESIGN_SYSTEM.md): tokens, temas, componentes e acessibilidade.
+- [Arquitetura do site](docs/architecture/ARCHITECTURE.md#client-web-archwright-web): camadas e regras de dependência.
+
 ## Logs JSON, `JsonLog` e banner
 
 - **Logs JSON + tracing** (`logs-json`): todos os logs saem em JSON, uma linha por log, com `traceId` e `spanId` dentro de um span e o campo `service`. O JSON vem do `logstash-logback-encoder` em todas as linhas do Spring Boot.
@@ -155,7 +171,7 @@ O arquivo sai em `archwright-desktop/target/installer/dist/`. O `jpackage` não 
 | [API web](docs/contracts/WEB_API.md) | endpoints, campos, erros e limites da API |
 | [Deploy da API](docs/operations/DEPLOY_API.md) | rodar, Docker, Render, JVM e rollback |
 | [Projeto gerado](docs/contracts/GENERATED_PROJECT.md) | o que cada estilo gera e o catálogo de fitness functions |
-| [Testes](docs/operations/TESTING.md) | pirâmide, golden files, matriz de compilação e roteiro manual do desktop |
+| [Testes](docs/operations/TESTING.md) | pirâmide, golden files, matriz de compilação, testes do site e roteiro manual do desktop |
 | [ADRs](docs/adr/) | decisões de arquitetura |
 
 ## Inspiração

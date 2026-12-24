@@ -1,0 +1,21 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--aw-space-4);
+}
+
+h1 {
+  font-size: var(--aw-font-size-3xl);
+}
+
+p {
+  max-width: 44rem;
+  margin: var(--aw-space-1) 0 0;
+  color: var(--aw-color-text-muted);
+}
+
+.actions:empty {
+  display: none;
+}

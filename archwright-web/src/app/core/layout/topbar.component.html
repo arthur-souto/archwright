@@ -1,0 +1,33 @@
+<button
+  awButton
+  variant="subtle"
+  [iconOnly]="true"
+  type="button"
+  class="on-dark"
+  aria-label="Alternar o menu de navegação"
+  [attr.aria-expanded]="layout.mobile() ? layout.mobileOpen() : !layout.collapsed()"
+  aria-controls="menu-principal"
+  (click)="layout.toggleNav()"
+>
+  <aw-icon [name]="layout.mobile() ? 'navigation' : 'panel-left'" />
+</button>
+<a class="brand" routerLink="/" aria-label="Archwright, ir para o painel">
+  <img src="brand/giraffe-96.png" alt="" width="28" height="28" />
+  <span class="name">Archwright</span>
+</a>
+<span class="spacer"></span>
+<span class="status" [class]="'status state-' + apiState()" role="status" [title]="apiLabel()">
+  <aw-icon [name]="apiIcon()" />
+  <span class="aw-sr-only">{{ apiLabel() }}</span>
+</span>
+<button
+  awButton
+  variant="subtle"
+  [iconOnly]="true"
+  type="button"
+  class="on-dark"
+  [attr.aria-label]="themeLabel()"
+  (click)="theme.toggle()"
+>
+  <aw-icon [name]="theme.theme() === 'dark' ? 'weather-sunny' : 'weather-moon'" />
+</button>

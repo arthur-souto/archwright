@@ -1,0 +1,13 @@
+@if (heading(); as title) {
+  <header>
+    <div class="titles">
+      <h2>{{ title }}</h2>
+      @if (description(); as text) {
+        <p>{{ text }}</p>
+      }
+    </div>
+    <div class="actions"><ng-content select="[awPanelActions]" /></div>
+  </header>
+}
+<div class="body"><ng-content /></div>
+<footer><ng-content select="[awPanelFooter]" /></footer>

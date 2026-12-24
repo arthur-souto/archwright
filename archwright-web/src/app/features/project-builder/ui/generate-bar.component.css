@@ -1,0 +1,69 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--aw-space-3);
+  padding: var(--aw-space-3) var(--aw-space-4);
+}
+
+:host(.floating) {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--aw-z-nav);
+  flex-wrap: nowrap;
+  min-height: var(--aw-action-bar-height);
+  margin: var(--aw-space-4) calc(var(--aw-content-gutter) * -1) 0;
+  padding: var(--aw-space-2) var(--aw-content-gutter);
+  border-top: var(--aw-border-width-thin) solid var(--aw-color-border-default);
+  background: var(--aw-color-bg-surface);
+}
+
+.status {
+  flex: 1;
+  min-width: 0;
+}
+
+.text {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--aw-space-1) var(--aw-space-2);
+  font-size: var(--aw-font-size-sm);
+}
+
+.muted {
+  color: var(--aw-color-text-muted);
+}
+
+.danger {
+  color: var(--aw-color-danger-text);
+}
+
+.success {
+  flex-wrap: nowrap;
+  color: var(--aw-color-success-text);
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--aw-color-text-link);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.generate {
+  flex: none;
+}
+
+:host(:not(.floating)) .generate {
+  width: 100%;
+  order: 3;
+}
+
+:host(:not(.floating)) .status {
+  flex-basis: 100%;
+}

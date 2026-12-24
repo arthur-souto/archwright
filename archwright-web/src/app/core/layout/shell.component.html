@@ -1,0 +1,21 @@
+<a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+<aw-topbar />
+<div class="body" [class.collapsed]="layout.collapsed()">
+  @if (layout.mobile()) {
+    @if (layout.mobileOpen()) {
+      <div class="backdrop" (click)="layout.closeMobileNav()" aria-hidden="true"></div>
+      <aw-sidenav class="drawer" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" />
+    }
+  } @else {
+    <aw-sidenav [collapsed]="layout.collapsed()" />
+  }
+  <main id="conteudo" tabindex="-1">
+    <div class="content">
+      @if (breadcrumbs.items().length > 0) {
+        <aw-breadcrumb [items]="breadcrumbs.items()" />
+      }
+      <router-outlet />
+    </div>
+  </main>
+</div>
+<aw-toast-host />

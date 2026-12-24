@@ -1,0 +1,71 @@
+:host {
+  position: sticky;
+  top: 0;
+  z-index: var(--aw-z-nav);
+  display: flex;
+  align-items: center;
+  gap: var(--aw-space-2);
+  height: var(--aw-topbar-height);
+  padding: 0 var(--aw-space-3);
+  background: var(--aw-color-topbar-bg);
+  border-bottom: var(--aw-border-width-thin) solid var(--aw-color-border-default);
+  color: var(--aw-color-topbar-text);
+}
+
+.on-dark {
+  color: var(--aw-color-topbar-text);
+}
+
+.on-dark:hover {
+  background: var(--aw-color-topbar-hover);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--aw-space-2);
+  padding: var(--aw-space-1) var(--aw-space-2);
+  border-radius: var(--aw-radius-md);
+  color: var(--aw-color-topbar-text);
+  font-size: var(--aw-font-size-lg);
+  font-weight: var(--aw-font-weight-semibold);
+  text-decoration: none;
+}
+
+.brand img {
+  border-radius: var(--aw-radius-md);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--aw-control-height);
+  height: var(--aw-control-height);
+}
+
+.state-checking {
+  color: var(--aw-color-text-muted);
+}
+
+.state-starting {
+  color: var(--aw-color-warning-text);
+}
+
+.state-online {
+  color: var(--aw-color-success-text);
+}
+
+.state-offline {
+  color: var(--aw-color-danger-text);
+}
+
+.spacer {
+  flex: 1;
+}
+
+@media (width <= 30rem) {
+  .name {
+    display: none;
+  }
+}

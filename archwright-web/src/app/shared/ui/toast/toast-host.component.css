@@ -1,0 +1,58 @@
+:host {
+  position: fixed;
+  right: var(--aw-space-4);
+  bottom: var(--aw-space-4);
+  z-index: var(--aw-z-toast);
+  pointer-events: none;
+}
+
+.region {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aw-space-2);
+  width: min(24rem, calc(100vw - 2rem));
+}
+
+.toast {
+  position: relative;
+  box-shadow: var(--aw-shadow-menu);
+  border-radius: var(--aw-radius-md);
+  background: var(--aw-color-bg-surface);
+  pointer-events: auto;
+}
+
+.toast button {
+  position: absolute;
+  top: var(--aw-space-1);
+  right: var(--aw-space-1);
+}
+
+.toast aw-alert {
+  padding-right: var(--aw-space-10);
+}
+
+.message {
+  color: var(--aw-color-text-default);
+}
+
+.toast-enter {
+  animation: toast-in var(--aw-duration-base) var(--aw-ease-enter);
+}
+
+.toast-leave {
+  animation: toast-out var(--aw-duration-fast) var(--aw-ease-exit) forwards;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0%;
+    transform: translateY(var(--aw-motion-distance));
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0%;
+    transform: translateY(var(--aw-motion-distance));
+  }
+}

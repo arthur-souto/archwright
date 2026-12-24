@@ -1,0 +1,19 @@
+<div class="list" role="tablist" [attr.aria-label]="label()">
+  @for (tab of tabs(); track tab.id) {
+    <button
+      type="button"
+      role="tab"
+      [id]="tabId(tab.id)"
+      [attr.aria-selected]="tab.id === selected()"
+      [attr.aria-controls]="panelId(tab.id)"
+      [tabindex]="tab.id === selected() ? 0 : -1"
+      (click)="selected.set(tab.id)"
+      (keydown)="onKeydown($event)"
+    >
+      {{ tab.label }}
+      @if (tab.badge !== undefined) {
+        <span class="count" [class.attention]="tab.attention">{{ tab.badge }}</span>
+      }
+    </button>
+  }
+</div>

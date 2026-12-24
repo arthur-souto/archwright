@@ -1,0 +1,29 @@
+@for (segment of segments(); track $index) {
+  @switch (segment.kind) {
+    @case ('code') {
+      <code>{{ segment.text }}</code>
+    }
+    @case ('link') {
+      @if (segment.internal) {
+        <a
+          [routerLink]="target(segment.href ?? '').path"
+          [fragment]="target(segment.href ?? '').fragment"
+          >{{ segment.text }}</a
+        >
+      } @else {
+        <a [href]="segment.href" target="_blank" rel="noopener noreferrer"
+          >{{ segment.text }}<span class="aw-sr-only"> (abre em uma nova aba)</span></a
+        >
+      }
+    }
+    @default {
+      @for (part of bold(segment.text); track $index) {
+        @if (part.strong) {
+          <strong>{{ part.value }}</strong>
+        } @else {
+          <span>{{ part.value }}</span>
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+:root {
+  --aw-shadow-none: none;
+  --aw-shadow-menu: 0 4px 12px var(--aw-black-alpha-16), 0 0 1px var(--aw-black-alpha-16);
+  --aw-shadow-dialog: 0 16px 40px var(--aw-black-alpha-32), 0 0 1px var(--aw-black-alpha-32);
+  --aw-shadow-panel: 0 8px 24px var(--aw-black-alpha-16), 0 0 1px var(--aw-black-alpha-16);
+}
