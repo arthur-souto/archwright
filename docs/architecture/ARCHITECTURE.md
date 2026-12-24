@@ -137,7 +137,7 @@ Aplicação Angular (*standalone*, sem zone.js, `OnPush`, sinais), em `archwrigh
 
 ```text
 archwright-web/src/app
-├── core/       # catálogo (JSON gerado do engine), mensagens (gerado do desktop), HTTP, armazenamento seguro, tema, relógio, layout
+├── core/       # catálogo (JSON gerado do engine), mensagens (gerado do desktop), idioma (i18n), HTTP, armazenamento seguro, tema, relógio, layout
 ├── shared/ui/  # componentes sem regra de negócio (botão, aba, painel, campo, árvore, bloco de código...)
 └── features/   # dashboard, project-builder, history, getting-started, docs, about
     └── <feature>/{domain,data-access,ui,feature}/   # só as camadas de que a feature precisa
@@ -155,7 +155,7 @@ Regras (ESLint, em `archwright-web/eslint.config.js`):
 | Regra | Efeito |
 |---|---|
 | Uma feature não importa outra | o que é comum sobe para `core` ou `shared` |
-| `shared` não importa `core` nem `features`; `core` não importa `features` | dependências sempre para baixo |
+| `shared` não importa `core` nem `features`, com uma exceção: `@core/i18n`, para os componentes de UI terem texto traduzido; `core` não importa `features` | dependências sempre para baixo |
 | O `domain` não importa Angular nem RxJS | o domínio roda em qualquer lugar e testa sem `TestBed` |
 | Sem imports relativos que sobem 3 pastas | usa os aliases `@core`, `@shared` e `@features` |
 | Sem `subscribe` aninhado, sem `console`, dependências por `inject()` em `private readonly` | estilo único |
@@ -164,7 +164,17 @@ Regras (ESLint, em `archwright-web/eslint.config.js`):
 Dois arquivos são gerados e conferidos por teste, para o site nunca divergir do engine nem do desktop:
 
 - `core/catalog/catalog.generated.json`, gerado pelo engine (`WebCatalogTest` falha se o arquivo commitado estiver desatualizado; `-Dweb.catalog.output=<arquivo>` regera);
-- `core/messages/messages.generated.json`, gerado por `npm run messages` a partir das mensagens do desktop, com as trocas de `scripts/messages.web.properties`; `npm run lint` falha se estiver desatualizado.
+- `core/messages/messages.generated.json`, gerado por `npm run messages` com as mensagens do desktop em português (`pt-BR`) e as de `scripts/messages.en.properties` em inglês (`en`), mais as trocas de `scripts/messages.web.properties`; o script falha se faltar uma chave ou um `{marcador}` em um dos idiomas, e `npm run lint` falha se o arquivo estiver desatualizado.
+
+### Idiomas (i18n)
+
+O site fala inglês (padrão) e português do Brasil, com troca na hora e sem recarregar, e sem biblioteca de i18n. A escolha fica em `localStorage` (`aw.locale`) e é aplicada ao `<html lang>` antes do Angular por `public/theme-init.js`.
+
+- `core/i18n`: `I18n` (idioma ativo como sinal, `t()`, `plural()` com `Intl.PluralRules`, datas e números com `Intl`), o *pipe* `t` e os dicionários em `dictionary/en` e `dictionary/pt-BR`. As chaves são tipadas (`MessageKey`): o português é um `Record<MessageKey, string>`, então faltar uma tradução quebra a compilação.
+- Textos do catálogo (estilos, kits, dependências, extras, grupos e descrições das regras) vêm do engine em português. Em inglês, `core/catalog/catalog.en.ts` traduz pelo id, e `CatalogText` escolhe o idioma. Um teste confere que o inglês cobre todos os ids do catálogo.
+- Mensagens de violação e aviso do engine seguem o idioma pelo `code`, em `Messages`.
+- Documentação e páginas de conteúdo: `docs-content.pt-BR.ts` e `docs-content.en.ts`, com teste de que têm as mesmas páginas, seções, tabelas e links.
+- Limite conhecido: o que a API devolve como texto livre (por exemplo, a descrição de cada pacote na árvore da prévia) e o conteúdo do projeto gerado ficam em português.
 
 O Painel mostra o estado da API (`/health`) e a versão mais nova do Boot, e o histórico dos projetos gerados fica só no navegador (`localStorage`, em `core/storage`). A API é chamada pelo mesmo domínio (o `rewrite` da Vercel, sem CORS), e a espera de até 2 minutos pela API que acorda fica em `project-api.service.ts`. Tokens, temas e componentes estão em [DESIGN_SYSTEM](../design/DESIGN_SYSTEM.md).
 

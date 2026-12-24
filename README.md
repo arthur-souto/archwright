@@ -87,7 +87,7 @@ O módulo `archwright-api` expõe o motor por HTTP para o client web (pré-visua
 
 ## Site (client web)
 
-O módulo `archwright-web` é o client web em Angular: monta o projeto num formulário, mostra a prévia (estrutura, arquivos, dependências, regras, avisos e banner) e baixa o ZIP pela API. Tem temas claro e escuro, histórico local e a documentação do Archwright dentro do site. Não tem regra de negócio: tudo é decidido pelo engine.
+O módulo `archwright-web` é o client web em Angular: monta o projeto num formulário, mostra a prévia (estrutura, arquivos, dependências, regras, avisos e banner) e baixa o ZIP pela API. Fala inglês (padrão) e português, com troca no topo da página. Tem temas claro e escuro, histórico local e a documentação do Archwright dentro do site. Não tem regra de negócio: tudo é decidido pelo engine.
 
 ```bash
 cd archwright-web
