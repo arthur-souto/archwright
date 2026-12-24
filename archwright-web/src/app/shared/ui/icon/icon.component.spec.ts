@@ -13,6 +13,15 @@ describe('IconComponent', () => {
     expect(svg?.querySelector('path')?.getAttribute('d')).toBe(ICON_PATHS.home[0]);
   });
 
+  it('usa o viewBox do próprio ícone quando ele não é de 20 px', () => {
+    const fixture = TestBed.createComponent(IconComponent);
+    fixture.componentRef.setInput('name', 'github');
+    fixture.detectChanges();
+    const svg = (fixture.nativeElement as HTMLElement).querySelector('svg');
+
+    expect(svg?.getAttribute('viewBox')).toBe('0 0 16 16');
+  });
+
   it('todos os ícones registrados têm ao menos um path', () => {
     for (const paths of Object.values(ICON_PATHS)) {
       expect(paths.length).toBeGreaterThan(0);

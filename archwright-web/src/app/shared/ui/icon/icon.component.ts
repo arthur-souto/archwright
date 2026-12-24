@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { ICON_PATHS, type IconName } from './icons.generated';
+import { ICON_PATHS, ICON_VIEW_BOXES, type IconName } from './icons.generated';
 
 @Component({
   selector: 'aw-icon',
@@ -13,4 +13,5 @@ export class IconComponent {
   readonly size = input<'sm' | 'md'>('md');
 
   protected readonly paths = computed(() => ICON_PATHS[this.name()]);
+  protected readonly viewBox = computed(() => ICON_VIEW_BOXES[this.name()] ?? '0 0 20 20');
 }

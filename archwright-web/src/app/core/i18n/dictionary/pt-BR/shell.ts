@@ -7,6 +7,7 @@ export const SHELL = {
   'shell.brandHome': 'Archwright, ir para o painel',
   'shell.themeToLight': 'Usar o tema claro',
   'shell.themeToDark': 'Usar o tema escuro',
+  'shell.github': 'Archwright no GitHub (abre em nova aba)',
   'shell.language': 'Idioma',
   'shell.languageEn': 'EN, English',
   'shell.languagePt': 'PT, Português (Brasil)',

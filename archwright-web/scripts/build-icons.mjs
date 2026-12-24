@@ -23,7 +23,18 @@ const entries = names.map((name) => {
   return `  '${name.replaceAll('_', '-')}': ${JSON.stringify(paths)},`;
 });
 
-const content = `export const ICON_PATHS = {\n${entries.join('\n')}\n} as const satisfies Record<string, readonly string[]>;\n\nexport type IconName = keyof typeof ICON_PATHS;\n`;
+const octicons = require('@primer/octicons');
+const brands = { github: octicons['mark-github'].heights['16'] };
+const viewBoxes = [];
+
+for (const [name, { width, path }] of Object.entries(brands)) {
+  const paths = [...path.matchAll(/<path[^>]* d="([^"]+)"/g)].map((match) => match[1]);
+
+  entries.push(`  '${name}': ${JSON.stringify(paths)},`);
+  viewBoxes.push(`  '${name}': '0 0 ${String(width)} 16',`);
+}
+
+const content = `export const ICON_PATHS = {\n${entries.join('\n')}\n} as const satisfies Record<string, readonly string[]>;\n\nexport type IconName = keyof typeof ICON_PATHS;\n\nexport const ICON_VIEW_BOXES: Partial<Record<IconName, string>> = {\n${viewBoxes.join('\n')}\n};\n`;
 
 writeFileSync(new URL('../src/app/shared/ui/icon/icons.generated.ts', import.meta.url), content);
-console.log(`${names.length} ícones gerados`);
+console.log(`${entries.length} ícones gerados`);
