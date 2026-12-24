@@ -1,5 +1,6 @@
 export const COMMON = {
   'common.cancel': 'Cancel',
+  'common.optional': 'optional',
   'common.copy': 'Copy',
   'common.copied': 'Copied',
   'common.codeCopied': 'Code copied',

@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 @Component({
   selector: 'aw-field',
+  imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './field.component.html',
   styleUrl: './field.component.css',
