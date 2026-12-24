@@ -1,11 +1,11 @@
-<div class="mode" role="group" aria-label="Modo de preenchimento">
+<div class="mode" role="group" [attr.aria-label]="'mode.label' | t">
   <button
     type="button"
     class="mode-option"
     [attr.aria-pressed]="mode() === 'etapas'"
     (click)="modeChange.emit('etapas')"
   >
-    Por etapas
+    {{ 'mode.steps' | t }}
   </button>
   <button
     type="button"
@@ -13,24 +13,25 @@
     [attr.aria-pressed]="mode() === 'completo'"
     (click)="modeChange.emit('completo')"
   >
-    Visualização completa
+    {{ 'mode.full' | t }}
   </button>
 </div>
 
 @if (mode() === 'etapas') {
-  <nav class="wizard" aria-label="Etapas do formulário">
+  <nav class="wizard" [attr.aria-label]="'mode.stepsLabel' | t">
     <p class="wizard-count">
-      Etapa {{ step() + 1 }} de {{ steps().length }}: <strong>{{ currentLabel() }}</strong>
+      {{ 'mode.count' | t: { step: step() + 1, total: steps().length } }}
+      <strong>{{ currentLabel() }}</strong>
     </p>
     <div
       class="progress"
       role="progressbar"
-      aria-label="Progresso do formulário"
+      [attr.aria-label]="'mode.progress' | t"
       aria-valuemin="1"
       [attr.aria-valuemax]="steps().length"
       [attr.aria-valuenow]="step() + 1"
       [attr.aria-valuetext]="
-        'Etapa ' + (step() + 1) + ' de ' + steps().length + ': ' + currentLabel()
+        'mode.progressText' | t: { step: step() + 1, total: steps().length, label: currentLabel() }
       "
     >
       <span class="progress-bar" [style.width.%]="progress()"></span>
@@ -56,9 +57,9 @@
                 {{ index + 1 }}
               }
             </span>
-            <span class="step-label">{{ item.label }}</span>
+            <span class="step-label">{{ item.label | t }}</span>
             @if (failed().has(index)) {
-              <span class="aw-sr-only">, com campos a corrigir</span>
+              <span class="aw-sr-only">{{ 'mode.hasErrors' | t }}</span>
             }
           </button>
         </li>

@@ -1,10 +1,10 @@
 @if (entries().length === 0) {
   <aw-empty-state
     icon="folder"
-    heading="Nenhum projeto gerado ainda"
-    description="Os projetos que você gerar neste navegador aparecem aqui."
+    [heading]="'recent.empty.title' | t"
+    [description]="'recent.empty.description' | t"
   >
-    <a awButton variant="primary" routerLink="/projetos/novo">Novo projeto</a>
+    <a awButton variant="primary" routerLink="/projetos/novo">{{ 'nav.newProject' | t }}</a>
   </aw-empty-state>
 } @else {
   <ul>
@@ -13,15 +13,13 @@
         <div class="main">
           <span class="name">{{ entry.choices.artifactId }}</span>
           <span class="meta">
-            {{ label(entry.choices.architectureStyle) }} · Spring Boot
-            {{ entry.choices.bootVersion }}
+            {{ text.styleLabel(entry.choices.architectureStyle) }} ·
+            {{ 'recent.springBoot' | t: { version: entry.choices.bootVersion } }}
           </span>
         </div>
-        <time [attr.datetime]="entry.createdAt">{{
-          entry.createdAt | date: 'dd/MM/yyyy HH:mm'
-        }}</time>
+        <time [attr.datetime]="entry.createdAt">{{ i18n.dateTime(entry.createdAt) }}</time>
       </li>
     }
   </ul>
-  <a awButton variant="subtle" routerLink="/historico">Ver todos</a>
+  <a awButton variant="subtle" routerLink="/historico">{{ 'recent.seeAll' | t }}</a>
 }

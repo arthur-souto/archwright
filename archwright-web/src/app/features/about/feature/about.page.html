@@ -1,43 +1,20 @@
-<aw-page-header
-  heading="Sobre"
-  description="O que é o Archwright, a licença e os links do projeto."
-/>
+<aw-page-header [heading]="'nav.about' | t" [description]="'about.description' | t" />
 
 <div class="grid">
-  <aw-panel heading="O que é">
-    <p>
-      O Archwright é um gerador de projetos Spring Boot com a arquitetura certa desde o primeiro
-      commit e fitness functions que mantêm ela certa. Você escolhe versões e dependências e recebe
-      um ZIP com a estrutura de pacotes montada, o Maven Wrapper e testes de arquitetura.
-    </p>
-    <p>
-      O mesmo motor alimenta o app desktop e este site, e os dois geram o mesmo ZIP para o mesmo
-      pedido. Para começar, veja <a routerLink="/comecar">Começar</a> ou a
-      <a routerLink="/docs">documentação</a>.
-    </p>
+  <aw-panel [heading]="'about.what.title' | t">
+    <p>{{ 'about.what.p1' | t }}</p>
+    <p><aw-rich-text [text]="'about.what.p2' | t" /></p>
   </aw-panel>
 
-  <aw-panel heading="Licença">
-    <p>
-      O Archwright é software livre, sob a licença
-      <a
-        href="https://github.com/arthur-souto/archwright/blob/main/LICENSE"
-        target="_blank"
-        rel="noopener noreferrer"
-        >Apache 2.0<span class="aw-sr-only"> (abre em uma nova aba)</span></a
-      >.
-    </p>
+  <aw-panel [heading]="'about.license.title' | t">
+    <p><aw-rich-text [text]="'about.license.body' | t" /></p>
   </aw-panel>
 
-  <aw-panel heading="Privacidade">
-    <p>
-      O site envia as suas escolhas à API só para montar a prévia e o ZIP. A API não tem banco de
-      dados nem login e não guarda nada entre requisições. O histórico de projetos fica apenas no
-      seu navegador, e você pode apagá-lo em <a routerLink="/historico">Histórico</a>.
-    </p>
+  <aw-panel [heading]="'about.privacy.title' | t">
+    <p><aw-rich-text [text]="'about.privacy.body' | t" /></p>
   </aw-panel>
 
-  <aw-panel heading="Links">
+  <aw-panel [heading]="'about.links.title' | t">
     <ul class="links">
       <li>
         <a
@@ -46,7 +23,7 @@
           rel="noopener noreferrer"
         >
           <aw-icon name="code" size="sm" />
-          Código-fonte no GitHub<span class="aw-sr-only"> (abre em uma nova aba)</span>
+          {{ 'about.links.source' | t }}<span class="aw-sr-only"> {{ 'common.newTab' | t }}</span>
         </a>
       </li>
       <li>
@@ -56,34 +33,22 @@
           rel="noopener noreferrer"
         >
           <aw-icon name="arrow-download" size="sm" />
-          Instaladores do app desktop<span class="aw-sr-only"> (abre em uma nova aba)</span>
+          {{ 'about.links.installers' | t
+          }}<span class="aw-sr-only"> {{ 'common.newTab' | t }}</span>
         </a>
       </li>
       <li>
         <a routerLink="/docs/api">
           <aw-icon name="globe" size="sm" />
-          Documentação da API
+          {{ 'about.links.api' | t }}
         </a>
       </li>
     </ul>
   </aw-panel>
 
-  <aw-panel heading="Inspiração">
-    <p>
-      A estrutura dos estilos vem de dois projetos reais:
-      <a href="https://github.com/arthur-souto/Hexbank" target="_blank" rel="noopener noreferrer"
-        >Hexbank<span class="aw-sr-only"> (abre em uma nova aba)</span></a
-      >
-      (monólito modular hexagonal) e
-      <a href="https://github.com/arthur-souto/liva" target="_blank" rel="noopener noreferrer"
-        >Liva<span class="aw-sr-only"> (abre em uma nova aba)</span></a
-      >
-      (hexagonal em camadas).
-    </p>
+  <aw-panel [heading]="'about.inspiration.title' | t">
+    <p><aw-rich-text [text]="'about.inspiration.body' | t" /></p>
   </aw-panel>
 </div>
 
-<p class="notice" role="note">
-  Spring e Spring Boot são marcas registradas da Broadcom Inc. O Archwright é um projeto
-  independente, sem vínculo com o projeto Spring.
-</p>
+<p class="notice" role="note">{{ 'about.notice' | t }}</p>

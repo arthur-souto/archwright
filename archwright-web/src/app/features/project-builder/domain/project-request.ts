@@ -2,9 +2,11 @@ import type { ProjectChoices } from '@core/storage/history-entry.model';
 import type { ArchitectureStyle } from '@core/catalog/catalog.model';
 import type { ProjectRequest } from './api.model';
 
-export const PROVISIONAL_ARTIFACT_ID = 'meu-projeto';
-export const PROVISIONAL_GROUP_ID = 'com.empresa';
-export const PROVISIONAL_MODULE = 'modulo';
+export interface ProvisionalNames {
+  readonly artifactId: string;
+  readonly groupId: string;
+  readonly module: string;
+}
 
 export interface PreviewRequest {
   readonly request: ProjectRequest;
@@ -43,6 +45,7 @@ export function toRequest(choices: ProjectChoices): ProjectRequest {
 export function toPreviewRequest(
   choices: ProjectChoices,
   style: ArchitectureStyle | undefined,
+  names: ProvisionalNames,
 ): PreviewRequest {
   const request = toRequest(choices);
   const needsModules = style?.modulesRequired === true && request.modules.length === 0;
@@ -52,9 +55,9 @@ export function toPreviewRequest(
     provisional,
     request: {
       ...request,
-      artifactId: request.artifactId === '' ? PROVISIONAL_ARTIFACT_ID : request.artifactId,
-      groupId: request.groupId === '' ? PROVISIONAL_GROUP_ID : request.groupId,
-      modules: needsModules ? [PROVISIONAL_MODULE] : request.modules,
+      artifactId: request.artifactId === '' ? names.artifactId : request.artifactId,
+      groupId: request.groupId === '' ? names.groupId : request.groupId,
+      modules: needsModules ? [names.module] : request.modules,
     },
   };
 }

@@ -2,11 +2,11 @@
   <aw-page-header [heading]="current.title" [description]="current.summary" />
 
   <div class="layout">
-    <aside class="menu" aria-label="Menu da documentação">
+    <aside class="menu" [attr.aria-label]="'docs.menu' | t">
       <details class="mobile-toggle">
-        <summary>Páginas da documentação</summary>
+        <summary>{{ 'docs.pagesLabel' | t }}</summary>
         <ul>
-          @for (item of pages; track item.slug) {
+          @for (item of pages(); track item.slug) {
             <li>
               <a
                 [routerLink]="['/docs', item.slug]"
@@ -18,9 +18,9 @@
           }
         </ul>
       </details>
-      <nav class="desktop-menu" aria-label="Páginas da documentação">
+      <nav class="desktop-menu" [attr.aria-label]="'docs.pagesLabel' | t">
         <ul>
-          @for (item of pages; track item.slug) {
+          @for (item of pages(); track item.slug) {
             <li>
               <a
                 [routerLink]="['/docs', item.slug]"
@@ -38,16 +38,16 @@
     <article class="content">
       <aw-doc-blocks [blocks]="current.blocks" />
 
-      <nav class="neighbors" aria-label="Navegação entre páginas">
+      <nav class="neighbors" [attr.aria-label]="'docs.neighbors' | t">
         @if (neighbors().previous; as previous) {
           <a class="previous" [routerLink]="['/docs', previous.slug]">
-            <span class="hint">Anterior</span>
+            <span class="hint">{{ 'docs.previous' | t }}</span>
             <span>{{ previous.title }}</span>
           </a>
         }
         @if (neighbors().next; as next) {
           <a class="next" [routerLink]="['/docs', next.slug]">
-            <span class="hint">Próxima</span>
+            <span class="hint">{{ 'docs.next' | t }}</span>
             <span>{{ next.title }}</span>
           </a>
         }
@@ -55,8 +55,8 @@
     </article>
 
     @if (headings().length > 0) {
-      <nav class="toc" aria-label="Nesta página">
-        <h2>Nesta página</h2>
+      <nav class="toc" [attr.aria-label]="'docs.onThisPage' | t">
+        <h2>{{ 'docs.onThisPage' | t }}</h2>
         <ul>
           @for (heading of headings(); track heading.id) {
             <li>
@@ -68,12 +68,12 @@
     }
   </div>
 } @else {
-  <aw-page-header heading="Página não encontrada" />
+  <aw-page-header [heading]="'docs.missing.title' | t" />
   <aw-empty-state
     icon="search"
-    heading="Essa página da documentação não existe"
-    description="Veja a lista de páginas disponíveis."
+    [heading]="'docs.missing.heading' | t"
+    [description]="'docs.missing.description' | t"
   >
-    <a routerLink="/docs">Ir para a documentação</a>
+    <a routerLink="/docs">{{ 'docs.missing.go' | t }}</a>
   </aw-empty-state>
 }

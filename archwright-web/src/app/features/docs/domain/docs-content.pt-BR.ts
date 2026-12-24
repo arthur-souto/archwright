@@ -1,4 +1,4 @@
-import type { DocPage } from './doc.model';
+import type { DocPageContent } from './doc.model';
 
 const API = 'https://archwright-api.onrender.com';
 
@@ -14,11 +14,9 @@ const REQUEST_BODY = `{
     "bannerText": "pedido-api"
   }`;
 
-export const DOC_PAGES: readonly DocPage[] = [
+export const DOC_PAGES_PT_BR: readonly DocPageContent[] = [
   {
     slug: 'visao-geral',
-    title: 'Visão geral',
-    summary: 'O que o Archwright gera e como usar.',
     icon: 'book',
     blocks: [
       {
@@ -72,8 +70,6 @@ export const DOC_PAGES: readonly DocPage[] = [
   },
   {
     slug: 'estilos-de-arquitetura',
-    title: 'Estilos de arquitetura',
-    summary: 'Hexagonal modular e hexagonal em camadas.',
     icon: 'cube',
     blocks: [
       {
@@ -179,8 +175,6 @@ export const DOC_PAGES: readonly DocPage[] = [
   },
   {
     slug: 'fitness-functions',
-    title: 'Fitness functions',
-    summary: 'As regras ArchUnit que mantêm a arquitetura de pé.',
     icon: 'text-bullet-list',
     blocks: [
       {
@@ -226,8 +220,6 @@ export const DOC_PAGES: readonly DocPage[] = [
   },
   {
     slug: 'dependencias',
-    title: 'Dependências e extras',
-    summary: 'Kits, a lista de dependências e os arquivos opcionais.',
     icon: 'plug-connected',
     blocks: [
       { kind: 'heading', id: 'kits', text: 'Kits' },
@@ -284,8 +276,6 @@ export const DOC_PAGES: readonly DocPage[] = [
   },
   {
     slug: 'logs-json',
-    title: 'Logs JSON e JsonLog',
-    summary: 'Logs estruturados com traceId e spanId.',
     icon: 'code',
     blocks: [
       {
@@ -360,8 +350,6 @@ export const DOC_PAGES: readonly DocPage[] = [
   },
   {
     slug: 'banner',
-    title: 'Banner',
-    summary: 'O banner.txt do projeto gerado.',
     icon: 'document',
     blocks: [
       {
@@ -429,8 +417,6 @@ pedido-api :: Spring Boot 4.2.1`,
   },
   {
     slug: 'api',
-    title: 'API',
-    summary: 'Os endpoints que o site usa e como chamá-los.',
     icon: 'globe',
     blocks: [
       {
@@ -520,8 +506,6 @@ pedido-api :: Spring Boot 4.2.1`,
   },
   {
     slug: 'perguntas-frequentes',
-    title: 'Perguntas frequentes',
-    summary: 'Respostas rápidas para as dúvidas mais comuns.',
     icon: 'info',
     blocks: [
       { kind: 'heading', id: 'java', text: 'Preciso ter o Java instalado?' },
@@ -586,7 +570,3 @@ pedido-api :: Spring Boot 4.2.1`,
     ],
   },
 ];
-
-export function findDocPage(slug: string | null): DocPage | null {
-  return DOC_PAGES.find((page) => page.slug === slug) ?? null;
-}

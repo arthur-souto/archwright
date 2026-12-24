@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { I18n } from '@core/i18n/i18n.service';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { ButtonComponent } from '@shared/ui/button/button.component';
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import type { GeneratedSummary } from '../data-access/project-builder.store';
@@ -9,13 +11,15 @@ export type GenerateBarState = 'idle' | 'generating' | 'errors' | 'failed' | 'do
 
 @Component({
   selector: 'aw-generate-bar',
-  imports: [ButtonComponent, IconComponent, RouterLink],
+  imports: [ButtonComponent, IconComponent, RouterLink, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './generate-bar.component.html',
   styleUrl: './generate-bar.component.css',
   host: { '[class.floating]': 'floating()', '[class.aw-fixed-action-bar]': 'floating()' },
 })
 export class GenerateBarComponent {
+  protected readonly i18n = inject(I18n);
+
   readonly formId = input.required<string>();
   readonly generating = input(false);
   readonly preparing = input(false);
@@ -43,8 +47,8 @@ export class GenerateBarComponent {
     return this.generated() === null ? 'idle' : 'done';
   });
 
-  protected readonly size = computed(() => formatBytes(this.generated()?.bytes ?? 0));
+  protected readonly size = computed(() => formatBytes(this.generated()?.bytes ?? 0, this.i18n));
   protected readonly errorLabel = computed(() =>
-    this.errorCount() === 1 ? '1 campo com erro' : `${String(this.errorCount())} campos com erro`,
+    this.i18n.plural('generate.errors', this.errorCount()),
   );
 }

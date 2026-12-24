@@ -1,8 +1,8 @@
 <div class="value">
-  <aw-badge [tone]="view().tone" [dot]="true">{{ view().label }}</aw-badge>
+  <aw-badge [tone]="view().tone" [dot]="true">{{ view().label | t }}</aw-badge>
 </div>
-<p class="caption">{{ view().text }}</p>
+<p class="caption">{{ view().text | t }}</p>
 <button awButton type="button" [disabled]="busy()" (click)="recheck.emit()">
   <aw-icon name="arrow-clockwise" size="sm" />
-  Verificar de novo
+  {{ 'apiCard.recheck' | t }}
 </button>

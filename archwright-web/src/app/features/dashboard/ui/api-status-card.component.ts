@@ -1,41 +1,43 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import type { MessageKey } from '@core/i18n/dictionary/keys';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import type { ApiState } from '@core/http/api-status.service';
 import { BadgeComponent, type Tone } from '@shared/ui/badge/badge.component';
 import { ButtonComponent } from '@shared/ui/button/button.component';
 import { IconComponent } from '@shared/ui/icon/icon.component';
 
 interface StatusView {
-  readonly label: string;
+  readonly label: MessageKey;
   readonly tone: Tone;
-  readonly text: string;
+  readonly text: MessageKey;
 }
 
 const VIEWS: Record<ApiState, StatusView> = {
   checking: {
-    label: 'Verificando',
+    label: 'apiCard.checking.label',
     tone: 'neutral',
-    text: 'Conferindo se o gerador responde.',
+    text: 'apiCard.checking.text',
   },
   starting: {
-    label: 'Preparando o gerador...',
+    label: 'apiCard.starting.label',
     tone: 'warning',
-    text: 'O servidor do plano grátis está acordando e pode levar cerca de um minuto.',
+    text: 'apiCard.starting.text',
   },
   online: {
-    label: 'Conectada',
+    label: 'apiCard.online.label',
     tone: 'success',
-    text: 'O gerador está pronto para pré-visualizar e gerar projetos.',
+    text: 'apiCard.online.text',
   },
   offline: {
-    label: 'Indisponível',
+    label: 'apiCard.offline.label',
     tone: 'danger',
-    text: 'Não foi possível falar com a API. Tente de novo em instantes.',
+    text: 'apiCard.offline.text',
   },
 };
 
 @Component({
   selector: 'aw-api-status-card',
-  imports: [BadgeComponent, ButtonComponent, IconComponent],
+  imports: [BadgeComponent, ButtonComponent, IconComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './api-status-card.component.html',
   styleUrl: './api-status-card.component.css',

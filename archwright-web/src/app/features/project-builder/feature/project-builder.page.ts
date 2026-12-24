@@ -9,7 +9,10 @@ import {
   untracked,
 } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
+import { CatalogText } from '@core/catalog/catalog-text.service';
 import { PRESETS } from '@core/catalog/presets';
+import { I18n } from '@core/i18n/i18n.service';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { LayoutService } from '@core/layout/layout.service';
 import { Messages } from '@core/messages/messages.service';
 import { SafeStorage } from '@core/storage/safe-storage.service';
@@ -27,10 +30,8 @@ import { failureText } from '../domain/failure-text';
 import {
   extraEnabled,
   groupDependencies,
-  impliedLabels,
   isAvailable,
   javaOptionsFor,
-  missingRequirement,
   rulesFor,
 } from '../domain/dependency-rules';
 import {
@@ -46,11 +47,6 @@ import { PreviewPanelComponent } from '../ui/preview-panel.component';
 
 const MODE_KEY = 'aw.builder.mode';
 
-const VIEW_TABS: readonly TabItem[] = [
-  { id: 'formulario', label: 'Formulário' },
-  { id: 'previa', label: 'Prévia' },
-];
-
 @Component({
   selector: 'aw-project-builder-page',
   imports: [
@@ -64,6 +60,7 @@ const VIEW_TABS: readonly TabItem[] = [
     PreviewPanelComponent,
     ReactiveFormsModule,
     TabsComponent,
+    TranslatePipe,
   ],
   providers: [ProjectBuilderStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -74,6 +71,8 @@ export class ProjectBuilderPage {
   protected readonly store = inject(ProjectBuilderStore);
   protected readonly layout = inject(LayoutService);
   private readonly messages = inject(Messages);
+  private readonly i18n = inject(I18n);
+  protected readonly text = inject(CatalogText);
   private readonly history = inject(ProjectHistory);
   private readonly clock = inject(Clock);
   private readonly storage = inject(SafeStorage);
@@ -87,7 +86,10 @@ export class ProjectBuilderPage {
   protected readonly stepsWithErrors = computed(() =>
     stepsWithErrors(Object.keys(this.store.fieldErrors())),
   );
-  protected readonly viewTabs = VIEW_TABS;
+  protected readonly viewTabs = computed<readonly TabItem[]>(() => [
+    { id: 'formulario', label: this.i18n.t('builder.viewForm') },
+    { id: 'previa', label: this.i18n.t('builder.viewPreview') },
+  ]);
   protected readonly view = signal('formulario');
   protected readonly formFields = this.store.form.controls;
 
@@ -134,18 +136,21 @@ export class ProjectBuilderPage {
     ),
   );
   protected readonly pageDescription = computed(() =>
-    this.layout.mobile()
-      ? 'Escolha o estilo, as versões e as dependências. A aba Prévia mostra o resultado e muda enquanto você preenche.'
-      : 'Escolha o estilo, as versões e as dependências. A prévia abaixo do formulário muda enquanto você preenche.',
+    this.i18n.t(this.layout.mobile() ? 'builder.descriptionNarrow' : 'builder.descriptionWide'),
   );
-  protected readonly rulesLabel = computed(() => {
-    const total = this.rules().length;
+  protected readonly rulesLabel = computed(() =>
+    this.i18n.plural('builder.rules.show', this.rules().length),
+  );
+  protected readonly modulesLabel = computed(() => {
+    const style = this.store.style();
 
-    return total === 1 ? 'Ver a regra' : `Ver as ${String(total)} regras`;
+    return style === undefined
+      ? this.messages.text('project.modules')
+      : this.text.modulesLabel(style.id);
   });
   protected readonly selectedStyle = computed(() => this.store.style());
   protected readonly generateFailureText = computed(() =>
-    failureText(this.store.generateFailure()),
+    failureText(this.store.generateFailure(), this.i18n),
   );
   protected readonly visibleErrorCount = computed(() =>
     this.store.submitted() ? this.store.invalidFieldCount() : 0,
@@ -219,7 +224,9 @@ export class ProjectBuilderPage {
   protected implied(id: string): string {
     const dependency = this.store.catalog.dependencies.find((entry) => entry.id === id);
 
-    return dependency === undefined ? '' : impliedLabels(this.store.catalog, dependency);
+    return dependency === undefined
+      ? ''
+      : dependency.implies.map((entry) => this.text.dependencyLabel(entry)).join(', ');
   }
 
   protected extraDisabled(id: string): boolean {
@@ -231,15 +238,17 @@ export class ProjectBuilderPage {
   protected extraReason(id: string): string {
     const extra = this.store.catalog.extras.find((entry) => entry.id === id);
 
-    return extra === undefined
+    const missing = extra?.requires.find(
+      (entry) => !this.store.choices().dependencies.includes(entry),
+    );
+
+    return missing === undefined
       ? ''
-      : `Exige ${missingRequirement(this.store.catalog, extra, this.store.choices().dependencies)}.`;
+      : this.i18n.t('builder.requires', { name: this.text.dependencyLabel(missing) });
   }
 
   protected kitMarks(ids: readonly string[]): string {
-    return ids
-      .map((id) => this.store.catalog.dependencies.find((entry) => entry.id === id)?.label ?? id)
-      .join(', ');
+    return ids.map((id) => this.text.dependencyLabel(id)).join(', ');
   }
 
   protected has(list: readonly string[], id: string): boolean {

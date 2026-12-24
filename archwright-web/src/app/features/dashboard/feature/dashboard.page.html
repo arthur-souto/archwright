@@ -1,47 +1,43 @@
-<aw-page-header
-  heading="Painel"
-  description="Gere projetos Spring Boot com a arquitetura montada e com fitness functions que a mantêm de pé."
->
+<aw-page-header [heading]="'nav.dashboard' | t" [description]="'dashboard.description' | t">
   <a awButton awPageActions variant="primary" size="lg" routerLink="/projetos/novo">
     <aw-icon name="add" />
-    Novo projeto
+    {{ 'nav.newProject' | t }}
   </a>
 </aw-page-header>
 
 @if (store.historyUnavailable()) {
-  <aw-alert tone="warning" heading="O histórico não está disponível">
-    O navegador não deixou guardar dados neste site. Você ainda pode gerar projetos, mas eles não
-    aparecem no histórico.
+  <aw-alert tone="warning" [heading]="'dashboard.historyUnavailable.title' | t">
+    {{ 'dashboard.historyUnavailable.body' | t }}
   </aw-alert>
 }
 
-<section class="stats" aria-label="Resumo">
-  <aw-panel heading="Estado da API">
+<section class="stats" [attr.aria-label]="'dashboard.summary' | t">
+  <aw-panel [heading]="'dashboard.apiState' | t">
     <aw-api-status-card [state]="store.apiState()" (recheck)="store.recheckApi()" />
   </aw-panel>
 
-  <aw-panel heading="Spring Boot mais recente">
+  <aw-panel [heading]="'dashboard.bootLatest' | t">
     @if (store.boot(); as boot) {
       <p class="stat-value">{{ boot.version }}</p>
       <p class="stat-caption">
-        Linha {{ boot.line }} · suporte gratuito até {{ formatDate(boot.supportEnd) }}
+        {{ 'dashboard.bootLine' | t: { line: boot.line, date: formatDate(boot.supportEnd) } }}
       </p>
       <aw-badge [tone]="boot.status === 'supported' ? 'success' : 'warning'" [dot]="true">
-        {{ boot.status === 'supported' ? 'Linha com suporte' : 'Suporte gratuito encerrado' }}
+        {{ (boot.status === 'supported' ? 'dashboard.bootSupported' : 'dashboard.bootEnded') | t }}
       </aw-badge>
     }
   </aw-panel>
 
-  <aw-panel heading="Projetos gerados">
+  <aw-panel [heading]="'dashboard.generated' | t">
     <p class="stat-value">{{ store.generatedCount() }}</p>
-    <p class="stat-caption">neste navegador</p>
+    <p class="stat-caption">{{ 'dashboard.generatedCaption' | t }}</p>
   </aw-panel>
 
-  <aw-panel heading="Estilos de arquitetura">
+  <aw-panel [heading]="'dashboard.styles' | t">
     <p class="stat-value">{{ store.catalog.architectureStyles.length }}</p>
     <p class="stat-caption">
       @for (style of store.catalog.architectureStyles; track style.id; let last = $last) {
-        {{ style.label }}{{ last ? '' : ' · ' }}
+        {{ text.styleLabel(style.id) }}{{ last ? '' : ' · ' }}
       }
     </p>
   </aw-panel>
@@ -49,21 +45,24 @@
 
 <div class="columns">
   <aw-panel
-    heading="Início rápido"
-    description="Comece de um modelo pronto e ajuste o que quiser no formulário."
+    [heading]="'dashboard.quickStart' | t"
+    [description]="'dashboard.quickStartDescription' | t"
   >
     <div class="presets">
       @for (preset of presets; track preset.id) {
-        <aw-preset-card [preset]="preset" [styleLabel]="styleLabelOf(preset.architectureStyle)" />
+        <aw-preset-card
+          [preset]="preset"
+          [styleLabel]="text.styleLabel(preset.architectureStyle)"
+        />
       }
     </div>
   </aw-panel>
 
-  <aw-panel heading="Projetos recentes">
-    <aw-recent-projects [entries]="store.recent()" [styles]="store.catalog.architectureStyles" />
+  <aw-panel [heading]="'dashboard.recent' | t">
+    <aw-recent-projects [entries]="store.recent()" />
   </aw-panel>
 </div>
 
-<aw-panel heading="Documentação" description="Tudo o que o Archwright gera e como ele funciona.">
+<aw-panel [heading]="'dashboard.docs' | t" [description]="'dashboard.docsDescription' | t">
   <aw-doc-shortcuts [shortcuts]="shortcuts" />
 </aw-panel>

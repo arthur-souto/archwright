@@ -1,14 +1,11 @@
-<aw-page-header
-  heading="Documentação"
-  description="O que o Archwright gera, como configurar cada opção e como usar a API."
-/>
+<aw-page-header [heading]="'nav.docs' | t" [description]="'docs.indexDescription' | t" />
 
 <div class="search">
   <aw-docs-search idPrefix="docs-index" />
 </div>
 
-<ul class="cards" aria-label="Páginas da documentação">
-  @for (page of pages; track page.slug) {
+<ul class="cards" [attr.aria-label]="'docs.pagesLabel' | t">
+  @for (page of pages(); track page.slug) {
     <li>
       <a [routerLink]="['/docs', page.slug]">
         <aw-icon [name]="page.icon" />

@@ -1,17 +1,18 @@
+import type { MessageKey } from '@core/i18n/dictionary/keys';
 import { fieldOf } from './violations';
 
 export type FillMode = 'etapas' | 'completo';
 
 export interface WizardStep {
   readonly id: string;
-  readonly label: string;
+  readonly label: MessageKey;
   readonly fields: readonly string[];
 }
 
 export const WIZARD_STEPS: readonly WizardStep[] = [
   {
     id: 'projeto',
-    label: 'Projeto',
+    label: 'builder.step.projeto',
     fields: [
       'artifactId',
       'groupId',
@@ -22,9 +23,13 @@ export const WIZARD_STEPS: readonly WizardStep[] = [
       'modules',
     ],
   },
-  { id: 'versoes', label: 'Versões', fields: ['bootVersion', 'javaVersion'] },
-  { id: 'dependencias', label: 'Dependências', fields: ['kit', 'dependencies', 'extras'] },
-  { id: 'opcoes', label: 'Opções', fields: ['fitnessFunctions'] },
+  { id: 'versoes', label: 'builder.step.versoes', fields: ['bootVersion', 'javaVersion'] },
+  {
+    id: 'dependencias',
+    label: 'builder.step.dependencias',
+    fields: ['kit', 'dependencies', 'extras'],
+  },
+  { id: 'opcoes', label: 'builder.step.opcoes', fields: ['fitnessFunctions'] },
 ];
 
 export const DEFAULT_FILL_MODE: FillMode = 'etapas';

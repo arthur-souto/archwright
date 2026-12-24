@@ -1,14 +1,14 @@
-<h3>{{ preset().title }}</h3>
-<p>{{ preset().description }}</p>
+<h3>{{ preset().title | t }}</h3>
+<p>{{ preset().description | t }}</p>
 <div class="tags">
   <aw-badge tone="accent">{{ styleLabel() }}</aw-badge>
-  <aw-badge>{{ dependencyCount() }} dependências</aw-badge>
+  <aw-badge>{{ i18n.plural('preset.dependencies', dependencyCount()) }}</aw-badge>
 </div>
 <a
   awButton
   routerLink="/projetos/novo"
   [queryParams]="queryParams()"
-  [attr.aria-label]="'Usar este modelo: ' + preset().title"
+  [attr.aria-label]="'preset.useNamed' | t: { title: i18n.t(preset().title) }"
 >
-  Usar este modelo
+  {{ 'preset.use' | t }}
 </a>
