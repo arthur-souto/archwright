@@ -1,6 +1,6 @@
 import type { Catalog } from '@core/catalog/catalog.model';
 import type { HistoryEntry } from '@core/storage/history-entry.model';
-import { bootSummary, recentProjects, styleLabel } from './dashboard.model';
+import { bootSummary, recentProjects } from './dashboard.model';
 
 const CATALOG: Catalog = {
   architectureStyles: [
@@ -72,12 +72,5 @@ describe('dashboard model', () => {
 
     expect(recentProjects(entries, 2).map((item) => item.id)).toEqual(['c', 'b']);
     expect(entries.map((item) => item.id)).toEqual(['a', 'c', 'b']);
-  });
-
-  it('traduz o id do estilo e, se não conhecer, devolve o próprio id', () => {
-    expect(styleLabel(CATALOG.architectureStyles, 'HEXAGONAL_LAYERED')).toBe(
-      'Hexagonal em camadas',
-    );
-    expect(styleLabel(CATALOG.architectureStyles, 'OUTRO')).toBe('OUTRO');
   });
 });

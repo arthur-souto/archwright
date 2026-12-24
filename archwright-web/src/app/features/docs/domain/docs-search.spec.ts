@@ -1,4 +1,6 @@
-import { DOC_PAGES } from './docs-content';
+import { docPages } from './docs-content';
+
+const DOC_PAGES = docPages('pt-BR');
 import { normalize, searchDocs } from './docs-search';
 
 describe('searchDocs', () => {

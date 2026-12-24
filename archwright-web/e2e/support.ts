@@ -2,10 +2,20 @@ import { PREVIEW_RESPONSE } from './fixtures';
 import AxeBuilder from '@axe-core/playwright';
 import { type Page, expect } from '@playwright/test';
 
+export async function setLocale(page: Page, locale: 'en' | 'pt-BR'): Promise<void> {
+  await page.addInitScript((value) => {
+    if (window.localStorage.getItem('aw.locale') === null) {
+      window.localStorage.setItem('aw.locale', value);
+    }
+  }, locale);
+}
+
 export async function mockApi(
   page: Page,
-  options: { delayMs?: number; status?: number } = {},
+  options: { delayMs?: number; status?: number; locale?: 'en' | 'pt-BR' } = {},
 ): Promise<void> {
+  await setLocale(page, options.locale ?? 'pt-BR');
+
   await page.route('**/health', async (route) => {
     if (options.delayMs) {
       await new Promise((resolve) => setTimeout(resolve, options.delayMs));

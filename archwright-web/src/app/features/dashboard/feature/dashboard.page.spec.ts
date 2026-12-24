@@ -14,6 +14,7 @@ class FixedClock extends Clock {
 describe('DashboardPage', () => {
   beforeEach(() => {
     localStorage.clear();
+    localStorage.setItem('aw.locale', 'pt-BR');
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),

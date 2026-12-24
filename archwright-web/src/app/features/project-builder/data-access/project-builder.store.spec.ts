@@ -30,6 +30,7 @@ describe('ProjectBuilderStore', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     localStorage.clear();
+    localStorage.setItem('aw.locale', 'pt-BR');
     saved = [];
     TestBed.configureTestingModule({
       providers: [
