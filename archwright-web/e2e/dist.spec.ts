@@ -62,6 +62,23 @@ test.describe('Build de produção com os cabeçalhos do vercel.json', () => {
     expect((await request.get('/theme-init.js')).headers()['cache-control']).toBeUndefined();
   });
 
+  test('as tags Open Graph estão no HTML estático e a imagem existe', async ({ request }) => {
+    const html = await (await request.get('/')).text();
+
+    for (const tag of ['og:title', 'og:description', 'og:type', 'og:url', 'og:image']) {
+      expect(html).toContain(`property="${tag}"`);
+    }
+
+    expect(html).toContain('content="summary_large_image"');
+    expect(html).toContain('content="https://archwright-web.vercel.app/og-image.png"');
+
+    const image = await request.get('/og-image.png');
+    const bytes = await image.body();
+
+    expect(image.headers()['content-type']).toBe('image/png');
+    expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([1200, 627]);
+  });
+
   test('robots.txt é um arquivo de verdade, e não o index.html do fallback', async ({
     request,
   }) => {

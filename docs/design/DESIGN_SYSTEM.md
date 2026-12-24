@@ -33,7 +33,7 @@ O contraste é conferido nos dois temas pelo `axe` em todas as telas (veja [TEST
 
 ## Layout
 
-Casca com barra superior fixa (marca, estado da API e tema), menu lateral recolhível, trilha de navegação (*breadcrumbs*) e a área de conteúdo, com largura máxima de 80 rem.
+Casca com barra superior fixa (marca, estado da API, idioma, link do repositório no GitHub e tema), menu lateral recolhível, trilha de navegação (*breadcrumbs*) e a área de conteúdo, com largura máxima de 80 rem.
 
 | Largura | Comportamento |
 |---|---|
@@ -58,7 +58,7 @@ Todos são *standalone*, `OnPush`, com template e estilo em arquivos separados.
 | `aw-page-header` | título (`h1`) e descrição de cada página |
 | `aw-breadcrumb` | trilha a partir do Painel |
 | `aw-field` | rótulo, ajuda e mensagem de erro ligados ao controle por `aria-describedby` |
-| `aw-tabs` | abas com setas, Home e End; rolam na horizontal com sombra de rolagem nas bordas e mostram a aba ativa; a contagem pode ter destaque (`attention`) |
+| `aw-tabs` | abas com setas, Home e End; rolam só na horizontal, com a linha de baixo desenhada por dentro para não sobrar rolagem vertical, com sombra de rolagem nas bordas e mostram a aba ativa; a contagem pode ter destaque (`attention`) |
 | `aw-tree` | árvore de pacotes com `<details>`, ícones de pasta em azul e contador de arquivos |
 | `aw-code-block` | bloco de código com botão **Copiar** e aviso para leitor de tela |
 | `aw-empty-state`, `aw-skeleton` | estado vazio e carregamento |

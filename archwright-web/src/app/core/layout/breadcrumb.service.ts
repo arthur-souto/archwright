@@ -49,7 +49,7 @@ export class BreadcrumbService {
 
     while (route) {
       path += route.url.map((segment) => `/${segment.path}`).join('');
-      const crumb: unknown = route.data['crumb'];
+      const crumb: unknown = route.routeConfig?.data?.['crumb'];
 
       if (typeof crumb === 'string') {
         crumbs.push({ key: crumb as MessageKey, link: path || '/' });

@@ -171,6 +171,10 @@ export const DOC_PAGES_EN: readonly DocPageContent[] = [
         tone: 'info',
         text: 'Without the `jpa` dependency, the persistence packages (`persistence`, `entity` and `jpa`) are not generated.',
       },
+      {
+        kind: 'paragraph',
+        text: 'Each package comes with a `package-info.java` that describes it. If you do not want these files, see [Can I delete the package-info.java files?](/docs/perguntas-frequentes#apagar-package-info).',
+      },
     ],
   },
   {
@@ -574,6 +578,28 @@ pedido-api :: Spring Boot 4.2.1`,
       {
         kind: 'paragraph',
         text: 'The result is the same: the site and the desktop use the same engine and generate the same ZIP for the same request. The desktop runs entirely on your computer, without depending on a server, and also exports straight to a folder.',
+      },
+      {
+        kind: 'heading',
+        id: 'apagar-package-info',
+        text: 'Can I delete the package-info.java files?',
+      },
+      {
+        kind: 'paragraph',
+        text: 'Yes. They only describe each package and keep the folders in the project. The build, the tests and the fitness functions still pass without them.',
+      },
+      { kind: 'paragraph', text: 'To delete all of them, run this at the project root:' },
+      { kind: 'paragraph', text: 'macOS and Linux:' },
+      { kind: 'code', label: 'macOS and Linux', code: 'find . -name package-info.java -delete' },
+      { kind: 'paragraph', text: 'Windows (PowerShell):' },
+      {
+        kind: 'code',
+        label: 'Windows (PowerShell)',
+        code: 'Get-ChildItem -Recurse -Filter package-info.java | Remove-Item',
+      },
+      {
+        kind: 'paragraph',
+        text: 'If you wrote documentation or annotations in any of them, save that first. Folders that only had this file become empty, and Git does not track empty folders: they enter the repository when you create the first class in them.',
       },
     ],
   },

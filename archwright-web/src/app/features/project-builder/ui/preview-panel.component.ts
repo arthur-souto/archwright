@@ -51,7 +51,20 @@ export class PreviewPanelComponent {
   protected readonly selectedTab = signal('estrutura');
 
   protected readonly result = computed(() => this.state().result);
-  protected readonly tree = computed(() => buildPackageTree(this.result()?.files ?? []));
+  protected readonly tree = computed(() => {
+    const request = this.state().resultFor;
+
+    return buildPackageTree(this.result()?.files ?? [], (packagePath, original) =>
+      request === null
+        ? original
+        : this.text.packageDescription(
+            request.architectureStyle,
+            request.artifactId,
+            packagePath,
+            original,
+          ),
+    );
+  });
   protected readonly loading = computed(() => this.state().status === 'loading');
   protected readonly failureText = computed(() => failureText(this.state().failure, this.i18n));
   protected readonly warningTexts = computed(() =>

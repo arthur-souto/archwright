@@ -50,8 +50,22 @@ function collapse(node: Frozen): TreeNode {
   };
 }
 
-export function buildPackageTree(files: readonly PreviewFile[]): readonly TreeNode[] {
+export type DescribePackage = (packagePath: string, original: string) => string;
+
+function basePackageDepth(files: readonly PreviewFile[]): number {
+  const depths = files
+    .filter((file) => file.path.startsWith(JAVA_ROOT) && file.path.endsWith(`/${PACKAGE_INFO}`))
+    .map((file) => file.path.slice(JAVA_ROOT.length).split('/').length - 1);
+
+  return Math.min(...depths);
+}
+
+export function buildPackageTree(
+  files: readonly PreviewFile[],
+  describe: DescribePackage = (_, original) => original,
+): readonly TreeNode[] {
   const root = createNode('');
+  const baseDepth = basePackageDepth(files);
 
   for (const file of files) {
     if (!file.path.startsWith(JAVA_ROOT)) {
@@ -76,8 +90,8 @@ export function buildPackageTree(files: readonly PreviewFile[]): readonly TreeNo
 
     current.directFiles += 1;
 
-    if (fileName === PACKAGE_INFO) {
-      current.description = file.description;
+    if (fileName === PACKAGE_INFO && file.description !== '') {
+      current.description = describe(segments.slice(baseDepth).join('.'), file.description);
     }
   }
 

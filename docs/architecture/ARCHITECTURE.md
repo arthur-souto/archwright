@@ -174,7 +174,8 @@ O site fala inglês (padrão) e português do Brasil, com troca na hora e sem re
 - Textos do catálogo (estilos, kits, dependências, extras, grupos e descrições das regras) vêm do engine em português. Em inglês, `core/catalog/catalog.en.ts` traduz pelo id, e `CatalogText` escolhe o idioma. Um teste confere que o inglês cobre todos os ids do catálogo.
 - Mensagens de violação e aviso do engine seguem o idioma pelo `code`, em `Messages`.
 - Documentação e páginas de conteúdo: `docs-content.pt-BR.ts` e `docs-content.en.ts`, com teste de que têm as mesmas páginas, seções, tabelas e links.
-- Limite conhecido: o que a API devolve como texto livre (por exemplo, a descrição de cada pacote na árvore da prévia) e o conteúdo do projeto gerado ficam em português.
+- A descrição de cada pacote na árvore da prévia vem da API em português. Em inglês, `core/catalog/package-descriptions.en.ts` traduz por estilo e caminho do pacote, com o módulo, o agregado e o artefato como parâmetros; sem tradução, aparece o texto da API. Um teste lê os `manifest.yaml` e o `FilePlanner` do engine e falha se faltar ou sobrar uma chave, por isso o workflow `web.yml` também roda quando só o engine muda.
+- Limite conhecido: o conteúdo do projeto gerado, incluindo o `package-info.java`, fica em português.
 
 O Painel mostra o estado da API (`/health`) e a versão mais nova do Boot, e o histórico dos projetos gerados fica só no navegador (`localStorage`, em `core/storage`). A API é chamada pelo mesmo domínio (o `rewrite` da Vercel, sem CORS), e a espera de até 2 minutos pela API que acorda fica em `project-api.service.ts`. Tokens, temas e componentes estão em [DESIGN_SYSTEM](../design/DESIGN_SYSTEM.md).
 

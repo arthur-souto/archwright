@@ -3,6 +3,7 @@ import { I18n } from '@core/i18n/i18n.service';
 import { EN_DEPENDENCIES, EN_EXTRAS, EN_GROUPS, EN_KITS, EN_RULES, EN_STYLES } from './catalog.en';
 import { CatalogService } from './catalog.service';
 import type { FitnessRule } from './catalog.model';
+import { englishPackageDescription } from './package-description';
 
 @Injectable({ providedIn: 'root' })
 export class CatalogText {
@@ -61,6 +62,17 @@ export class CatalogText {
 
   ruleDescription(rule: FitnessRule): string {
     return this.english() ? (EN_RULES[rule.id] ?? rule.description) : rule.description;
+  }
+
+  packageDescription(
+    styleId: string,
+    artifactId: string,
+    packagePath: string,
+    original: string,
+  ): string {
+    return this.english()
+      ? (englishPackageDescription(styleId, artifactId, packagePath) ?? original)
+      : original;
   }
 
   private english(): boolean {

@@ -63,7 +63,7 @@ Achado da primeira rodada: no Boot 2.7 e 3.0 (maven-compiler-plugin 3.10.1) o ja
 
 ## Site (`archwright-web`)
 
-Os comandos rodam em `archwright-web/`, com Node 22. O workflow [`web.yml`](../../.github/workflows/web.yml) roda os quatro primeiros em todo PR que mexa no site, sem segredos.
+Os comandos rodam em `archwright-web/`, com Node 22. O workflow [`web.yml`](../../.github/workflows/web.yml) roda os quatro primeiros em todo PR que mexa no site ou no engine (há um teste que lê os textos dele), sem segredos.
 
 | Nível | Comando | O que cobre |
 |---|---|---|
