@@ -6,7 +6,9 @@
 
 > **Pré-lançamento [v0.3.0](https://github.com/arthur-souto/archwright/releases/tag/v0.3.0).** O motor e o app desktop funcionam (a v0.3.0 faz o projeto gerado já vir com as exceções padrão e o tratamento de erros HTTP), e há instaladores para macOS, Windows e Linux. Eles ainda não são assinados (o sistema mostra um aviso na primeira abertura) e o do Windows e o do Linux ainda não foram testados em máquina real. Veja [o que ainda falta](#limitações-conhecidas).
 
-![Tela de início do Archwright](docs/images/tela-inicio.png)
+![Painel do site do Archwright: estado da API, versão mais recente do Spring Boot, modelos de início rápido e projetos recentes](docs/images/web-painel.png)
+
+*Painel do site (client web), rodando localmente.*
 
 ## O que é
 
@@ -46,11 +48,9 @@ Cada campo tem uma descrição logo abaixo do título, e uma **árvore de pacote
 
 O app abre numa **tela de início** com números, gráficos do seu uso, modelos de início rápido e os projetos recentes. A barra lateral leva ao **Histórico** (reutilize as escolhas de um projeto já gerado), à **Documentação** e ao tema claro/escuro. O app lembra as últimas escolhas (group, estilo, kit, formato, destino e tema).
 
-![Novo projeto, com a árvore de pacotes ao vivo no canto direito](docs/images/tela-novo-projeto.png)
+Os prints deste README são do site, que usa as mesmas etapas. O app desktop mostra a árvore de pacotes no canto direito; o site mostra a prévia abaixo do formulário.
 
-Na tela de início ficam os modelos de início rápido, os projetos recentes e as dicas:
-
-![Modelos de início rápido, projetos recentes e dicas](docs/images/tela-recentes.png)
+![Novo projeto no site, por etapas, com barra de progresso e a prévia da estrutura abaixo do formulário](docs/images/web-novo-projeto-etapas.png)
 
 ![Visão geral da Fase 1](docs/architecture/images/visao-geral-fase-1.png)
 
@@ -96,6 +96,16 @@ npm start
 ```
 
 Precisa de Node 22; o site abre em `http://localhost:4200` e fala com a API local em `localhost:8080`.
+
+O formulário tem dois modos: **Por etapas** (o padrão, com barra de progresso) e **Visualização completa**. A prévia fica abaixo do formulário, em largura total, e o botão **Gerar projeto** fica sempre visível no rodapé.
+
+![Prévia da estrutura de pacotes do projeto, com os totais de arquivos e linhas e as abas Estrutura, Arquivos, Dependências, Regras, Avisos e Banner](docs/images/web-novo-projeto-previa.png)
+
+A página **Começar** leva do ZIP baixado ao primeiro `./mvnw verify`, e a **Documentação** explica os estilos de arquitetura, as fitness functions, os logs JSON e o banner dentro do próprio site:
+
+![Página Começar, com o passo a passo do ZIP ao primeiro ./mvnw verify](docs/images/web-comecar.png)
+
+![Página de documentação sobre os estilos de arquitetura, com menu lateral e índice da página](docs/images/web-documentacao.png)
 
 - [Deploy do site](docs/operations/DEPLOY_WEB.md): rodar, publicar na Vercel, cabeçalhos e CSP, e o que só dá para confirmar depois do deploy.
 - [Design system](docs/design/DESIGN_SYSTEM.md): tokens, temas, componentes e acessibilidade.
