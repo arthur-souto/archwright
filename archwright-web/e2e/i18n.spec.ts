@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectNoAccessibilityViolations, mockApi } from './support';
+import { expectNoAccessibilityViolations, mockApi, mockProjectApi } from './support';
 
 test.describe('Idioma', () => {
   test('abre em inglês por padrão', async ({ page }) => {
@@ -56,6 +56,7 @@ test.describe('Idioma', () => {
   ]) {
     test(`${path} não tem violações de acessibilidade em inglês`, async ({ page }) => {
       await mockApi(page, { locale: 'en' });
+      await mockProjectApi(page);
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await expectNoAccessibilityViolations(page);
@@ -64,6 +65,7 @@ test.describe('Idioma', () => {
 
   test('o formulário e a prévia aparecem em inglês', async ({ page }) => {
     await mockApi(page, { locale: 'en' });
+    await mockProjectApi(page);
     await page.goto('/projetos/novo');
 
     await expect(page.getByRole('heading', { name: 'New project', level: 1 })).toBeVisible();
