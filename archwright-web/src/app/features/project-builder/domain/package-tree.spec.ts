@@ -37,6 +37,24 @@ describe('buildPackageTree', () => {
     ).toEqual([]);
   });
 
+  it('descreve cada pacote pelo caminho a partir do pacote base', () => {
+    const paths: string[] = [];
+
+    buildPackageTree(
+      [
+        file('src/main/java/com/acme/loja/package-info.java', 'Raiz.'),
+        file('src/main/java/com/acme/loja/pedido/domain/package-info.java', 'Regras.'),
+      ],
+      (packagePath, original) => {
+        paths.push(packagePath);
+
+        return original;
+      },
+    );
+
+    expect(paths).toEqual(['', 'pedido.domain']);
+  });
+
   it('um pacote com descrição não é fundido com o filho', () => {
     const tree = buildPackageTree([
       file('src/main/java/com/package-info.java', 'Raiz.'),

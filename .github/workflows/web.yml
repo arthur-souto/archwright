@@ -5,11 +5,13 @@ on:
     branches: [main]
     paths:
       - 'archwright-web/**'
+      - 'archwright-engine/**'
       - 'archwright-desktop/src/main/resources/io/github/arthursouto/archwright/desktop/messages_pt_BR.properties'
       - '.github/workflows/web.yml'
   pull_request:
     paths:
       - 'archwright-web/**'
+      - 'archwright-engine/**'
       - 'archwright-desktop/src/main/resources/io/github/arthursouto/archwright/desktop/messages_pt_BR.properties'
       - '.github/workflows/web.yml'
 
