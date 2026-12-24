@@ -3,47 +3,49 @@
     @case ('generating') {
       <span class="text">
         @if (preparing()) {
-          Preparando o gerador... isso leva cerca de 1 minuto.
+          {{ 'generate.preparing' | t }}
         } @else {
-          Gerando o projeto...
+          {{ 'generate.working' | t }}
         }
       </span>
     }
     @case ('failed') {
       <span class="text danger">
-        <strong>Não foi possível gerar.</strong>
+        <strong>{{ 'generate.failed' | t }}</strong>
         {{ failureText() }}
       </span>
     }
     @case ('errors') {
       <span class="text danger">
         <strong>{{ errorLabel() }}</strong>
-        <button class="link" type="button" (click)="goToError.emit()">Ir ao primeiro erro</button>
+        <button class="link" type="button" (click)="goToError.emit()">
+          {{ 'generate.goToError' | t }}
+        </button>
       </span>
     }
     @case ('done') {
       <span class="text success">
         <aw-icon name="checkmark-circle" size="sm" />
         <span>
-          <strong>Projeto gerado</strong>
+          <strong>{{ 'generate.done' | t }}</strong>
           · {{ generated()?.filename }}
           @if (generated()?.fileCount !== null) {
-            · {{ generated()?.fileCount }} arquivos
+            · {{ i18n.plural('generate.files', generated()?.fileCount ?? 0) }}
           }
           · {{ size() }}
-          <a class="link" routerLink="/comecar">Próximos passos</a>
+          <a class="link" routerLink="/comecar">{{ 'generate.nextSteps' | t }}</a>
         </span>
       </span>
     }
     @default {
-      <span class="text muted">O projeto é baixado em um ZIP que já compila.</span>
+      <span class="text muted">{{ 'generate.idle' | t }}</span>
     }
   }
 </div>
 @if (state() === 'failed') {
   <button awButton type="button" (click)="retry.emit()">
     <aw-icon name="arrow-clockwise" size="sm" />
-    Tentar de novo
+    {{ 'generate.retry' | t }}
   </button>
 }
 <button
@@ -57,5 +59,5 @@
   [attr.aria-busy]="generating()"
 >
   <aw-icon [name]="generating() ? 'arrow-clockwise' : 'arrow-download'" />
-  {{ generating() ? 'Gerando...' : 'Gerar projeto' }}
+  {{ (generating() ? 'generate.busy' : 'generate.action') | t }}
 </button>

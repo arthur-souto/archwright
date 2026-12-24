@@ -7,6 +7,9 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { CatalogText } from '@core/catalog/catalog-text.service';
+import { I18n } from '@core/i18n/i18n.service';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { Messages } from '@core/messages/messages.service';
 import { AlertComponent } from '@shared/ui/alert/alert.component';
 import { ButtonComponent } from '@shared/ui/button/button.component';
@@ -29,6 +32,7 @@ import { buildPackageTree } from '../domain/package-tree';
     IconComponent,
     SkeletonComponent,
     TabsComponent,
+    TranslatePipe,
     TreeComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,7 +40,9 @@ import { buildPackageTree } from '../domain/package-tree';
   styleUrl: './preview-panel.component.css',
 })
 export class PreviewPanelComponent {
-  private readonly messages = inject(Messages);
+  protected readonly messages = inject(Messages);
+  protected readonly text = inject(CatalogText);
+  private readonly i18n = inject(I18n);
 
   readonly state = input.required<PreviewState>();
   readonly preparing = input(false);
@@ -47,7 +53,7 @@ export class PreviewPanelComponent {
   protected readonly result = computed(() => this.state().result);
   protected readonly tree = computed(() => buildPackageTree(this.result()?.files ?? []));
   protected readonly loading = computed(() => this.state().status === 'loading');
-  protected readonly failureText = computed(() => failureText(this.state().failure));
+  protected readonly failureText = computed(() => failureText(this.state().failure, this.i18n));
   protected readonly warningTexts = computed(() =>
     (this.result()?.warnings ?? []).map((warning) => ({
       code: warning.code,
@@ -63,17 +69,25 @@ export class PreviewPanelComponent {
     const result = this.result();
 
     return [
-      { id: 'estrutura', label: 'Estrutura' },
-      { id: 'arquivos', label: 'Arquivos', badge: result?.files.length ?? 0 },
-      { id: 'dependencias', label: 'Dependências', badge: result?.dependencies.length ?? 0 },
-      { id: 'regras', label: 'Regras', badge: result?.fitnessRules.length ?? 0 },
+      { id: 'estrutura', label: this.i18n.t('preview.tab.structure') },
+      { id: 'arquivos', label: this.i18n.t('preview.tab.files'), badge: result?.files.length ?? 0 },
+      {
+        id: 'dependencias',
+        label: this.i18n.t('preview.tab.dependencies'),
+        badge: result?.dependencies.length ?? 0,
+      },
+      {
+        id: 'regras',
+        label: this.i18n.t('preview.tab.rules'),
+        badge: result?.fitnessRules.length ?? 0,
+      },
       {
         id: 'avisos',
-        label: 'Avisos',
+        label: this.i18n.t('preview.tab.warnings'),
         badge: (result?.warnings.length ?? 0) > 0 ? result?.warnings.length : undefined,
         attention: true,
       },
-      { id: 'banner', label: 'Banner' },
+      { id: 'banner', label: this.i18n.t('preview.tab.banner') },
     ];
   });
 }

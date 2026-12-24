@@ -8,6 +8,7 @@ const source = fileURLToPath(
   ),
 );
 const overridesSource = fileURLToPath(new URL('./messages.web.properties', import.meta.url));
+const englishSource = fileURLToPath(new URL('./messages.en.properties', import.meta.url));
 const target = fileURLToPath(
   new URL('../src/app/core/messages/messages.generated.json', import.meta.url),
 );
@@ -94,7 +95,36 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
-const output = `${JSON.stringify(picked, null, 2)}\n`;
+const english = parse(readFileSync(englishSource, 'utf8'));
+const englishProblems = [];
+
+function placeholders(text) {
+  return [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort().join(',');
+}
+
+for (const key of Object.keys(picked)) {
+  if (!(key in english)) {
+    englishProblems.push(`${key}: falta em messages.en.properties.`);
+  } else if (placeholders(english[key]) !== placeholders(picked[key])) {
+    englishProblems.push(`${key}: os marcadores {..} do inglês diferem do português.`);
+  }
+}
+
+for (const key of Object.keys(english)) {
+  if (!(key in picked)) {
+    englishProblems.push(`${key}: existe em messages.en.properties, mas não no português.`);
+  }
+}
+
+if (englishProblems.length > 0) {
+  console.error(`messages.en.properties está fora de sincronia:\n${englishProblems.join('\n')}`);
+  process.exit(1);
+}
+
+const sorted = (entries) =>
+  Object.fromEntries(Object.entries(entries).sort(([a], [b]) => a.localeCompare(b)));
+const catalog = { en: sorted(english), 'pt-BR': sorted(picked) };
+const output = `${JSON.stringify(catalog, null, 2)}\n`;
 
 if (process.argv.includes('--check')) {
   let current = '';
@@ -112,8 +142,8 @@ if (process.argv.includes('--check')) {
     process.exit(1);
   }
 
-  console.log(`mensagens ok: ${String(Object.keys(picked).length)} chaves`);
+  console.log(`mensagens ok: ${String(Object.keys(picked).length)} chaves por idioma`);
 } else {
   writeFileSync(target, output);
-  console.log(`mensagens geradas: ${String(Object.keys(picked).length)} chaves`);
+  console.log(`mensagens geradas: ${String(Object.keys(picked).length)} chaves por idioma`);
 }

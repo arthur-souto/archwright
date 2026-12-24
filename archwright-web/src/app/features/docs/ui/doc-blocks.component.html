@@ -7,25 +7,25 @@
           class="anchor"
           [routerLink]="[]"
           [fragment]="block.id"
-          [attr.aria-label]="'Link para a seção ' + block.text"
+          [attr.aria-label]="'docs.anchorLink' | t: { text: block.text }"
           >#</a
         >
       </h2>
     }
     @case ('paragraph') {
-      <p><aw-doc-inline [text]="block.text" /></p>
+      <p><aw-rich-text [text]="block.text" /></p>
     }
     @case ('list') {
       @if (block.ordered) {
         <ol>
           @for (item of block.items; track $index) {
-            <li><aw-doc-inline [text]="item" /></li>
+            <li><aw-rich-text [text]="item" /></li>
           }
         </ol>
       } @else {
         <ul>
           @for (item of block.items; track $index) {
-            <li><aw-doc-inline [text]="item" /></li>
+            <li><aw-rich-text [text]="item" /></li>
           }
         </ul>
       }
@@ -34,7 +34,7 @@
       <aw-code-block [code]="block.code" [label]="block.label" />
     }
     @case ('note') {
-      <aw-alert [tone]="block.tone"><aw-doc-inline [text]="block.text" /></aw-alert>
+      <aw-alert [tone]="block.tone"><aw-rich-text [text]="block.text" /></aw-alert>
     }
     @case ('table') {
       <div class="table-scroll" tabindex="0" role="region" [attr.aria-label]="block.caption">
@@ -55,7 +55,7 @@
             @for (row of block.rows; track $index) {
               <tr>
                 @for (cell of row; track $index) {
-                  <td><aw-doc-inline [text]="cell" /></td>
+                  <td><aw-rich-text [text]="cell" /></td>
                 }
               </tr>
             }
@@ -68,17 +68,19 @@
         class="table-scroll"
         tabindex="0"
         role="region"
-        aria-label="Regras de arquitetura geradas"
+        [attr.aria-label]="'docs.rules.caption' | t"
       >
         <table>
           <caption class="aw-sr-only">
-            Regras de arquitetura geradas
+            {{
+              'docs.rules.caption' | t
+            }}
           </caption>
           <thead>
             <tr>
-              <th scope="col">Id</th>
-              <th scope="col">Regra</th>
-              <th scope="col">Entra quando</th>
+              <th scope="col">{{ 'docs.rules.id' | t }}</th>
+              <th scope="col">{{ 'docs.rules.rule' | t }}</th>
+              <th scope="col">{{ 'docs.rules.when' | t }}</th>
             </tr>
           </thead>
           <tbody>
@@ -96,17 +98,24 @@
       </div>
     }
     @case ('dependencies') {
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Dependências do catálogo">
+      <div
+        class="table-scroll"
+        tabindex="0"
+        role="region"
+        [attr.aria-label]="'docs.deps.caption' | t"
+      >
         <table>
           <caption class="aw-sr-only">
-            Dependências do catálogo
+            {{
+              'docs.deps.caption' | t
+            }}
           </caption>
           <thead>
             <tr>
-              <th scope="col">Dependência</th>
-              <th scope="col">O que faz</th>
-              <th scope="col">Inclui</th>
-              <th scope="col">Linhas do Spring Boot</th>
+              <th scope="col">{{ 'docs.deps.dependency' | t }}</th>
+              <th scope="col">{{ 'docs.deps.what' | t }}</th>
+              <th scope="col">{{ 'docs.deps.includes' | t }}</th>
+              <th scope="col">{{ 'docs.deps.lines' | t }}</th>
             </tr>
           </thead>
           <tbody>
@@ -126,17 +135,24 @@
       </div>
     }
     @case ('bootLines') {
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Linhas do Spring Boot">
+      <div
+        class="table-scroll"
+        tabindex="0"
+        role="region"
+        [attr.aria-label]="'docs.boot.caption' | t"
+      >
         <table>
           <caption class="aw-sr-only">
-            Linhas do Spring Boot
+            {{
+              'docs.boot.caption' | t
+            }}
           </caption>
           <thead>
             <tr>
-              <th scope="col">Linha</th>
-              <th scope="col">Versão mais nova</th>
-              <th scope="col">Java</th>
-              <th scope="col">Suporte gratuito até</th>
+              <th scope="col">{{ 'docs.boot.line' | t }}</th>
+              <th scope="col">{{ 'docs.boot.latest' | t }}</th>
+              <th scope="col">{{ 'docs.boot.java' | t }}</th>
+              <th scope="col">{{ 'docs.boot.support' | t }}</th>
             </tr>
           </thead>
           <tbody>
@@ -148,7 +164,7 @@
                 <td>
                   {{ line.supportEnd }}
                   @if (line.ended) {
-                    <aw-badge tone="warning">fora de suporte</aw-badge>
+                    <aw-badge tone="warning">{{ 'docs.boot.ended' | t }}</aw-badge>
                   }
                 </td>
               </tr>

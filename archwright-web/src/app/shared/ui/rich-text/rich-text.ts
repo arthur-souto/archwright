@@ -1,4 +1,9 @@
-import type { InlineSegment } from './doc.model';
+export interface InlineSegment {
+  readonly kind: 'text' | 'code' | 'link';
+  readonly text: string;
+  readonly href?: string;
+  readonly internal?: boolean;
+}
 
 const TOKEN = /`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)/g;
 

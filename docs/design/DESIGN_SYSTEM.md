@@ -62,6 +62,8 @@ Todos são *standalone*, `OnPush`, com template e estilo em arquivos separados.
 | `aw-tree` | árvore de pacotes com `<details>`, ícones de pasta em azul e contador de arquivos |
 | `aw-code-block` | bloco de código com botão **Copiar** e aviso para leitor de tela |
 | `aw-empty-state`, `aw-skeleton` | estado vazio e carregamento |
+| `aw-language-switch` | seletor de idioma (EN e PT) no topo, como botões com `aria-pressed`; o nome acessível começa pelo texto visível ("EN, English"), como pede o critério 2.5.3 |
+| `aw-rich-text` | texto com `**negrito**`, `` `código` `` e `[links](...)` vindo dos dicionários, sem `innerHTML`; links internos usam o roteador |
 | `aw-toast-host` | avisos temporários, com `aria-live` |
 | `aw-confirm-dialog` | confirmação de ações destrutivas, sobre o CDK Dialog |
 
@@ -87,6 +89,7 @@ Meta: WCAG 2.2 nível AA.
 - Regiões que rolam (tabelas, blocos de código) são focáveis por teclado e têm nome.
 - Links externos abrem em nova aba com `rel="noopener noreferrer"` e avisam isso a leitores de tela.
 - Cor nunca é a única informação: estados têm texto e ícone.
+- O `<html lang>` acompanha o idioma escolhido, e os botões do seletor trazem o `lang` do próprio idioma.
 
 ## Regras que o lint faz cumprir
 

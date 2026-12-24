@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/cor
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { BreadcrumbComponent } from '@shared/ui/breadcrumb/breadcrumb.component';
 import { ToastHostComponent } from '@shared/ui/toast/toast-host.component';
 import { BreadcrumbService } from './breadcrumb.service';
@@ -19,6 +20,7 @@ import { TopbarComponent } from './topbar.component';
     SidenavComponent,
     ToastHostComponent,
     TopbarComponent,
+    TranslatePipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shell.component.html',

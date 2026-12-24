@@ -1,7 +1,9 @@
 import { DOC_SHORTCUTS } from '@features/dashboard/domain/dashboard.model';
-import type { DocBlock } from './doc.model';
-import { DOC_PAGES, findDocPage } from './docs-content';
-import { parseInline } from './inline';
+import type { DocBlock, DocPage } from './doc.model';
+import { DICTIONARIES } from '@core/i18n/dictionary';
+import { LOCALES, type Locale } from '@core/i18n/locale';
+import { parseInline } from '@shared/ui/rich-text/rich-text';
+import { docPages, findDocPage } from './docs-content';
 
 function textsOf(block: DocBlock): readonly string[] {
   switch (block.kind) {
@@ -17,14 +19,16 @@ function textsOf(block: DocBlock): readonly string[] {
   }
 }
 
-function linksOf(page: (typeof DOC_PAGES)[number]): readonly string[] {
+function linksOf(page: DocPage): readonly string[] {
   return page.blocks
     .flatMap(textsOf)
     .flatMap((text) => parseInline(text))
     .flatMap((segment) => (segment.kind === 'link' && segment.href ? [segment.href] : []));
 }
 
-describe('conteúdo da documentação', () => {
+describe.each(LOCALES)('conteúdo da documentação (%s)', (locale: Locale) => {
+  const DOC_PAGES = docPages(locale);
+
   it('cada página tem slug único, título, resumo e conteúdo', () => {
     const slugs = DOC_PAGES.map((page) => page.slug);
 
@@ -40,7 +44,7 @@ describe('conteúdo da documentação', () => {
 
   it('os atalhos do Painel apontam para páginas que existem', () => {
     for (const shortcut of DOC_SHORTCUTS) {
-      expect(findDocPage(shortcut.slug), shortcut.slug).not.toBeNull();
+      expect(findDocPage(shortcut.slug, locale), shortcut.slug).not.toBeNull();
     }
   });
 
@@ -66,7 +70,9 @@ describe('conteúdo da documentação', () => {
         }
 
         const [path = '', fragment] = href.split('#');
-        const target = path.startsWith('/docs/') ? findDocPage(path.slice('/docs/'.length)) : null;
+        const target = path.startsWith('/docs/')
+          ? findDocPage(path.slice('/docs/'.length), locale)
+          : null;
 
         if (path.startsWith('/docs/')) {
           expect(target, `${page.slug}: ${href}`).not.toBeNull();
@@ -97,12 +103,71 @@ describe('conteúdo da documentação', () => {
   it('não cita recursos que o site não tem', () => {
     const everything = DOC_PAGES.flatMap((page) => page.blocks.flatMap(textsOf)).join(' ');
 
-    expect(everything).not.toMatch(/Abrir pasta|Escolher pasta/);
+    expect(everything).not.toMatch(/Abrir pasta|Escolher pasta|Open folder|Choose folder/);
     expect(everything).not.toMatch(/arthur-souto(?!\/)/);
   });
 
   it('findDocPage devolve null para um slug desconhecido ou ausente', () => {
-    expect(findDocPage('nao-existe')).toBeNull();
-    expect(findDocPage(null)).toBeNull();
+    expect(findDocPage('nao-existe', locale)).toBeNull();
+    expect(findDocPage(null, locale)).toBeNull();
+  });
+});
+
+describe('inglês e português têm o mesmo conteúdo de documentação', () => {
+  const english = docPages('en');
+  const portuguese = docPages('pt-BR');
+
+  it('as mesmas páginas, na mesma ordem', () => {
+    expect(english.map((page) => page.slug)).toEqual(portuguese.map((page) => page.slug));
+  });
+
+  it('a mesma sequência de blocos e os mesmos ids de seção em cada página', () => {
+    for (const [index, page] of portuguese.entries()) {
+      const other = english[index];
+      const shape = (blocks: readonly DocBlock[]): readonly string[] =>
+        blocks.map((block) => (block.kind === 'heading' ? `heading:${block.id}` : block.kind));
+
+      expect(shape(other?.blocks ?? []), page.slug).toEqual(shape(page.blocks));
+    }
+  });
+
+  it('as listas e as tabelas têm o mesmo tamanho', () => {
+    for (const [index, page] of portuguese.entries()) {
+      const other = english[index]?.blocks ?? [];
+
+      for (const [position, block] of page.blocks.entries()) {
+        const twin = other[position];
+
+        if (block.kind === 'list' && twin?.kind === 'list') {
+          expect(twin.items.length, `${page.slug} #${String(position)}`).toBe(block.items.length);
+        }
+
+        if (block.kind === 'table' && twin?.kind === 'table') {
+          expect(twin.head.length, `${page.slug} #${String(position)}`).toBe(block.head.length);
+          expect(twin.rows.length, `${page.slug} #${String(position)}`).toBe(block.rows.length);
+        }
+      }
+    }
+  });
+
+  it('os links dos dois idiomas apontam para os mesmos destinos', () => {
+    for (const [index, page] of portuguese.entries()) {
+      expect([...linksOf(english[index] ?? page)].sort(), page.slug).toEqual(
+        [...linksOf(page)].sort(),
+      );
+    }
+  });
+
+  it('títulos e resumos existem nos dois idiomas', () => {
+    for (const slug of portuguese.map((page) => page.slug)) {
+      for (const locale of LOCALES) {
+        expect(
+          DICTIONARIES[locale][`docs.title.${slug}` as keyof (typeof DICTIONARIES)['en']],
+        ).toBeTruthy();
+        expect(
+          DICTIONARIES[locale][`docs.summary.${slug}` as keyof (typeof DICTIONARIES)['en']],
+        ).toBeTruthy();
+      }
+    }
   });
 });

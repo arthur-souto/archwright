@@ -1,10 +1,10 @@
-<aw-page-header heading="Novo projeto" [description]="pageDescription()" />
+<aw-page-header [heading]="'nav.newProject' | t" [description]="pageDescription()" />
 
 @if (layout.mobile()) {
   <aw-tabs
-    label="Alternar entre formulário e prévia"
+    [label]="'builder.viewLabel' | t"
     idPrefix="view"
-    [tabs]="viewTabs"
+    [tabs]="viewTabs()"
     [(selected)]="view"
   />
 }
@@ -34,14 +34,14 @@
         novalidate
       >
         <aw-panel
-          heading="Projeto"
-          description="Nome, organização e o estilo de arquitetura."
+          [heading]="'builder.step.projeto' | t"
+          [description]="'builder.step.projeto.description' | t"
           [hidden]="!stepVisible(0)"
           id="step-panel-0"
         >
           <div class="section">
             <aw-field
-              label="Artifact"
+              [label]="t('project.artifactId')"
               controlId="field-artifactId"
               [help]="t('project.artifactId.help')"
               [errors]="store.errorsFor('artifactId')"
@@ -61,7 +61,7 @@
             </aw-field>
 
             <aw-field
-              label="Group"
+              [label]="t('project.groupId')"
               controlId="field-groupId"
               [help]="t('project.groupId.help')"
               [errors]="store.errorsFor('groupId')"
@@ -81,7 +81,7 @@
             </aw-field>
 
             <aw-field
-              label="Pacote base"
+              [label]="t('project.basePackage')"
               controlId="field-basePackage"
               [optional]="true"
               [help]="t('project.basePackage.help')"
@@ -102,7 +102,7 @@
             </aw-field>
 
             <aw-field
-              label="Descrição"
+              [label]="t('project.description')"
               controlId="field-description"
               [optional]="true"
               [help]="t('project.description.help')"
@@ -122,7 +122,7 @@
             </aw-field>
 
             <aw-field
-              label="Texto do banner"
+              [label]="t('project.bannerText')"
               controlId="field-bannerText"
               [optional]="true"
               [help]="t('project.bannerText.help')"
@@ -160,8 +160,8 @@
                       [id]="first ? 'field-architectureStyle' : null"
                     />
                     <span>
-                      <span class="label">{{ style.label }}</span>
-                      <span class="detail">{{ style.description }}</span>
+                      <span class="label">{{ text.styleLabel(style.id) }}</span>
+                      <span class="detail">{{ text.styleDescription(style.id) }}</span>
                     </span>
                   </label>
                 }
@@ -169,7 +169,7 @@
             </fieldset>
 
             <aw-field
-              [label]="selectedStyle()?.modulesLabel ?? 'Módulos'"
+              [label]="modulesLabel()"
               controlId="field-modules"
               [optional]="selectedStyle()?.modulesRequired !== true"
               [help]="t('project.modules.help')"
@@ -192,14 +192,14 @@
         </aw-panel>
 
         <aw-panel
-          heading="Versões"
-          description="Spring Boot e Java do projeto gerado."
+          [heading]="'builder.step.versoes' | t"
+          [description]="'builder.step.versoes.description' | t"
           [hidden]="!stepVisible(1)"
           id="step-panel-1"
         >
           <div class="section two">
             <aw-field
-              label="Spring Boot"
+              [label]="t('versions.boot')"
               controlId="field-bootVersion"
               [help]="t('versions.boot.help')"
               [errors]="store.errorsFor('bootVersion')"
@@ -223,7 +223,7 @@
             </aw-field>
 
             <aw-field
-              label="Java"
+              [label]="t('versions.java')"
               controlId="field-javaVersion"
               [help]="t('versions.java.help')"
               [errors]="store.errorsFor('javaVersion')"
@@ -244,8 +244,8 @@
         </aw-panel>
 
         <aw-panel
-          heading="Dependências"
-          description="Parta de um kit e ajuste a lista."
+          [heading]="'builder.step.dependencias' | t"
+          [description]="'builder.step.dependencias.description' | t"
           [hidden]="!stepVisible(2)"
           id="step-panel-2"
         >
@@ -265,7 +265,7 @@
                       (change)="store.selectKit(kit.id)"
                     />
                     <span>
-                      <span class="label">{{ kit.label }}</span>
+                      <span class="label">{{ text.kitLabel(kit.id) }}</span>
                       <span class="detail">
                         {{
                           kit.dependencies.length > 0
@@ -280,7 +280,7 @@
             </fieldset>
 
             <fieldset id="field-dependencies" class="group" tabindex="-1">
-              <legend>Dependências</legend>
+              <legend>{{ 'builder.dependencies' | t }}</legend>
               @if (store.errorsFor('dependencies').length > 0) {
                 <ul class="errors">
                   @for (message of store.errorsFor('dependencies'); track message) {
@@ -290,7 +290,7 @@
               }
               @for (group of dependencyGroups(); track group.group) {
                 <div class="dependency-group">
-                  <h3>{{ group.group }}</h3>
+                  <h3>{{ text.groupLabel(group.group) }}</h3>
                   <div class="checks">
                     @for (dependency of group.items; track dependency.id) {
                       <label class="aw-check">
@@ -301,14 +301,14 @@
                           (change)="store.setDependency(dependency.id, checked($event))"
                         />
                         <span>
-                          <span class="label">{{ dependency.label }}</span>
+                          <span class="label">{{ text.dependencyLabel(dependency.id) }}</span>
                           <span class="detail">
-                            {{ dependency.description }}
+                            {{ text.dependencyDescription(dependency.id) }}
                             @if (implied(dependency.id); as list) {
                               {{ t('dependencies.implies', { value: list }) }}.
                             }
                             @if (!isAvailable(dependency.id)) {
-                              Indisponível no Spring Boot {{ store.bootLine() }}.
+                              {{ 'builder.unavailable' | t: { line: store.bootLine() } }}
                             }
                           </span>
                         </span>
@@ -339,7 +339,7 @@
                       (change)="store.setExtra(extra.id, checked($event))"
                     />
                     <span>
-                      <span class="label">{{ extra.label }}</span>
+                      <span class="label">{{ text.extraLabel(extra.id) }}</span>
                       <span class="detail">
                         {{ t('extra.' + extra.id + '.files') }}.
                         @if (extraDisabled(extra.id)) {
@@ -355,8 +355,8 @@
         </aw-panel>
 
         <aw-panel
-          heading="Opções"
-          description="Regras de arquitetura geradas junto com o projeto."
+          [heading]="'builder.step.opcoes' | t"
+          [description]="'builder.step.opcoes.description' | t"
           [hidden]="!stepVisible(3)"
           id="step-panel-3"
         >
@@ -379,7 +379,7 @@
                   @for (rule of rules(); track rule.id) {
                     <li>
                       <span class="rule-id">{{ rule.id }}</span>
-                      <span>{{ rule.description }}</span>
+                      <span>{{ text.ruleDescription(rule) }}</span>
                       @if (ruleHelp(rule.id); as help) {
                         <span class="detail">{{ help }}</span>
                       }
@@ -399,12 +399,14 @@
               [disabled]="step() === 0"
               (click)="previousStep()"
             >
-              Voltar
+              {{ 'builder.back' | t }}
             </button>
             @if (step() < steps.length - 1) {
-              <button awButton variant="primary" type="button" (click)="nextStep()">Próximo</button>
+              <button awButton variant="primary" type="button" (click)="nextStep()">
+                {{ 'builder.next' | t }}
+              </button>
             } @else {
-              <p class="last-step">Última etapa. Use Gerar projeto quando estiver pronto.</p>
+              <p class="last-step">{{ 'builder.lastStep' | t }}</p>
             }
           </div>
         }
@@ -419,8 +421,8 @@
       [attr.id]="layout.mobile() ? 'view-panel-previa' : null"
       [attr.aria-labelledby]="layout.mobile() ? 'view-previa' : null"
     >
-      <aside aria-label="Prévia do projeto">
-        <aw-panel heading="Prévia">
+      <aside [attr.aria-label]="'builder.previewLabel' | t">
+        <aw-panel [heading]="'builder.previewTitle' | t">
           <aw-preview-panel
             [state]="store.preview()"
             [preparing]="store.preparing()"

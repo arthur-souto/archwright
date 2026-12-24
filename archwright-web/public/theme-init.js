@@ -12,4 +12,14 @@
   }
 
   document.documentElement.setAttribute('data-theme', theme);
+
+  var locale = null;
+
+  try {
+    locale = window.localStorage.getItem('aw.locale');
+  } catch (error) {
+    locale = null;
+  }
+
+  document.documentElement.setAttribute('lang', locale === 'pt-BR' ? 'pt-BR' : 'en');
 })();

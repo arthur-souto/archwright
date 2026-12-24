@@ -1,6 +1,17 @@
 import type { ArchitectureStyle } from '@core/catalog/catalog.model';
 import type { ProjectChoices } from '@core/storage/history-entry.model';
-import { parseModules, toPreviewRequest, toRequest } from './project-request';
+import {
+  type ProvisionalNames,
+  parseModules,
+  toPreviewRequest,
+  toRequest,
+} from './project-request';
+
+const NAMES: ProvisionalNames = {
+  artifactId: 'meu-projeto',
+  groupId: 'com.empresa',
+  module: 'modulo',
+};
 
 const MODULAR: ArchitectureStyle = {
   id: 'HEXAGONAL_MODULAR',
@@ -53,7 +64,7 @@ describe('toRequest', () => {
 
 describe('toPreviewRequest', () => {
   it('com tudo preenchido não é provisório', () => {
-    const preview = toPreviewRequest(choices(), MODULAR);
+    const preview = toPreviewRequest(choices(), MODULAR, NAMES);
 
     expect(preview.provisional).toBe(false);
     expect(preview.request.artifactId).toBe('pedido-api');
@@ -63,6 +74,7 @@ describe('toPreviewRequest', () => {
     const preview = toPreviewRequest(
       choices({ artifactId: '', groupId: '', modules: [] }),
       MODULAR,
+      NAMES,
     );
 
     expect(preview.provisional).toBe(true);
@@ -71,15 +83,31 @@ describe('toPreviewRequest', () => {
     expect(preview.request.modules).toEqual(['modulo']);
   });
 
+  it('usa os nomes provisórios do idioma', () => {
+    const preview = toPreviewRequest(
+      choices({ artifactId: '', groupId: '', modules: [] }),
+      MODULAR,
+      {
+        artifactId: 'my-project',
+        groupId: 'com.company',
+        module: 'module',
+      },
+    );
+
+    expect(preview.request.artifactId).toBe('my-project');
+    expect(preview.request.groupId).toBe('com.company');
+    expect(preview.request.modules).toEqual(['module']);
+  });
+
   it('no estilo em camadas, sem módulos não é provisório', () => {
-    const preview = toPreviewRequest(choices({ modules: [] }), LAYERED);
+    const preview = toPreviewRequest(choices({ modules: [] }), LAYERED, NAMES);
 
     expect(preview.provisional).toBe(false);
     expect(preview.request.modules).toEqual([]);
   });
 
   it('não preenche valores que o usuário digitou, mesmo inválidos', () => {
-    const preview = toPreviewRequest(choices({ artifactId: 'Pedido API' }), MODULAR);
+    const preview = toPreviewRequest(choices({ artifactId: 'Pedido API' }), MODULAR, NAMES);
 
     expect(preview.request.artifactId).toBe('Pedido API');
   });

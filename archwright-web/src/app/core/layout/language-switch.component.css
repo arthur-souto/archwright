@@ -1,0 +1,32 @@
+:host {
+  display: inline-flex;
+}
+
+.group {
+  display: inline-flex;
+  border: var(--aw-border-width-thin) solid var(--aw-color-border-strong);
+  border-radius: var(--aw-radius-md);
+}
+
+button {
+  min-width: var(--aw-control-height);
+  min-height: var(--aw-control-height);
+  padding: 0 var(--aw-space-2);
+  border: 0;
+  border-radius: var(--aw-radius-sm);
+  background: transparent;
+  color: var(--aw-color-topbar-text);
+  font: inherit;
+  font-size: var(--aw-font-size-sm);
+  font-weight: var(--aw-font-weight-semibold);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--aw-color-topbar-hover);
+}
+
+button[aria-pressed='true'] {
+  background: var(--aw-color-action);
+  color: var(--aw-color-text-on-action);
+}

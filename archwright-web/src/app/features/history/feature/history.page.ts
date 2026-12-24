@@ -1,7 +1,8 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CatalogService } from '@core/catalog/catalog.service';
+import { CatalogText } from '@core/catalog/catalog-text.service';
+import { I18n } from '@core/i18n/i18n.service';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import type { HistoryEntry } from '@core/storage/history-entry.model';
 import { ProjectHistory } from '@core/storage/project-history.service';
 import { AlertComponent } from '@shared/ui/alert/alert.component';
@@ -22,13 +23,13 @@ import { filterHistory } from '../domain/history-filter';
     AlertComponent,
     BadgeComponent,
     ButtonComponent,
-    DatePipe,
     EmptyStateComponent,
     FieldComponent,
     IconComponent,
     PageHeaderComponent,
     PanelComponent,
     RouterLink,
+    TranslatePipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './history.page.html',
@@ -36,7 +37,8 @@ import { filterHistory } from '../domain/history-filter';
 })
 export class HistoryPage {
   private readonly history = inject(ProjectHistory);
-  private readonly catalog = inject(CatalogService).catalog;
+  protected readonly text = inject(CatalogText);
+  protected readonly i18n = inject(I18n);
   private readonly confirmation = inject(ConfirmService);
   private readonly toasts = inject(ToastService);
 
@@ -45,32 +47,27 @@ export class HistoryPage {
   protected readonly total = computed(() => this.history.entries().length);
   protected readonly visible = computed(() => filterHistory(this.history.entries(), this.query()));
 
-  protected styleLabel(id: string): string {
-    return this.catalog.architectureStyles.find((style) => style.id === id)?.label ?? id;
-  }
-
   protected search(event: Event): void {
     this.query.set((event.target as HTMLInputElement).value);
   }
 
   protected remove(entry: HistoryEntry): void {
     this.history.remove(entry.id);
-    this.toasts.show(`${entry.choices.artifactId} removido do histórico.`, 'info');
+    this.toasts.show(this.i18n.t('history.removed', { name: entry.choices.artifactId }), 'info');
   }
 
   protected clear(): void {
     this.confirmation
       .confirm({
-        title: 'Apagar o histórico?',
-        message:
-          'Os projetos que você já baixou não são afetados. Só a lista guardada neste navegador é apagada.',
-        confirmLabel: 'Apagar',
+        title: this.i18n.t('history.confirm.title'),
+        message: this.i18n.t('history.confirm.message'),
+        confirmLabel: this.i18n.t('history.confirm.action'),
         danger: true,
       })
       .subscribe((confirmed) => {
         if (confirmed) {
           this.history.clear();
-          this.toasts.show('Histórico apagado.', 'info');
+          this.toasts.show(this.i18n.t('history.cleared'), 'info');
         }
       });
   }

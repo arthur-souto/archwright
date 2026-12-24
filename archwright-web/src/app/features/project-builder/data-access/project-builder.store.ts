@@ -16,6 +16,7 @@ import {
 } from 'rxjs';
 import { CatalogService } from '@core/catalog/catalog.service';
 import { PRESETS, type Preset } from '@core/catalog/presets';
+import { I18n } from '@core/i18n/i18n.service';
 import { Downloader } from '@core/http/download.service';
 import { Messages } from '@core/messages/messages.service';
 import type { HistoryEntry, ProjectChoices } from '@core/storage/history-entry.model';
@@ -88,6 +89,7 @@ export class ProjectBuilderStore {
   private readonly clock = inject(Clock);
   private readonly toasts = inject(ToastService);
   private readonly messages = inject(Messages);
+  private readonly i18n = inject(I18n);
   private readonly destroyRef = inject(DestroyRef);
   private readonly builder = inject(NonNullableFormBuilder);
 
@@ -147,7 +149,11 @@ export class ProjectBuilderStore {
   );
   readonly bootLine = computed(() => bootLineOf(this.catalog, this.choices().bootVersion));
   readonly previewRequest = computed<PreviewRequest>(() =>
-    toPreviewRequest(this.choices(), this.style()),
+    toPreviewRequest(this.choices(), this.style(), {
+      artifactId: this.i18n.t('builder.provisional.artifactId'),
+      groupId: this.i18n.t('builder.provisional.groupId'),
+      module: this.i18n.t('builder.provisional.module'),
+    }),
   );
 
   readonly preview = this.previewState.asReadonly();
@@ -332,7 +338,7 @@ export class ProjectBuilderStore {
             fileCount,
             artifactId: request.artifactId,
           });
-          this.toasts.show(`Projeto gerado: ${zip.filename}`, 'success');
+          this.toasts.show(this.i18n.t('builder.generated', { filename: zip.filename }), 'success');
         },
         error: (error: unknown) => {
           this.onGenerateError(error);

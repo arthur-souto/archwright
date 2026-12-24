@@ -12,7 +12,7 @@
         >
       } @else {
         <a [href]="segment.href" target="_blank" rel="noopener noreferrer"
-          >{{ segment.text }}<span class="aw-sr-only"> (abre em uma nova aba)</span></a
+          >{{ segment.text }}<span class="aw-sr-only"> {{ 'common.newTab' | t }}</span></a
         >
       }
     }

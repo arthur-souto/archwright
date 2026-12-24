@@ -1,0 +1,14 @@
+<div class="group" role="group" [attr.aria-label]="'shell.language' | t">
+  @for (option of options; track option.locale) {
+    <button
+      type="button"
+      [lang]="option.locale"
+      [attr.aria-pressed]="i18n.locale() === option.locale"
+      [attr.aria-label]="option.name | t"
+      [title]="option.name | t"
+      (click)="i18n.set(option.locale)"
+    >
+      {{ option.code }}
+    </button>
+  }
+</div>

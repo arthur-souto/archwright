@@ -1,5 +1,5 @@
 import type { DocBlock, DocPage } from './doc.model';
-import { plainText } from './inline';
+import { plainText } from '@shared/ui/rich-text/rich-text';
 
 export interface SearchHit {
   readonly slug: string;

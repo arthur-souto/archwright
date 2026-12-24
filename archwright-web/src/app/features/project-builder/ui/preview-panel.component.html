@@ -1,19 +1,18 @@
 @if (state().status === 'error') {
-  <aw-alert tone="danger" heading="Não foi possível atualizar a prévia">
+  <aw-alert tone="danger" [heading]="'preview.updateFailed' | t">
     {{ failureText() }}
     <button awButton awAlertActions type="button" (click)="retry.emit()">
       <aw-icon name="arrow-clockwise" size="sm" />
-      Tentar de novo
+      {{ 'generate.retry' | t }}
     </button>
   </aw-alert>
 } @else if (state().status === 'invalid') {
   <aw-alert tone="warning">
-    Corrija os campos destacados no formulário para atualizar a prévia. Abaixo está a última versão
-    válida.
+    {{ 'preview.invalid' | t }}
   </aw-alert>
 } @else if (state().provisional && result()) {
   <aw-alert tone="info">
-    Exemplo com nomes provisórios: a estrutura final aparece quando os campos estiverem preenchidos.
+    {{ messages.text('tree.provisional') }}
   </aw-alert>
 }
 
@@ -22,22 +21,23 @@
     @if (result(); as current) {
       <aw-icon name="folder" size="sm" />
       <span>
-        Prévia: <strong>{{ current.files.length }}</strong> arquivos,
-        <strong>{{ totalLines() }}</strong> linhas no total.
+        {{ 'preview.totals.prefix' | t }} <strong>{{ current.files.length }}</strong>
+        {{ 'preview.totals.files' | t }} <strong>{{ totalLines() }}</strong>
+        {{ 'preview.totals.lines' | t }}
       </span>
     }
   </p>
   @if (loading()) {
     <p class="updating">
       <aw-icon name="arrow-clockwise" size="sm" class="spin" />
-      {{ preparing() ? 'Preparando o gerador...' : 'Atualizando a prévia...' }}
+      {{ (preparing() ? 'preview.preparing' : 'preview.updating') | t }}
     </p>
   }
 </div>
 
 @if (result(); as preview) {
   <aw-tabs
-    label="Conteúdo da prévia"
+    [label]="'preview.tabs' | t"
     idPrefix="preview"
     [tabs]="tabs()"
     [(selected)]="selectedTab"
@@ -51,18 +51,20 @@
   >
     @switch (selectedTab()) {
       @case ('estrutura') {
-        <aw-tree [nodes]="tree()" label="Pacotes do projeto gerado" />
+        <aw-tree [nodes]="tree()" [label]="'preview.treeLabel' | t" />
       }
       @case ('arquivos') {
         <div class="scroll">
           <table class="aw-table">
             <caption class="aw-sr-only">
-              Arquivos do projeto gerado
+              {{
+                'preview.files.caption' | t
+              }}
             </caption>
             <thead>
               <tr>
-                <th scope="col">Arquivo</th>
-                <th scope="col" class="aw-table-number">Linhas</th>
+                <th scope="col">{{ 'preview.files.file' | t }}</th>
+                <th scope="col" class="aw-table-number">{{ 'preview.files.lines' | t }}</th>
               </tr>
             </thead>
             <tbody>
@@ -85,13 +87,15 @@
         <div class="scroll">
           <table class="aw-table">
             <caption class="aw-sr-only">
-              Dependências Maven do projeto gerado
+              {{
+                'preview.deps.caption' | t
+              }}
             </caption>
             <thead>
               <tr>
-                <th scope="col">Dependência</th>
-                <th scope="col">Versão</th>
-                <th scope="col">Escopo</th>
+                <th scope="col">{{ 'preview.deps.dependency' | t }}</th>
+                <th scope="col">{{ 'preview.deps.version' | t }}</th>
+                <th scope="col">{{ 'preview.deps.scope' | t }}</th>
               </tr>
             </thead>
             <tbody>
@@ -106,7 +110,7 @@
                       <span>{{ dependency.groupId }}:{{ dependency.artifactId }}</span>
                     </span>
                   </td>
-                  <td>{{ dependency.version ?? 'gerenciada pelo Boot' }}</td>
+                  <td>{{ dependency.version ?? ('preview.deps.managed' | t) }}</td>
                   <td>{{ dependency.scope }}</td>
                 </tr>
               }
@@ -116,7 +120,7 @@
       }
       @case ('regras') {
         @if (preview.fitnessRules.length === 0) {
-          <p class="empty">Nenhuma fitness function será gerada.</p>
+          <p class="empty">{{ 'preview.rules.none' | t }}</p>
         } @else {
           <ul class="rules">
             @for (rule of preview.fitnessRules; track rule.id) {
@@ -124,7 +128,7 @@
                 <aw-icon name="checkmark-circle" size="sm" />
                 <span class="rule-text">
                   <span class="rule-id">{{ rule.id }}</span>
-                  <span>{{ rule.description }}</span>
+                  <span>{{ text.ruleDescription(rule) }}</span>
                 </span>
               </li>
             }
@@ -133,7 +137,7 @@
       }
       @case ('avisos') {
         @if (warningTexts().length === 0) {
-          <p class="empty">Nenhum aviso para esta combinação.</p>
+          <p class="empty">{{ 'preview.warnings.none' | t }}</p>
         } @else {
           <ul class="warnings">
             @for (warning of warningTexts(); track warning.code) {
@@ -146,13 +150,16 @@
       }
       @case ('banner') {
         @if (preview.banner === '') {
-          <p class="empty">Sem texto de banner: o projeto usa o banner padrão do Spring.</p>
+          <p class="empty">{{ 'preview.banner.none' | t }}</p>
         } @else {
-          <aw-code-block [code]="preview.banner" label="Banner gerado" [copyable]="false" />
+          <aw-code-block
+            [code]="preview.banner"
+            [label]="'preview.banner.label' | t"
+            [copyable]="false"
+          />
           @if (preview.bannerHiddenByJsonLogs) {
             <p class="note">
-              Este banner não aparece no console com Logs JSON ligado. O README gerado explica como
-              exibi-lo.
+              {{ messages.text('export.preview.banner.hidden') }}
             </p>
           }
         }

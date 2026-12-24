@@ -1,5 +1,6 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { ButtonComponent } from '@shared/ui/button/button.component';
 import { IconComponent } from '@shared/ui/icon/icon.component';
 
@@ -7,7 +8,7 @@ const FEEDBACK_MS = 2000;
 
 @Component({
   selector: 'aw-code-block',
-  imports: [ButtonComponent, IconComponent],
+  imports: [ButtonComponent, IconComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './code-block.component.html',
   styleUrl: './code-block.component.css',

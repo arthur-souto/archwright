@@ -1,4 +1,4 @@
-import { parseInline, plainText } from './inline';
+import { parseInline, plainText } from './rich-text';
 
 describe('parseInline', () => {
   it('separa texto, código e link', () => {

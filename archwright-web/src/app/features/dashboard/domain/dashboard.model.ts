@@ -1,10 +1,11 @@
 import {
-  type ArchitectureStyle,
   type Catalog,
   type SupportStatus,
   newestBootLine,
   supportStatus,
 } from '@core/catalog/catalog.model';
+import type { MessageKey } from '@core/i18n/dictionary/keys';
+import type { DocSlug } from '@core/i18n/doc-slugs';
 import type { HistoryEntry } from '@core/storage/history-entry.model';
 
 export interface BootSummary {
@@ -15,43 +16,25 @@ export interface BootSummary {
 }
 
 export interface DocShortcut {
-  readonly slug: string;
-  readonly title: string;
-  readonly description: string;
+  readonly slug: DocSlug;
+  readonly title: MessageKey;
+  readonly description: MessageKey;
 }
 
-export const DOC_SHORTCUTS: readonly DocShortcut[] = [
-  {
-    slug: 'visao-geral',
-    title: 'Visão geral',
-    description: 'O que o Archwright gera e como usar.',
-  },
-  {
-    slug: 'estilos-de-arquitetura',
-    title: 'Estilos de arquitetura',
-    description: 'Hexagonal modular e hexagonal em camadas.',
-  },
-  {
-    slug: 'fitness-functions',
-    title: 'Fitness functions',
-    description: 'As regras ArchUnit que mantêm a arquitetura de pé.',
-  },
-  {
-    slug: 'logs-json',
-    title: 'Logs JSON e JsonLog',
-    description: 'Logs estruturados com traceId e spanId.',
-  },
-  {
-    slug: 'banner',
-    title: 'Banner',
-    description: 'O banner.txt do projeto gerado.',
-  },
-  {
-    slug: 'api',
-    title: 'API',
-    description: 'Os endpoints que o site usa e como chamá-los.',
-  },
-];
+const SHORTCUT_SLUGS = [
+  'visao-geral',
+  'estilos-de-arquitetura',
+  'fitness-functions',
+  'logs-json',
+  'banner',
+  'api',
+] as const satisfies readonly DocSlug[];
+
+export const DOC_SHORTCUTS: readonly DocShortcut[] = SHORTCUT_SLUGS.map((slug) => ({
+  slug,
+  title: `docs.title.${slug}` as MessageKey,
+  description: `docs.summary.${slug}` as MessageKey,
+}));
 
 export function bootSummary(catalog: Catalog, todayIso: string): BootSummary | null {
   const line = newestBootLine(catalog);
@@ -75,8 +58,4 @@ export function recentProjects(
   return [...entries]
     .sort((first, second) => Date.parse(second.createdAt) - Date.parse(first.createdAt))
     .slice(0, limit);
-}
-
-export function styleLabel(styles: readonly ArchitectureStyle[], id: string): string {
-  return styles.find((style) => style.id === id)?.label ?? id;
 }

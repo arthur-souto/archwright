@@ -12,6 +12,7 @@ const catalog: Catalog = catalogData;
 describe('ProjectBuilderPage: regras de arquitetura', () => {
   beforeEach(() => {
     localStorage.clear();
+    localStorage.setItem('aw.locale', 'pt-BR');
     TestBed.configureTestingModule({
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     });

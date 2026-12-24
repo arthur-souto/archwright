@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { parseInline } from '../domain/inline';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { parseInline } from './rich-text';
 
 interface InternalTarget {
   readonly path: string;
@@ -8,13 +9,13 @@ interface InternalTarget {
 }
 
 @Component({
-  selector: 'aw-doc-inline',
-  imports: [RouterLink],
+  selector: 'aw-rich-text',
+  imports: [RouterLink, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './doc-inline.component.html',
-  styleUrl: './doc-inline.component.css',
+  templateUrl: './rich-text.component.html',
+  styleUrl: './rich-text.component.css',
 })
-export class DocInlineComponent {
+export class RichTextComponent {
   readonly text = input.required<string>();
 
   protected readonly segments = computed(() => parseInline(this.text()));

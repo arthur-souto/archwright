@@ -1,3 +1,5 @@
+import type { DocSlug } from '@core/i18n/doc-slugs';
+
 export type DocBlock =
   | { readonly kind: 'paragraph'; readonly text: string }
   | { readonly kind: 'heading'; readonly id: string; readonly text: string }
@@ -14,10 +16,8 @@ export type DocBlock =
   | { readonly kind: 'dependencies' }
   | { readonly kind: 'bootLines' };
 
-export interface DocPage {
-  readonly slug: string;
-  readonly title: string;
-  readonly summary: string;
+export interface DocPageContent {
+  readonly slug: DocSlug;
   readonly icon:
     | 'book'
     | 'cube'
@@ -30,9 +30,7 @@ export interface DocPage {
   readonly blocks: readonly DocBlock[];
 }
 
-export interface InlineSegment {
-  readonly kind: 'text' | 'code' | 'link';
-  readonly text: string;
-  readonly href?: string;
-  readonly internal?: boolean;
+export interface DocPage extends DocPageContent {
+  readonly title: string;
+  readonly summary: string;
 }

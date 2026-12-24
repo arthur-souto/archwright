@@ -2,7 +2,7 @@
 @if (copyable()) {
   <button awButton variant="subtle" type="button" class="copy" (click)="copy()">
     <aw-icon [name]="copied() ? 'checkmark-circle' : 'copy'" size="sm" />
-    {{ copied() ? 'Copiado' : 'Copiar' }}
+    {{ (copied() ? 'common.copied' : 'common.copy') | t }}
   </button>
-  <span class="aw-sr-only" role="status">{{ copied() ? 'Código copiado' : '' }}</span>
+  <span class="aw-sr-only" role="status">{{ copied() ? ('common.codeCopied' | t) : '' }}</span>
 }

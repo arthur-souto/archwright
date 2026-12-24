@@ -3,7 +3,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { fillRequired, showForm, showPreview } from './support';
+import { fillRequired, setLocale, showForm, showPreview } from './support';
 
 test.skip(
   process.env['REAL_API'] === undefined,
@@ -12,6 +12,7 @@ test.skip(
 test.skip(({ isMobile }) => isMobile, 'O fluxo é o mesmo; roda só no computador.');
 
 test('gera um projeto de verdade pela interface e o ZIP bate com a prévia', async ({ page }) => {
+  await setLocale(page, 'pt-BR');
   await page.goto('/projetos/novo');
   await fillRequired(page);
   await page.getByLabel('Texto do banner').fill('arthur-souto');
@@ -54,6 +55,7 @@ test('gera um projeto de verdade pela interface e o ZIP bate com a prévia', asy
 });
 
 test('erros reais da API aparecem nos campos certos', async ({ page }) => {
+  await setLocale(page, 'pt-BR');
   await page.goto('/projetos/novo');
   await page.getByLabel('Artifact').fill('Pedido API');
   await page.getByLabel('Group').fill('com.acme');
