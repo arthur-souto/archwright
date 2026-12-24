@@ -1,7 +1,7 @@
 <label [attr.for]="controlId()">
   {{ label() }}
   @if (optional()) {
-    <span class="optional">(opcional)</span>
+    <span class="optional">({{ 'common.optional' | t }})</span>
   }
 </label>
 <ng-content />

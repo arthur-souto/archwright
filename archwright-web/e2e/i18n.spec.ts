@@ -72,4 +72,18 @@ test.describe('Idioma', () => {
     await expect(page.getByRole('button', { name: /Generate project/ }).first()).toBeVisible();
     await expect(page.getByText('Ver as')).toHaveCount(0);
   });
+
+  test('em inglês o formulário não mostra "(opcional)" em nenhum estilo', async ({ page }) => {
+    await mockApi(page, { locale: 'en' });
+    await mockProjectApi(page);
+    await page.goto('/projetos/novo');
+    await page.getByRole('button', { name: 'Full view' }).click();
+
+    for (const style of [/Modular hexagonal/, /Layered hexagonal/]) {
+      await page.getByRole('radio', { name: style }).check();
+
+      await expect(page.getByText('(optional)').first()).toBeVisible();
+      await expect(page.getByText('(opcional)')).toHaveCount(0);
+    }
+  });
 });
